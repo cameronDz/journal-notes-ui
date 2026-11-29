@@ -1,5 +1,7 @@
 import React, { Fragment, useEffect, useState } from "react";
 import PropType from "prop-types";
+import { Button as MuiButton } from "@material-ui/core";
+import { makeStyles } from "@material-ui/core/styles";
 import StandardButton from "../standardButton";
 import SimpleTextField from "./simpleTextField";
 import { defaultDuplicateArray, defaultUniqueArray } from "../../libs/defaults";
@@ -17,6 +19,16 @@ const propTypes = {
   options: PropType.object,
 };
 
+const useStyles = makeStyles(() => ({
+  itemLabel: { justifyContent: "flex-start" },
+  itemRoot: {
+    fontSize: "0.75rem",
+    marginBottom: "4px",
+    textAlign: "left",
+    textTransform: "none",
+  },
+}));
+
 const ListFieldV2 = ({
   elementName = "",
   inputType = null,
@@ -27,6 +39,7 @@ const ListFieldV2 = ({
   onUpdate = null,
   options = {},
 }) => {
+  const classes = useStyles();
   const safeItems = Array.isArray(items) ? items : [];
   const [display, setDisplay] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -95,14 +108,17 @@ const ListFieldV2 = ({
       {safeItems.length > 0 && (
         <div style={{ maxHeight: "180px", overflowY: "auto" }}>
           {safeItems.map((item, index) => (
-            <StandardButton
+            <MuiButton
+              classes={{ label: classes.itemLabel, root: classes.itemRoot }}
               disabled={isDisabled}
+              fullWidth
               key={`${index}-${getItemValue(item)}`}
-              label={`${index + 1}. ${getItemValue(item)}`}
               onClick={() => handleSelect(index)}
               title={selectedIndex === index ? "Selected item" : "Select item"}
               variant={selectedIndex === index ? "contained" : "text"}
-            />
+            >
+              {`${index + 1}. ${getItemValue(item)}`}
+            </MuiButton>
           ))}
         </div>
       )}
