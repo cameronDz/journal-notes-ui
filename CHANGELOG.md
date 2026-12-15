@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.2 2026-12-14]
+
+### Added
+
+- CLAUDE.md with project guidance for Claude Code
+
+### Changed
+
+- CI now builds and tests on Node 24
+
 ## [3.0.1 2025-07-19]
 
 ### Removed

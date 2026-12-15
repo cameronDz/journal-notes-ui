@@ -1,0 +1,105 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## What this is
+
+A single-page React app for writing and browsing notes on articles, books, podcasts, and other media ("journals"). It is deployed to GitHub Pages at https://cameronDz.github.io/journal-notes-ui/.
+
+There is no backend in this repo. The app talks to two external Heroku services, configured in `src/libs/apiConfig.js`:
+
+- **Auth API** (`jwt-auth-access-api`): `POST /token` returns a JWT. The token is refreshed every 5 minutes while signed in (`state/auth/actions.js`).
+- **Storage API** (`journal-notes-storage-api/json`): an index of note IDs (`GET /object/index`, `PUT /update/index`), batch fetching of notes (`POST /objects`, sent in chunks of 100 IDs), single notes (`GET /object/:id`), and writes (`POST /upload/:id`, `PUT /update/:id`). Writes need `Authorization: Bearer <token>`.
+
+On startup the app loads only the newest 25 notes (`partialLoadCount`). The "load-all" nav icon fetches the rest. `app.jsx` pings both APIs' liveness endpoints every 4 minutes to keep the Heroku dynos awake.
+
+## Toolchain
+
+- **pnpm only.** `preinstall` runs `only-allow pnpm`, and `packageManager` pins pnpm 10.0.0.
+- **Node 24** locally and in CI. `engines` still allows Node ≥22.
+- On this Windows machine, Node is managed by pnpm (`pnpm runtime set node 24 -g`), so `npm` and `npx` are not installed. Use `pnpm` and `pnpm exec` instead.
+
+## Commands
+
+```bash
+pnpm install
+pnpm start             # dev server with HMR, opens the browser (publicPath "/")
+pnpm test              # jest (jsdom). Slow: the full suite takes about 2-3 minutes
+pnpm test -- src/libs  # run a subset by path
+pnpm run build:prod    # production bundle in dist/ (publicPath "/journal-notes-ui/")
+pnpm exec eslint <files>
+pnpm exec prettier --check <files>
+```
+
+CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, and `pnpm run build:prod` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
+
+## Lint and formatting
+
+`pnpm lint` currently fails with about 250 existing problems across about 30 files. Don't mass-fix them in an unrelated change.
+
+- Run eslint and prettier **only on the files you change**, and leave those files clean.
+- Style: 2-space indent, double quotes, semicolons, trailing commas on multiline, Prettier 2.
+- Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
+- Components must declare `propTypes` (`react/prop-types` is an error). React components use the `.jsx` extension.
+- ESLint warns that `.eslintignore` is no longer supported. Ignore that warning unless you're migrating the config.
+
+## Architecture
+
+Stack: React 17, Redux 4 + redux-thunk, react-router-dom v5 (`HashRouter`), Material-UI **v4** (`@material-ui/*`, JSS via `makeStyles`), Webpack 5 + Babel, Jest 27 + Testing Library. All dependencies are listed in `devDependencies`.
+
+```
+src/
+  index.js, app.jsx       entry; Redux Provider, HashRouter, MUI StylesProvider (class prefix "nssd")
+  sections/               page-level views
+    appContainer.jsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
+    tabs/navTabs.jsx      route table (pages[] + <Route>s)
+    editor/               create/edit forms (V1 and V2, see below)
+    notes/, books/, landing/
+  components/             reusable UI (displays/, filters/, inputs/, navbar/, footer/)
+  state/                  Redux: auth/, editor/, notes/ (each has actions.js, reducer.js, types.js)
+  libs/                   pure helpers (dates, sorts, defaults, form generation, API config)
+  auth/                   sign-in dialog
+```
+
+Conventions:
+
+- **Styles** live in a sibling `styles.js` that exports JSS objects, used as `makeStyles(() => styles)` with `classNames(classes.x)`.
+- **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
+- **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
+- **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.js`) and `handleFunction(fn, ...args)` (`libs/eventUtil.js`) instead of inline null checks.
+- **Barrel files:** most folders have an `index.js` that re-exports their components.
+
+### Note types and form schema
+
+`src/libs/types.js` defines every journal type (ARTICLE, BOOK, PODCAST, …). `journalForms` describes each type's form as a list of inputs (`inputType`, `generationType`, `generateOn`, `name`, `title`). `libs/generateFormValues.js` builds form values from that schema. Each type has a hidden `_version` field (for example BOOK `1.2.0`) that is saved with every note. **Bump a type's `_version` when you change its fields.** Notes already stored keep their old shape, so display code must tolerate missing fields.
+
+### Routing
+
+Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route>` in `sections/tabs/navTabs.jsx`. Add an icon in `components/navbar/leftNavBar.jsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `query-string`.
+
+### Editor V1 vs V2
+
+- **V2 is the future; V1 is frozen.** Put new editor work in `editorSectionV2.jsx`, `journalFormV2.jsx`, `inputContainerV2.jsx`, and `listFieldV2.jsx` (routes `/create-v2`, `/edit-v2`).
+- Change the V1 files (`editorSection.jsx`, `journalForm.jsx`, `inputContainer.jsx`, `listField.jsx`; routes `/create`, `/edit`, `/clone`) only to fix bugs, until V1 is removed.
+- V2 still reads the legacy `/clone?id=` link so old links keep working.
+- Saving a note downloads a JSON copy of it (`libs/download.js`), uploads it, and adds its ID to the index when it is new.
+
+## Testing
+
+- Tests sit next to their source as `*.test.js` or `*.test.jsx`. Jest's `rootDir` is `src`.
+- Mock HTTP with `window.fetch = jest.fn()` and `jest.mocked(window.fetch).mockResolvedValueOnce({ ok, status, json })`. MSW was removed.
+- Wrap connected components in `<Provider store={configureStore()}>`.
+- Test names follow `describe("# Thing tests")` / `it("## 01 - ...")`.
+- Coverage is light (mainly `libs/` and a few components). Add tests for new helpers and logic.
+
+## Workflow
+
+- Branch from `master` and open a PR into `master`. Merging to `master` deploys to production.
+- **Every PR bumps the version in `package.json`** (semver: patch for fixes, docs, and config; minor for features; major for breaking changes) **and adds a dated entry to `CHANGELOG.md`** in the existing Keep a Changelog style (`## [x.y.z YYYY-MM-DD]` with `### Added`, `### Changed`, `### Fixed`, or `### Removed`).
+- Before opening a PR, run `pnpm test`, `pnpm run build:prod`, and eslint and prettier on the changed files.
+
+## Known debt (README TODO)
+
+- Material-UI v4 to MUI v5 migration.
+- The production bundle is about 436 KiB, which triggers webpack's size warnings.
+- Sort options don't work properly on mobile and tablet.
