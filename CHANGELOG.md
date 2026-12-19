@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.4 2026-12-19]
+
+### Changed
+
+- CI: update GitHub Actions to their Node 24 releases (checkout v7, setup-node v7, pnpm/action-setup v6, configure-pages v6, upload-pages-artifact v5, deploy-pages v5)
+
 ## [3.0.3 2026-12-19]
 
 ### Fixed
