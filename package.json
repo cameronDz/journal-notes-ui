@@ -95,7 +95,7 @@
     "test": "cross-env BABEL_ENV=test jest",
     "preinstall": "npx only-allow pnpm"
   },
-  "version": "3.0.3",
+  "version": "3.0.4",
   "pnpm": {
     "overrides": {
       "node-forge": "^1.4.4",
