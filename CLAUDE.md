@@ -16,7 +16,7 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 ## Toolchain
 
 - **pnpm only.** `preinstall` runs `only-allow pnpm`, and `packageManager` pins pnpm 10.0.0.
-- **Node 24** locally and in CI. `engines` still allows Node ≥22.
+- **Node 24** locally and in CI. `engines` requires Node ≥24, and `.npmrc` sets `engine-strict=true`, so older Node versions fail `pnpm install`.
 - On this Windows machine, Node is managed by pnpm (`pnpm runtime set node 24 -g`), so `npm` and `npx` are not installed. Use `pnpm` and `pnpm exec` instead.
 
 ## Commands
