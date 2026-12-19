@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.3 2026-12-19]
+
+### Fixed
+
+- security: bump node-forge to ^1.4.4, serialize-javascript to ^7.1.3, and tar to ^8.0.2
+- security: add pnpm overrides so transitive copies of these packages (webpack-dev-server, terser-webpack-plugin, copy-webpack-plugin, cacache) also resolve to the patched versions
+
 ## [3.0.2 2026-12-14]
 
 ### Added
