@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.5 2026-12-19]
+
+### Changed
+
+- require Node 24 or newer (`engines.node` raised from >=22.0.0 to >=24.0.0) to match local and CI
+
 ## [3.0.4 2026-12-19]
 
 ### Changed
