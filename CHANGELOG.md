@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - security: bump node-forge to ^1.4.4, serialize-javascript to ^7.1.3, and tar to ^8.0.2
 - security: add pnpm overrides so transitive copies of these packages (webpack-dev-server, terser-webpack-plugin, copy-webpack-plugin, cacache) also resolve to the patched versions
 - security: refresh the lockfile so all dependencies resolve to the newest versions within their existing ranges, clearing about 97 audit advisories (lodash, shell-quote, proxy-addr, cross-spawn, ws, and others)
+- CI: split the workflow into a build job and a master-only deploy job, so PRs run tests and the build instead of failing on the github-pages environment rules
 
 ## [3.0.2 2026-12-14]
 
