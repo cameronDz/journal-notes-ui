@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.6 2026-12-28]
+
+### Fixed
+
+- production site crashed on load with `Uncaught TypeError: Cannot read properties of null (reading 'element')`: webpack 5.114 replaced Terser with its own built-in minifier, which breaks React 17. The production build now uses `terser-webpack-plugin` explicitly
+
 ## [3.0.5 2026-12-19]
 
 ### Changed
