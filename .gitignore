@@ -15,3 +15,7 @@ node_modules/
 # package managers
 package-lock.json
 yarn.lock
+
+# playwright
+playwright-report/
+test-results/

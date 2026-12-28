@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.7 2026-12-28]
+
+### Added
+
+- Playwright smoke test of the production bundle (`pnpm run test:smoke`), run in CI after the build. It serves `dist/` under `/journal-notes-ui/`, stubs the Heroku APIs, loads the main pages in headless Chrome, and fails on any uncaught or console error. It would have caught the 3.0.6 minifier crash before deploy
+
 ## [3.0.6 2026-12-28]
 
 ### Fixed

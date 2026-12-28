@@ -27,11 +27,12 @@ pnpm start             # dev server with HMR, opens the browser (publicPath "/")
 pnpm test              # jest (jsdom). Slow: the full suite takes about 2-3 minutes
 pnpm test -- src/libs  # run a subset by path
 pnpm run build:prod    # production bundle in dist/ (publicPath "/journal-notes-ui/")
+pnpm run test:smoke    # Playwright smoke test of dist/ in installed Chrome (build first)
 pnpm exec eslint <files>
 pnpm exec prettier --check <files>
 ```
 
-CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, and `pnpm run build:prod` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
+CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
 
 ## Lint and formatting
 
@@ -91,12 +92,13 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 - Wrap connected components in `<Provider store={configureStore()}>`.
 - Test names follow `describe("# Thing tests")` / `it("## 01 - ...")`.
 - Coverage is light (mainly `libs/` and a few components). Add tests for new helpers and logic.
+- **Smoke test** (`smoke/app.smoke.spec.js`, `playwright.config.js`): Jest never runs the minified bundle, so Playwright loads `dist/` (served at `/journal-notes-ui/` by `scripts/serve-dist.js`) in the installed Chrome (`channel: "chrome"`, no browser download), stubs all non-localhost requests, and fails on any uncaught or console error. Add a page's route to its `pages` list when you add a page.
 
 ## Workflow
 
 - Branch from `master` and open a PR into `master`. Merging to `master` deploys to production.
 - **Every PR bumps the version in `package.json`** (semver: patch for fixes, docs, and config; minor for features; major for breaking changes) **and adds a dated entry to `CHANGELOG.md`** in the existing Keep a Changelog style (`## [x.y.z YYYY-MM-DD]` with `### Added`, `### Changed`, `### Fixed`, or `### Removed`).
-- Before opening a PR, run `pnpm test`, `pnpm run build:prod`, and eslint and prettier on the changed files.
+- Before opening a PR, run `pnpm test`, `pnpm run build:prod`, `pnpm run test:smoke`, and eslint and prettier on the changed files.
 
 ## Known debt (README TODO)
 
