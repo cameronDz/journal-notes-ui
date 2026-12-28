@@ -3,7 +3,6 @@ import { connect } from "react-redux";
 import { useHistory } from "react-router-dom";
 import PropType from "prop-types";
 import { Grid } from "@material-ui/core";
-import { makeStyles } from "@material-ui/core/styles";
 
 import { FilterSortOrder, FilterTagSelector } from "../../components/filters";
 import { ArticleCard } from "../../components/displays/article";
@@ -12,7 +11,7 @@ import RouteTitle from "../../components/routeTitle";
 import { generateTagsFromList } from "../../libs/generateTagList";
 import { journalTypes } from "../../libs/types";
 import * as _sorts from "../../libs/sorts";
-import { notesGridStyles as styles } from "./styles";
+import styles from "./displayAllSection.module.scss";
 
 const orderTypes = {
   createdDate: "createdDate",
@@ -28,7 +27,6 @@ const propTypes = {
   pageName: PropType.string,
   title: PropType.string,
 };
-const useStyles = makeStyles(() => styles);
 const DisplayAllSection = ({
   isLoadingIndex = false,
   isLoadingNotes = false,
@@ -37,7 +35,6 @@ const DisplayAllSection = ({
   pageName = "",
   title = "",
 }) => {
-  const classes = useStyles();
   const history = useHistory();
 
   const [checkedCreatedDate, setCheckedCreatedDate] = useState(true);
@@ -186,9 +183,9 @@ const DisplayAllSection = ({
 
   const isView = pageName === "view";
   const minHeight = isView ? "120px" : null;
-  const filterGridClass = `${classes.filterGridWrapper} ${
-    isLoading && classes.filterLoadingWrapper
-  } ${!isLoading && classes.filterLoadedWrapper}`;
+  const filterGridClass = `${styles.filterGridWrapper} ${
+    isLoading && styles.filterLoadingWrapper
+  } ${!isLoading && styles.filterLoadedWrapper}`;
   return (
     <Fragment>
       <RouteTitle title={title} />

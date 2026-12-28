@@ -1,0 +1,35 @@
+@use "../../styles/variables" as *;
+
+.iconWrapper {
+  margin-bottom: 12px;
+
+  :global(.MuiButtonBase-root) {
+    width: 100%;
+
+    &:hover {
+      background-color: $color-dark-blue;
+    }
+  }
+
+  svg {
+    margin: 0 auto;
+    width: 100%;
+
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}
+
+.disabledBtn {
+  &.iconWrapper {
+    :global(.MuiButtonBase-root):hover {
+      background-color: unset;
+      cursor: default;
+    }
+
+    svg:hover {
+      cursor: default;
+    }
+  }
+}

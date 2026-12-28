@@ -10,6 +10,7 @@ const basePath = "/journal-notes-ui/";
 const distDir = path.resolve(__dirname, "..", "dist");
 const port = Number(process.env.PORT) || 4173;
 const contentTypes = {
+  ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".ico": "image/x-icon",
   ".js": "text/javascript; charset=utf-8",

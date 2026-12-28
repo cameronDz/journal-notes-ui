@@ -1,10 +1,9 @@
 import React, { Fragment } from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { makeStyles } from "@material-ui/core/styles";
 import { Button, FormControl, InputLabel, Select } from "@material-ui/core";
 import { handleFunction } from "../../libs/eventUtil";
-import { filterTagListStyles as styles } from "./styles";
+import styles from "./filterTagList.module.scss";
 
 const propTypes = {
   disabled: PropType.bool,
@@ -16,7 +15,6 @@ const propTypes = {
   tagsCurrent: PropType.array,
   tagsSelectable: PropType.array,
 };
-const useStyles = makeStyles(() => styles);
 const FilterTagList = ({
   disabled = true,
   id = "",
@@ -27,15 +25,14 @@ const FilterTagList = ({
   tagsCurrent = [],
   tagsSelectable = [],
 }) => {
-  const classes = useStyles();
   return (
     <Fragment>
-      <FormControl className={classNames(classes.tagFormControl)}>
+      <FormControl className={classNames(styles.tagFormControl)}>
         <InputLabel shrink htmlFor={id}>
           {labelList}
         </InputLabel>
         <Select
-          className={classNames(classes.tagSelect)}
+          className={classNames(styles.tagSelect)}
           inputProps={{ id }}
           multiple
           native
@@ -54,7 +51,7 @@ const FilterTagList = ({
             })}
         </Select>
         <Button
-          className={classNames(classes.tagButton)}
+          className={classNames(styles.tagButton)}
           color="primary"
           disabled={disabled}
           onClick={(event) => handleFunction(onButtonClick, event)}

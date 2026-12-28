@@ -1,17 +1,14 @@
 import React from "react";
 import classNames from "classnames";
-import { makeStyles } from "@material-ui/core";
-import { appFooterStyles } from "./styles";
 import _packageDetails from "../../../package.json";
+import styles from "./appFooter.module.scss";
 
-const useStyles = makeStyles(() => appFooterStyles);
 const AppFooter = () => {
   const name = _packageDetails?.author?.name || "";
   const version = _packageDetails?.version || "";
-  const versionDisplay = version ? "v" + version : "";
-  const classes = useStyles();
+  const versionDisplay = version ? `v${version}` : "";
   return (
-    <div className={classNames(classes.appFooterWrapper)}>
+    <div className={classNames(styles.appFooterWrapper)}>
       {name} &copy; 2023 {versionDisplay}
     </div>
   );

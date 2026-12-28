@@ -1,7 +1,6 @@
 import React, { Fragment } from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { makeStyles } from "@material-ui/core/styles";
 import {
   BookOutlined,
   Cached,
@@ -15,7 +14,7 @@ import {
 } from "@material-ui/icons";
 import { handleFunction } from "../../libs/eventUtil";
 import NavIcon from "./navIcon";
-import { navBarStyles as styles } from "./styles";
+import styles from "./leftNavBar.module.scss";
 
 const icons = [
   {
@@ -58,12 +57,10 @@ const icons = [
 ];
 
 const propTypes = { isDisabled: PropType.bool, onClick: PropType.func };
-const useStyles = makeStyles(() => styles);
 const LeftNavBar = ({ isDisabled = false, onClick = null }) => {
-  const classes = useStyles();
   return (
     <Fragment>
-      <div className={classNames(classes.navBarRoot)}>
+      <div className={classNames(styles.navBarRoot)}>
         {Array.isArray(icons) &&
           icons.map((icon) => {
             return (

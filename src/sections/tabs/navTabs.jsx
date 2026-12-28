@@ -4,14 +4,13 @@ import PropType from "prop-types";
 import { connect } from "react-redux";
 import { Switch as RouterSwitch, Route } from "react-router-dom";
 import { Grid, LinearProgress } from "@material-ui/core";
-import { makeStyles } from "@material-ui/core/styles";
 import { BookSection } from "../books";
 import { EditorSection } from "../editor";
 import EditorSectionV2 from "../editor/editorSectionV2";
 import { LandingSection } from "../landing";
 import { DisplayAllSection } from "../notes";
 import Panel from "./panel";
-import { contentStyles } from "./styles";
+import styles from "./navTabs.module.scss";
 
 const pages = [
   {
@@ -69,7 +68,6 @@ const propTypes = {
   isProcessingEditIndex: PropType.bool,
   isProcessingEditNote: PropType.bool,
 };
-const useStyles = makeStyles(() => contentStyles);
 const NavTabs = ({
   isLoadingEditIndex = false,
   isLoadingEditNote = false,
@@ -78,7 +76,6 @@ const NavTabs = ({
   isProcessingEditIndex = false,
   isProcessingEditNote = false,
 }) => {
-  const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -96,10 +93,10 @@ const NavTabs = ({
   ]);
 
   return (
-    <div className={classNames(classes.contentRoot)}>
-      <div className={classNames(classes.contentTop)}>
+    <div className={classNames(styles.contentRoot)}>
+      <div className={classNames(styles.contentTop)}>
         {isLoading && (
-          <LinearProgress className={classNames(classes.contentLoader)} />
+          <LinearProgress className={classNames(styles.contentLoader)} />
         )}
       </div>
       <Grid className="nssd-grid-wrapper" container spacing={0}>

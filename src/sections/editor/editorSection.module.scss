@@ -1,0 +1,18 @@
+// Shared by the V1 and V2 editors.
+.buttonContainer {
+  margin-top: 12px;
+  padding: 4px;
+  text-align: center;
+}
+
+.radioContainer {
+  margin-bottom: 6px;
+
+  label span:global(.MuiTypography-root.MuiFormControlLabel-label) {
+    text-transform: lowercase;
+
+    &::first-letter {
+      text-transform: capitalize;
+    }
+  }
+}

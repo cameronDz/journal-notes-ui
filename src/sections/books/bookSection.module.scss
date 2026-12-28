@@ -1,0 +1,41 @@
+.navIconWrapper {
+  &.block :global(.MuiButtonBase-root) {
+    width: 72px;
+  }
+}
+
+.block {
+  display: block;
+}
+
+.inlineBlock {
+  display: inline-block;
+}
+
+.flex {
+  display: flex;
+}
+
+.margin12 {
+  margin: 12px;
+}
+
+.marginR12 {
+  margin-right: 12px;
+}
+
+.overflowXHidden {
+  overflow-x: hidden;
+}
+
+.padding2 {
+  padding: 2px;
+}
+
+.paddingB6 {
+  padding-bottom: 6px;
+}
+
+.width72 {
+  width: 72px;
+}

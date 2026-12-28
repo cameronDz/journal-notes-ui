@@ -1,9 +1,8 @@
 import React, { Fragment } from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { makeStyles } from "@material-ui/core/styles";
 import { genericText, overviewText } from "../../../libs/text";
-import { articleOverviewStyles } from "./styles";
+import styles from "./articleOverview.module.scss";
 
 const propTypes = {
   author: PropType.string,
@@ -14,7 +13,6 @@ const propTypes = {
   title: PropType.string,
   url: PropType.string,
 };
-const useStyles = makeStyles(() => articleOverviewStyles);
 const ArticleOverview = ({
   author,
   createdDate,
@@ -24,7 +22,6 @@ const ArticleOverview = ({
   title,
   url,
 }) => {
-  const classes = useStyles();
   const display = publisher || url || "";
   const link = display && url ? <a href={url}>{display}</a> : display;
   const sourceDisplay = link && (
@@ -47,16 +44,16 @@ const ArticleOverview = ({
   );
   return (
     <Fragment>
-      <div className={classNames(classes.overviewTitle)}>{title}</div>
-      <div className={classNames(classes.overviewSimple)}>
+      <div className={classNames(styles.overviewTitle)}>{title}</div>
+      <div className={classNames(styles.overviewSimple)}>
         {authorDisplay} {sourceDisplay} {publishDateDisplay}
       </div>
-      <div className={classNames(classes.overviewSimple)}>
+      <div className={classNames(styles.overviewSimple)}>
         <strong>{overviewText?.resources}</strong>
         {genericText?.colonSpace}
         <i>{createdDate}</i>
       </div>
-      <div className={classNames(classes.overviewDescription)}>
+      <div className={classNames(styles.overviewDescription)}>
         {description}
       </div>
     </Fragment>

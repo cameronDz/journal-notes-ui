@@ -1,0 +1,35 @@
+@use "../styles/variables" as *;
+
+.appWrapper {
+  height: 100%;
+}
+
+.appNavBarWrapper {
+  background-color: $color-cool-blue;
+  display: block;
+  height: 100%;
+  position: fixed;
+  width: $app-nav-bar-size;
+  z-index: 1200;
+}
+
+.appHeaderBarWrapper {
+  background-color: $color-dark-blue;
+  height: $app-nav-bar-size;
+}
+
+.appContentOuterWrapper {
+  margin-left: $app-nav-bar-size;
+  min-height: 100%;
+  min-width: 800px;
+}
+
+.appContentInnerWrapper {
+  padding-bottom: 36px;
+}
+
+.appFooter {
+  bottom: 0;
+  height: 36px;
+  margin-top: -36px;
+}

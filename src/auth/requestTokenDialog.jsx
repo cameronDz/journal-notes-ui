@@ -1,3 +1,4 @@
+/* global AbortController */
 import React, { useEffect, useState } from "react";
 import { connect } from "react-redux";
 import PropType from "prop-types";
@@ -10,7 +11,6 @@ import {
   DialogTitle,
   TextField,
 } from "@material-ui/core";
-import { makeStyles } from "@material-ui/core/styles";
 import { Alert } from "@material-ui/lab";
 import {
   clearError,
@@ -20,7 +20,7 @@ import {
 } from "../state/auth/actions";
 import { handleFunction } from "../libs/eventUtil";
 import { authText } from "../libs/text";
-import { requestTokenDialogStyles as styles } from "./styles";
+import styles from "./requestTokenDialog.module.scss";
 
 let abortCtrlPostCredentials = null;
 const title = "Sign in with credentials";
@@ -36,7 +36,6 @@ const propTypes = {
   onClose: PropType.func,
   token: PropType.any,
 };
-const useStyles = makeStyles(() => styles);
 const RequestTokenDialog = ({
   clearTokenError,
   clearTokenUser,
@@ -49,7 +48,6 @@ const RequestTokenDialog = ({
   onClose,
   token,
 }) => {
-  const classes = useStyles();
   const [dialogSeverity, setDialogSeverity] = useState("");
   const [dialogText, setDialogText] = useState("");
   const [password, setPassword] = useState("");
@@ -110,10 +108,10 @@ const RequestTokenDialog = ({
 
   return (
     <Dialog onClose={handleClose} open={isOpen}>
-      <div className={classes.dialogContainer}>
+      <div className={styles.dialogContainer}>
         <DialogTitle>{title}</DialogTitle>
         <DialogContent>
-          <div className={classes.dialogContentContainer}>
+          <div className={styles.dialogContentContainer}>
             {isProcessingRequest && <CircularProgress />}
             {!isProcessingRequest && (
               <Alert severity={dialogSeverity}>{dialogText}</Alert>
@@ -150,9 +148,9 @@ const RequestTokenDialog = ({
           <Button
             disabled={isProcessingRequest}
             onClick={handleClose}
-            title={token ? `Close` : `Cancel`}
+            title={token ? "Close" : "Cancel"}
           >
-            {token ? `Close` : `Cancel`}
+            {token ? "Close" : "Cancel"}
           </Button>
           {token ? (
             <Button

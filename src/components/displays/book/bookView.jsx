@@ -1,12 +1,11 @@
 import React, { Fragment } from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { makeStyles } from "@material-ui/core/styles";
 import { getDateDisplay } from "../../../libs/date";
 import BookLists from "./bookLists";
 import BookTitleSection from "./bookTitleSection";
-import { bookViewStyles as styles } from "./styles";
 import { propTypesBookV1 } from "./types";
+import styles from "./bookView.module.scss";
 
 const propTypes = {
   isChild: PropType.bool,
@@ -14,9 +13,8 @@ const propTypes = {
   showFull: PropType.bool,
 };
 
-const useStyles = makeStyles(() => styles);
 const BookView = ({ isChild = false, note = null, showFull = false }) => {
-  const classes = useStyles();
+  const sessionClass = !isChild && styles.bookSessionDescription;
   return (
     !!note && (
       <Fragment>
@@ -31,15 +29,10 @@ const BookView = ({ isChild = false, note = null, showFull = false }) => {
             title={note.title}
           />
         )}
-        <div
-          className={classNames(
-            classes.bookSubHeaderText,
-            !isChild && classes.bookSessionDescription
-          )}
-        >
+        <div className={classNames(styles.bookSubHeaderText, sessionClass)}>
           {note.readDescription}
         </div>
-        <div className={classNames(classes.bookSubText)}>
+        <div className={classNames(styles.bookSubText)}>
           <span>
             {!!note.readTime && <span>{note.readTime}</span>}
             {!!note.readTime && !!note.readDate && <span>, </span>}

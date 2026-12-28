@@ -3,7 +3,7 @@ import { connect } from "react-redux";
 import { useHistory } from "react-router-dom";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { FormControlLabel, makeStyles, Switch } from "@material-ui/core";
+import { FormControlLabel, Switch } from "@material-ui/core";
 import RouteTitle from "../../components/routeTitle";
 import { BookCard, BookTitleSection } from "../../components/displays/book";
 import { NavIcon } from "../../components/navbar";
@@ -12,7 +12,7 @@ import {
   ArrowDropDown as DownArrow,
   ArrowDropUp as UpArrow,
 } from "@material-ui/icons";
-import { bookSectionStyles as styles } from "./styles";
+import styles from "./bookSection.module.scss";
 
 const propTypes = {
   isLoading: PropType.bool,
@@ -20,14 +20,12 @@ const propTypes = {
   notes: PropType.array,
   pageTitle: PropType.string,
 };
-const useStyle = makeStyles(() => styles);
 const BookSection = ({
   isLoading = false,
   isUserSecured = false,
   notes = [],
   pageTitle = "",
 }) => {
-  const classes = useStyle();
   const history = useHistory();
   const [expandEntry, setExpandEntry] = useState({});
   const [meta, setMeta] = useState({});
@@ -101,21 +99,21 @@ const BookSection = ({
     setShowEntry((prev) => !prev);
     setShowResources((prev) => !prev);
   };
-  const bookTitleWrapperClass = `${classes.inlineBlock} ${classes.overflowXHidden}`;
+  const bookTitleWrapperClass = `${styles.inlineBlock} ${styles.overflowXHidden}`;
 
   return (
     <section>
       <RouteTitle title={pageTitle} />
       <section>
-        <h4 className={classNames(classes.inlineBlock, classes.marginR12)}>
+        <h4 className={classNames(styles.inlineBlock, styles.marginR12)}>
           Total Books:
         </h4>
-        <span className={classNames(classes.inlineBlock)}>
+        <span className={classNames(styles.inlineBlock)}>
           {Object.keys(meta).length || "0"}
         </span>
-        <div className={classNames(classes.inlineBlock, classes.margin12)}>
+        <div className={classNames(styles.inlineBlock, styles.margin12)}>
           <FormControlLabel
-            className={classNames(classes.padding2)}
+            className={classNames(styles.padding2)}
             control={
               <Switch
                 checked={showEntry}
@@ -132,16 +130,14 @@ const BookSection = ({
         const entries = meta[bookId].entryIds.length || 0;
         const isChild = entries > 1;
         return (
-          <section key={bookId} className={classNames(classes.paddingB6)}>
-            <div className={classNames(classes.flex)}>
-              <div
-                className={classNames(classes.inlineBlock, classes.margin12)}
-              >
-                <div className={classNames(classes.block, classes.width72)}>
+          <section key={bookId} className={classNames(styles.paddingB6)}>
+            <div className={classNames(styles.flex)}>
+              <div className={classNames(styles.inlineBlock, styles.margin12)}>
+                <div className={classNames(styles.block, styles.width72)}>
                   {`Notes: ${entries}`}
                 </div>
                 <div
-                  className={classNames(classes.navIconWrapper, classes.block)}
+                  className={classNames(styles.navIconWrapper, styles.block)}
                 >
                   <NavIcon
                     icon={expandEntry[bookId] ? <UpArrow /> : <DownArrow />}

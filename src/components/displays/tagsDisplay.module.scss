@@ -1,0 +1,9 @@
+.textBold {
+  font-weight: 600;
+}
+
+// "italic" is not a valid text-decoration value, so browsers ignore this
+// rule. Kept as it was in the JSS version so the look doesn't change.
+.textItalic {
+  text-decoration: italic;
+}

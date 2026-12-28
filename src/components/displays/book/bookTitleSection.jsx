@@ -1,9 +1,8 @@
 import React, { Fragment } from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { makeStyles } from "@material-ui/core/styles";
 import { getDateDisplay } from "../../../libs/date";
-import { bookTitleSectionStyles as styles } from "./styles";
+import styles from "./bookTitleSection.module.scss";
 
 const propTypes = {
   author: PropType.string,
@@ -14,7 +13,6 @@ const propTypes = {
   publisher: PropType.string,
   title: PropType.string,
 };
-const useStyles = makeStyles(() => styles);
 const BookTitleSection = ({
   author = "",
   bookDescription = "",
@@ -24,21 +22,20 @@ const BookTitleSection = ({
   publisher = "",
   title = "",
 }) => {
-  const classes = useStyles();
   return (
     <Fragment>
       {!!title && (
         <div>
-          <span className={classNames(classes.bookHeaderText)}>{title}</span>
+          <span className={classNames(styles.bookHeaderText)}>{title}</span>
           <span>{`. ${author}`}</span>
         </div>
       )}
       {!!bookDescription && (
-        <div className={classNames(classes.bookSubHeaderText)}>
+        <div className={classNames(styles.bookSubHeaderText)}>
           {bookDescription}
         </div>
       )}
-      <div className={classNames(classes.bookSubText)}>
+      <div className={classNames(styles.bookSubText)}>
         {!!bookSource && <span>{bookSource}</span>}
         {!!bookSource && !!pageCount && <span> </span>}
         {!!pageCount && <span>({pageCount} pgs)</span>}

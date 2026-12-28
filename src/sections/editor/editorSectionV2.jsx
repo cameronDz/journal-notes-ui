@@ -4,7 +4,7 @@ import { useHistory } from "react-router-dom";
 import PropType from "prop-types";
 import { parseHash } from "../../libs/parseHash";
 import { connect } from "react-redux";
-import { Grid, makeStyles } from "@material-ui/core";
+import { Grid } from "@material-ui/core";
 import { Alert } from "@material-ui/lab";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
@@ -27,8 +27,8 @@ import {
   upsertNote,
   upsertIndex,
 } from "../../state/editor/actions";
-import { editorSectionStyles as styles } from "./styles";
 import { generateTimeString } from "../../libs/time";
+import styles from "./editorSection.module.scss";
 
 const propTypes = {
   clearEditNote: PropType.func,
@@ -57,7 +57,6 @@ let abortCtrlIndexUpsert = null;
 let abortCtrlNoteGet = null;
 let abortCtrlNoteUpsert = null;
 
-const useStyles = makeStyles(() => styles);
 const EditorSectionV2 = ({
   clearEditNote,
   editNote,
@@ -217,11 +216,10 @@ const EditorSectionV2 = ({
     setReloadInputs(true);
   };
 
-  const classes = useStyles();
   return (
     <Fragment>
       <RouteTitle title={pageTitle} />
-      <div className={classes.radioContainer}>
+      <div className={styles.radioContainer}>
         <JournalFormRadioSelect
           availableTypes={availableTypes}
           currentType={type}
@@ -262,7 +260,7 @@ const EditorSectionV2 = ({
             </Grid>
           </Grid>
         )}
-        <Grid className={classes.buttonContainer} item xs={12}>
+        <Grid className={styles.buttonContainer} item xs={12}>
           <StandardButton
             disabled={isDisabled}
             isFat={true}
