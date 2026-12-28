@@ -12,12 +12,6 @@ const common = {
           loader: "babel-loader",
         },
       },
-      {
-        test: /\.html$/,
-        use: {
-          loader: "html-loader",
-        },
-      },
     ],
   },
   output: {

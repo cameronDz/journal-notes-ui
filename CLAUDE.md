@@ -76,7 +76,7 @@ Conventions:
 
 ### Routing
 
-Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route>` in `sections/tabs/navTabs.jsx`. Add an icon in `components/navbar/leftNavBar.jsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `query-string`.
+Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route>` in `sections/tabs/navTabs.jsx`. Add an icon in `components/navbar/leftNavBar.jsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.js`.
 
 ### Editor V1 vs V2
 
@@ -100,8 +100,12 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 - **Every PR bumps the version in `package.json`** (semver: patch for fixes, docs, and config; minor for features; major for breaking changes) **and adds a dated entry to `CHANGELOG.md`** in the existing Keep a Changelog style (`## [x.y.z YYYY-MM-DD]` with `### Added`, `### Changed`, `### Fixed`, or `### Removed`).
 - Before opening a PR, run `pnpm test`, `pnpm run build:prod`, `pnpm run test:smoke`, and eslint and prettier on the changed files.
 
+## Upgrade in progress
+
+`docs/upgrade-plan.md` is the plan for moving to React 18, MUI v5, SCSS modules and react-router 7 in five PRs. Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Update its status table in each PR.
+
 ## Known debt (README TODO)
 
-- Material-UI v4 to MUI v5 migration.
+- Material-UI v4 to MUI v5 migration (see `docs/upgrade-plan.md`).
 - The production bundle is about 436 KiB, which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.

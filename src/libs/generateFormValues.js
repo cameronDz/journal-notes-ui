@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from "uuid";
+import { generateId } from "./generateId";
 import { generateDateString } from "./date";
 import { generateTimeString } from "./time";
 import { generationTypes } from "./types";
@@ -51,7 +51,7 @@ const defaultType = (type, defValue = "") => {
       value = defValue || "";
       break;
     case generationTypes.UUID:
-      value = uuidv4();
+      value = generateId();
       break;
     default:
       value = "";

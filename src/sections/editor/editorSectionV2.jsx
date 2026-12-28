@@ -2,7 +2,7 @@
 import React, { useEffect, useState, Fragment } from "react";
 import { useHistory } from "react-router-dom";
 import PropType from "prop-types";
-import { parse } from "query-string";
+import { parseHash } from "../../libs/parseHash";
 import { connect } from "react-redux";
 import { Grid, makeStyles } from "@material-ui/core";
 import { Alert } from "@material-ui/lab";
@@ -86,7 +86,7 @@ const EditorSectionV2 = ({
   const [values, setValues] = useState({});
 
   useEffect(() => {
-    const parsedHash = parse(location?.hash);
+    const parsedHash = parseHash(location?.hash);
     if (parsedHash?.[editKey]) {
       setEditId(parsedHash?.[editKey]);
     } else if (parsedHash?.[cloneKey] || parsedHash?.[legacyCloneKey]) {
