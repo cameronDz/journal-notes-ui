@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0 2026-12-28]
+
+### Added
+
+- SCSS modules: `sass`, `sass-loader`, `css-loader`, `style-loader` (dev) and `mini-css-extract-plugin` (prod, writes `bundle.css`). Jest maps `.scss` imports to `identity-obj-proxy`
+- `src/styles/_variables.scss`: the shared colors and nav bar size
+
+### Changed
+
+- every component style moved from JSS (`makeStyles` and the `styles.js` files) to a `*.module.scss` file next to its component. Screenshots of every page are pixel-identical before and after
+- `StylesProvider` now sets `injectFirst`, so Material-UI's styles load before the app's and don't override them
+- `scripts/serve-dist.js` serves `.css` files as `text/css`, so the smoke test loads the new stylesheet
+- fixed the existing eslint errors in the files this change touched
+
+### Removed
+
+- the 13 `styles.js` files, and `libs/colors.js` and `libs/dimensions.js` (replaced by `src/styles/_variables.scss`)
+
 ## [3.0.8 2026-12-28]
 
 ### Added

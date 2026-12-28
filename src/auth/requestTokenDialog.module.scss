@@ -1,0 +1,14 @@
+.dialogContainer {
+  width: 540px;
+
+  :global(.MuiCircularProgress-root) {
+    display: block;
+    height: 80px !important;
+    margin: auto;
+    width: 80px !important;
+  }
+}
+
+.dialogContentContainer {
+  min-height: 100px;
+}

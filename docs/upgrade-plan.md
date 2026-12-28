@@ -14,8 +14,8 @@ Planned 2026-12-28. The app moves from React 17, Material-UI v4 (JSS `makeStyles
 
 | PR  | Scope                                                                      | Version | Status      |
 | --- | -------------------------------------------------------------------------- | ------- | ----------- |
-| 1   | Remove unused packages, use built-ins instead of `query-string` and `uuid` | 3.0.8   | In review   |
-| 2   | `makeStyles` to SCSS modules (still MUI v4, React 17)                      | 3.1.0   | Not started |
+| 1   | Remove unused packages, use built-ins instead of `query-string` and `uuid` | 3.0.8   | Merged      |
+| 2   | `makeStyles` to SCSS modules (still MUI v4, React 17)                      | 3.1.0   | In review   |
 | 3   | Material-UI v4 to MUI v5 (React 17)                                        | 3.2.0   | Not started |
 | 4   | React 17 to 18                                                             | 3.3.0   | Not started |
 | 5   | react-router 5 to 7                                                        | 3.4.0   | Not started |

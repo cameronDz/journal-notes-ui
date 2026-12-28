@@ -1,0 +1,11 @@
+.stdBtnRoot {
+  display: inline-flex;
+  margin-bottom: 8px;
+  margin-right: 16px;
+}
+
+.fatBtn {
+  :global(.MuiButton-root) {
+    width: 200px;
+  }
+}

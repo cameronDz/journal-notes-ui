@@ -1,0 +1,15 @@
+.itemList {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.itemLabel {
+  justify-content: flex-start;
+}
+
+.itemRoot {
+  font-size: 0.75rem;
+  margin-bottom: 4px;
+  text-align: left;
+  text-transform: none;
+}

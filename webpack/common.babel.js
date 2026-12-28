@@ -1,6 +1,29 @@
 import CopyWebpackPlugin from "copy-webpack-plugin";
 import { resolve } from "path";
 
+// `*.module.scss` files are CSS modules with locally scoped class names,
+// imported as `import styles from "./x.module.scss"`. Dev passes
+// "style-loader" (injects <style> tags); prod passes
+// MiniCssExtractPlugin.loader (writes bundle.css).
+const scssRule = (firstLoader) => ({
+  test: /\.scss$/,
+  use: [
+    firstLoader,
+    {
+      loader: "css-loader",
+      options: {
+        modules: {
+          auto: true,
+          exportLocalsConvention: "as-is",
+          localIdentName: "[name]__[local]--[hash:base64:5]",
+          namedExport: false,
+        },
+      },
+    },
+    "sass-loader",
+  ],
+});
+
 const common = {
   entry: "./src/index.js",
   module: {
@@ -34,4 +57,5 @@ const common = {
   },
 };
 
+export { scssRule };
 export default common;

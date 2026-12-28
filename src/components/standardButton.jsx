@@ -2,9 +2,8 @@ import React from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
 import { Button as MuiButton } from "@material-ui/core";
-import { makeStyles } from "@material-ui/core/styles";
 import { handleFunction } from "../libs/eventUtil";
-import { standardButtonStyles as styles } from "./styles";
+import styles from "./standardButton.module.scss";
 
 const propTypes = {
   disabled: PropType.bool,
@@ -14,7 +13,6 @@ const propTypes = {
   title: PropType.string,
   variant: PropType.string,
 };
-const useStyles = makeStyles(() => styles);
 const StandardButton = ({
   disabled = false,
   isFat = false,
@@ -23,9 +21,8 @@ const StandardButton = ({
   title = "",
   variant = "outlined",
 }) => {
-  const classes = useStyles();
   return (
-    <div className={classNames(classes.stdBtnRoot, isFat && classes.fatBtn)}>
+    <div className={classNames(styles.stdBtnRoot, isFat && styles.fatBtn)}>
       <MuiButton
         disabled={disabled}
         onClick={(event) => handleFunction(onClick, event)}

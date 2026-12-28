@@ -3,14 +3,13 @@ import { connect } from "react-redux";
 import { useHistory } from "react-router-dom";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { makeStyles } from "@material-ui/core/styles";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
 import RouteTitle from "../../components/routeTitle";
 import { latestArticle } from "../../libs/latestArticle";
 import { landingText } from "../../libs/text";
 import { journalTypes } from "../../libs/types";
-import { landingStyles as styles } from "./styles";
+import styles from "./landingSection.module.scss";
 
 const propTypes = {
   isLoadingIndex: PropType.bool,
@@ -19,7 +18,6 @@ const propTypes = {
   notes: PropType.array,
   title: PropType.string,
 };
-const useStyles = makeStyles(() => styles);
 const LandingSection = ({
   isLoadingIndex = false,
   isLoadingNotes = false,
@@ -27,7 +25,6 @@ const LandingSection = ({
   notes = [],
   title = "",
 }) => {
-  const classes = useStyles();
   const history = useHistory();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -61,7 +58,7 @@ const LandingSection = ({
       <div>{landingText.overview}</div>
       <div>
         {(isLoading || !notes) && (
-          <span className={classNames(classes.simpleLandingText)}>{text}</span>
+          <span className={classNames(styles.simpleLandingText)}>{text}</span>
         )}
         {!isLoading && !!notes && (
           <Fragment>

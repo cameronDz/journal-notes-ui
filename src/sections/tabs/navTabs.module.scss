@@ -1,0 +1,32 @@
+@use "../../styles/variables" as *;
+
+.contentRoot {
+  background-color: $color-white;
+  flex-grow: 1;
+  min-height: 100%;
+
+  :global(.nssd-grid-wrapper) {
+    max-width: 1440px;
+    margin: auto;
+
+    :global(.MuiBox-root) {
+      padding-top: 6px;
+    }
+  }
+
+  :global(.MuiLinearProgress-barColorPrimary) {
+    background-color: $color-dark-brown;
+  }
+
+  :global(.MuiLinearProgress-colorPrimary) {
+    background-color: $color-light-brown;
+  }
+}
+
+.contentTop {
+  min-height: 8px;
+}
+
+.contentLoader {
+  padding-top: 1px;
+}

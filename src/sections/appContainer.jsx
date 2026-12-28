@@ -1,16 +1,16 @@
+/* global AbortController */
 import React, { useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
 import { useHistory } from "react-router-dom";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { makeStyles } from "@material-ui/core";
 import { fetchArticles } from "../state/notes/actions";
 import { AppFooter } from "../components/footer";
 import { LeftNavBar } from "../components/navbar";
 import { NavTabs } from "./tabs";
 import { handleFunction } from "../libs/eventUtil";
 import { RequestTokenDialog } from "../auth";
-import { appContainerStyles } from "./styles";
+import styles from "./appContainer.module.scss";
 
 let abortCtrlFetchAll = null;
 const propTypes = {
@@ -19,14 +19,12 @@ const propTypes = {
   isLoadingNoteIndex: PropType.bool,
   isLoadingNoteNotes: PropType.bool,
 };
-const useStyles = makeStyles(() => appContainerStyles);
 const AppContainer = ({
   getAllNotes = null,
   isLoadedAll = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
 }) => {
-  const classes = useStyles();
   const history = useHistory();
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -64,17 +62,17 @@ const AppContainer = ({
 
   return (
     <Fragment>
-      <div className={classNames(classes.appWrapper)}>
-        <div className={classNames(classes.appNavBarWrapper)}>
+      <div className={classNames(styles.appWrapper)}>
+        <div className={classNames(styles.appNavBarWrapper)}>
           <LeftNavBar onClick={handleIconClick} isDisabled={isLoading} />
         </div>
-        <div className={classNames(classes.appContentOuterWrapper)}>
-          <div className={classNames(classes.appContentInnerWrapper)}>
-            <div className={classNames(classes.appHeaderBarWrapper)}></div>
+        <div className={classNames(styles.appContentOuterWrapper)}>
+          <div className={classNames(styles.appContentInnerWrapper)}>
+            <div className={classNames(styles.appHeaderBarWrapper)}></div>
             <NavTabs />
           </div>
         </div>
-        <div className={classNames(classes.appFooter)}>
+        <div className={classNames(styles.appFooter)}>
           <AppFooter />
         </div>
       </div>

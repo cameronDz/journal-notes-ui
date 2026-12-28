@@ -46,7 +46,7 @@ CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run 
 
 ## Architecture
 
-Stack: React 17, Redux 4 + redux-thunk, react-router-dom v5 (`HashRouter`), Material-UI **v4** (`@material-ui/*`, JSS via `makeStyles`), Webpack 5 + Babel, Jest 27 + Testing Library. All dependencies are listed in `devDependencies`.
+Stack: React 17, Redux 4 + redux-thunk, react-router-dom v5 (`HashRouter`), Material-UI **v4** (`@material-ui/*`), SCSS modules, Webpack 5 + Babel, Jest 27 + Testing Library. All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -59,12 +59,13 @@ src/
   components/             reusable UI (displays/, filters/, inputs/, navbar/, footer/)
   state/                  Redux: auth/, editor/, notes/ (each has actions.js, reducer.js, types.js)
   libs/                   pure helpers (dates, sorts, defaults, form generation, API config)
+  styles/                 shared SCSS (`_variables.scss`: colors, nav bar size)
   auth/                   sign-in dialog
 ```
 
 Conventions:
 
-- **Styles** live in a sibling `styles.js` that exports JSS objects, used as `makeStyles(() => styles)` with `classNames(classes.x)`.
+- **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. Target Material-UI's own classes with `:global(.MuiButton-root)`. Material-UI injects its styles first (`StylesProvider injectFirst`), so module rules win at equal specificity. Don't add new `makeStyles` calls. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
 - **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.js`) and `handleFunction(fn, ...args)` (`libs/eventUtil.js`) instead of inline null checks.

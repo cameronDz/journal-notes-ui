@@ -2,7 +2,7 @@ import merge from "webpack-merge";
 import { HotModuleReplacementPlugin } from "webpack";
 import HtmlWebPackPlugin from "html-webpack-plugin";
 import { resolve } from "path";
-import common from "./common.babel";
+import common, { scssRule } from "./common.babel";
 
 const dev = {
   devServer: {
@@ -11,6 +11,7 @@ const dev = {
   },
   devtool: "inline-source-map",
   mode: "development",
+  module: { rules: [scssRule("style-loader")] },
   output: { publicPath: "/" },
   plugins: [
     new HotModuleReplacementPlugin(),
