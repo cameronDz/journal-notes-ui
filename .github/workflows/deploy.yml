@@ -36,6 +36,11 @@ jobs:
     - name: Build
       run: pnpm run build:prod
 
+    # Loads the production bundle in the runner's preinstalled Chrome and fails
+    # on any uncaught or console error. Blocks the deploy if the built site is broken.
+    - name: Smoke test production bundle
+      run: pnpm run test:smoke
+
     - name: Setup Pages
       if: github.event_name == 'push' && github.ref == 'refs/heads/master'
       uses: actions/configure-pages@v6

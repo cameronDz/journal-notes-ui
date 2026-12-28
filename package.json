@@ -23,6 +23,7 @@
     "@material-ui/core": "^4.11.0",
     "@material-ui/icons": "^4.11.2",
     "@material-ui/lab": "^4.0.0-alpha.60",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "5.16.4",
     "@testing-library/react": "12.1.4",
     "acorn": "^8.5.0",
@@ -94,9 +95,10 @@
     "predeploy": "npm run build:prod",
     "start": "webpack-dev-server --open --config webpack/dev.babel.js",
     "test": "cross-env BABEL_ENV=test jest",
+    "test:smoke": "playwright test",
     "preinstall": "npx only-allow pnpm"
   },
-  "version": "3.0.6",
+  "version": "3.0.7",
   "pnpm": {
     "overrides": {
       "node-forge": "^1.4.4",
