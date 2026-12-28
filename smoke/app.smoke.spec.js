@@ -41,6 +41,12 @@ const fulfillExternal = (route) => {
   if (pathname.endsWith("/objects")) {
     return route.fulfill(json({ payload: { list: [smokeNote] } }));
   }
+  if (pathname.endsWith("/token")) {
+    return route.fulfill(json({ token: "smoke-test-token" }));
+  }
+  if (pathname.endsWith(`/object/${smokeNote.id}`)) {
+    return route.fulfill(json({ payload: smokeNote }));
+  }
   return route.fulfill(json({}));
 };
 
@@ -80,4 +86,22 @@ test.describe("# Production bundle smoke tests", () => {
     await page.goto("#/view");
     await expect(page.getByText(smokeNote.title).first()).toBeVisible();
   });
+
+  // The V1 and V2 editors read the note id from the URL hash, and fetch the
+  // note only once signed in. The token endpoint is stubbed.
+  const expectNoteInEditor = async (page, route) => {
+    await page.goto(`#/${route}?id=${smokeNote.id}`);
+    await page.getByRole("button", { name: "sign-in" }).click();
+    await page.getByLabel("Username").fill("smoke-user");
+    await page.getByLabel("Password").fill("smoke-password");
+    await page.getByTitle("sign in").click();
+    await page.getByRole("button", { name: "Close" }).click();
+    const titleInput = page.locator(`input[value="${smokeNote.title}"]`);
+    await expect(titleInput).toBeVisible();
+  };
+
+  for (const route of ["edit-v2", "create-v2", "edit", "clone"]) {
+    const name = `## loads the note from /#/${route}?id= into the editor`;
+    test(name, async ({ page }) => expectNoteInEditor(page, route));
+  }
 });

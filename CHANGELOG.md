@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.8 2026-12-28]
+
+### Added
+
+- `docs/upgrade-plan.md`: the plan for moving to React 18, MUI v5, SCSS modules and react-router 7, one PR at a time
+- smoke test: opens the V1 and V2 editors with `?id=` in the URL, signs in against a stubbed token endpoint, and checks that the note loads into the form
+
+### Changed
+
+- note IDs come from `libs/generateId.js`, which uses `crypto.randomUUID()` and falls back to `crypto.getRandomValues()` where `randomUUID` is unavailable (insecure contexts such as plain http on a LAN IP)
+- the editors read `?id=` from the URL hash with `libs/parseHash.js` (`URLSearchParams`) instead of `query-string`
+
+### Fixed
+
+- the built `index.html` contained the literal text `<%= htmlWebpackPlugin.options.publicPath %>` as its `<base href>`, because `html-loader` processed the template before `html-webpack-plugin`. It now gets `/journal-notes-ui/`
+
+### Removed
+
+- unused or obsolete packages: `@babel/plugin-proposal-class-properties` (included in `@babel/preset-env`), `acorn`, `acorn-import-assertions`, `regenerator-runtime`, `path`, `gh-pages`, `eslint-config-standard`, `eslint-config-react-important-stuff`, `eslint-plugin-n`, `eslint-plugin-promise`, `eslint-config-prettier`, `html-loader`, `query-string` and `uuid`
+- old security pins listed as direct dependencies (`ansi-regex`, `follow-redirects`, `glob-parent`, `hosted-git-info`, `http-proxy`, `minimist`, `nth-check`). Direct pins never constrained the transitive copies, which already resolve at or above the fixed versions
+- the `deploy` and `predeploy` scripts, which used `npm` and `gh-pages`. GitHub Actions deploys the site
+
 ## [3.0.7 2026-12-28]
 
 ### Added
