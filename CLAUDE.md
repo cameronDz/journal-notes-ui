@@ -50,7 +50,7 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Architecture
 
-Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -119,5 +119,5 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Known debt (README TODO)
 
 - The rest of the upgrade (see `docs/upgrade-plan-v2.md`).
-- The production bundle is about 486 KiB (`bundle.js` 481 KiB), which triggers webpack's size warnings.
+- The production bundle is about 560 KiB (`bundle.js` 556 KiB, up from 481 KiB with React 19), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.
