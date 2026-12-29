@@ -1,5 +1,5 @@
 import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import App from "./app";
 
-ReactDOM.render(<App />, document.getElementById("app-anchor-tag"));
+createRoot(document.getElementById("app-anchor-tag")).render(<App />);

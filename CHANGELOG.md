@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0 2026-12-28]
+
+### Changed
+
+- React 17 to 18: `react` and `react-dom` 18.3. `index.js` mounts the app with `createRoot` instead of `ReactDOM.render`
+- Testing Library for React 18: `@testing-library/react` 16, `@testing-library/dom` 10 (now a direct dependency) and `@testing-library/jest-dom` 6
+- `CLAUDE.md`: React 18 stack, and a note on React 18's batched updates
+- the production bundle grows from about 484 KiB to 494 KiB
+
+### Fixed
+
+- Both editors (V2 and V1) left the form empty when opening a note under React 18. They cleared the loaded values in a timeout, which React 18's batched rendering could run before the form had read them. They now clear the values once the form reports it has copied them
+
 ## [3.2.0 2026-12-28]
 
 ### Added
