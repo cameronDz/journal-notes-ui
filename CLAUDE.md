@@ -15,15 +15,16 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 
 ## Toolchain
 
-- **pnpm only.** `preinstall` runs `only-allow pnpm`, and `packageManager` pins pnpm 10.0.0.
-- **Node 24** locally and in CI. `engines` requires Node ≥24, and `.npmrc` sets `engine-strict=true`, so older Node versions fail `pnpm install`.
+- **pnpm only.** `preinstall` runs `scripts/only-allow-pnpm.js`, which fails any install not run by pnpm. `packageManager` pins pnpm 12.31.0, and CI's `pnpm/action-setup` uses the same version: change both together.
+- **pnpm settings live in `pnpm-workspace.yaml`**, not in `package.json#pnpm` or `.npmrc` (pnpm 11+ reads only registry and auth settings from `.npmrc`). It holds `engineStrict`, the security `overrides`, `allowBuilds` (pnpm 12 fails the install on a dependency build script that is neither allowed nor denied) and `minimumReleaseAgeExclude` (pnpm 12 refuses versions published less than a day ago; add an exact `name@version` only when a fix can't wait).
+- **Node 24** locally and in CI. `engines` requires Node ≥24, and `engineStrict: true` makes older Node versions fail `pnpm install`.
 - On this Windows machine, Node is managed by pnpm (`pnpm runtime set node 24 -g`), so `npm` and `npx` are not installed. Use `pnpm` and `pnpm exec` instead.
 
 ## Commands
 
 ```bash
 pnpm install
-pnpm start             # dev server with HMR, opens the browser (publicPath "/")
+pnpm start             # `webpack serve --open`: dev server with HMR on :8080 (also on the LAN), opens the browser
 pnpm test              # jest (jsdom). Slow: the full suite takes about 2-3 minutes
 pnpm test -- src/libs  # run a subset by path
 pnpm run build:prod    # production bundle in dist/ (publicPath "/journal-notes-ui/")
@@ -34,19 +35,20 @@ pnpm exec prettier --check <files>
 
 CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
 
+Webpack configs are native ES modules that Node loads as is, with no Babel: `webpack/common.mjs` (shared entry, Babel loader, SCSS rule, output), `webpack/dev.mjs` (`build:dev` and `start`) and `webpack/prod.mjs` (`build:prod`). Use `import`/`export default` and `import.meta.dirname`, not `require` or `__dirname`. The dev server serves only the in-memory build (`static: false`); `hot: true` adds HMR, so no `HotModuleReplacementPlugin` is needed. Import CommonJS packages by their default export (`import webpack from "webpack"`, then `webpack.SomePlugin`), or by a named export only where Node detects one (`import { merge } from "webpack-merge"`).
+
 ## Lint and formatting
 
 `pnpm lint` currently fails with about 250 existing problems across about 30 files. Don't mass-fix them in an unrelated change.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
-- Style: 2-space indent, double quotes, semicolons, trailing commas on multiline, Prettier 2.
+- Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
 - Components must declare `propTypes` (`react/prop-types` is an error). React components use the `.jsx` extension.
-- ESLint warns that `.eslintignore` is no longer supported. Ignore that warning unless you're migrating the config.
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 + Babel, Jest 27 + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel, Sass 2, Jest 27 + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/

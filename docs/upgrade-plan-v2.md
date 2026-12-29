@@ -16,7 +16,7 @@ The plan has 6 PRs (A to F). Each PR is made of numbered steps, and each step is
 
 | PR  | Steps (one commit each)                                                                                       | Version | Status      |
 | --- | ------------------------------------------------------------------------------------------------------------- | ------- | ----------- |
-| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Not started |
+| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | In review   |
 | B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Not started |
 | C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Not started |
 | D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | Not started |
@@ -131,6 +131,12 @@ Each arrow is a hard requirement found in the packages' peer ranges, engines or 
 - `sass` 2 and `sass-loader` 17. The SCSS uses only variables and `@use`, none of what Sass 2 removes (global colour functions, `/` division, `@elseif`, `meta.feature-exists`), so it should compile unchanged.
 - Recheck the comment in `webpack/prod` that webpack's minifier "breaks React 17". Keep `TerserPlugin` unless the default works now.
 - Test `pnpm start` by hand (HMR, `--open`, LAN access), as well as the build and smoke test. Screenshots must match `master`.
+- Remove the security pins these upgrades make unnecessary (added during PR A):
+  - `node-forge`: only `webpack-dev-server` 4 uses it (through `selfsigned` 2). `webpack-dev-server` 6 doesn't use `selfsigned`, so remove `node-forge` from `devDependencies` and from the overrides.
+  - `tar`: only `copy-webpack-plugin` 6 uses it (through `cacache`). `copy-webpack-plugin` 14 doesn't use `cacache`, so remove the `tar` override.
+  - `serialize-javascript`: `copy-webpack-plugin` 14 still uses it, with the range `^7.0.3`, which resolves to 7.1.7. Remove the override if the installed version is 7.1.3 or later without it; otherwise keep it as a minimum version.
+  - Confirm with `pnpm why node-forge` and `pnpm why tar` that neither is installed, and that `pnpm audit` reports nothing new. Remove the overrides block entirely if it ends up empty.
+  - Close the open dependabot `node-forge` PR after PR A merges.
 
 ## PR B: Jest 27 to 30 (3.6.0)
 

@@ -67,7 +67,10 @@ const hydrateToken = (credentials, config = {}) => {
       return (async () => {
         try {
           const url = `${authApiUrl}/${endpointToken}`;
-          const configuration = { ...baseConfig, ...defaultEmptyObject(config) };
+          const configuration = {
+            ...baseConfig,
+            ...defaultEmptyObject(config),
+          };
           const response = await window.fetch(url, {
             ...configuration,
             body: JSON.stringify(credentials),

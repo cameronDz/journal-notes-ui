@@ -1,12 +1,13 @@
-import merge from "webpack-merge";
-import { HotModuleReplacementPlugin } from "webpack";
+import { merge } from "webpack-merge";
 import HtmlWebPackPlugin from "html-webpack-plugin";
-import { resolve } from "path";
-import common, { scssRule } from "./common.babel";
+import common, { scssRule } from "./common.mjs";
 
 const dev = {
   devServer: {
-    static: { publicPath: resolve(__dirname, "..", "./dist") },
+    // Serve only the in-memory build. (The old `static.publicPath` held a
+    // file path, so webpack-dev-server 4 mounted the missing `public/` folder
+    // at a URL nobody requests; Express 5 rejects that path.)
+    static: false,
     hot: true,
   },
   devtool: "inline-source-map",
@@ -14,7 +15,6 @@ const dev = {
   module: { rules: [scssRule("style-loader")] },
   output: { publicPath: "/" },
   plugins: [
-    new HotModuleReplacementPlugin(),
     new HtmlWebPackPlugin({
       filename: "./index.html",
       template: "./src/index.html",
@@ -24,4 +24,4 @@ const dev = {
   ],
 };
 
-module.exports = merge(common, dev);
+export default merge(common, dev);

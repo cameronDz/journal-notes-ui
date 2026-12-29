@@ -9,7 +9,7 @@ const propTypesBookV1 = {
       PropType.shape({
         createDate: PropType.instanceOf(Date),
         comment: PropType.string,
-      })
+      }),
     ),
     createdDate: PropType.string,
     endPage: PropType.string,
@@ -21,7 +21,7 @@ const propTypesBookV1 = {
       PropType.shape({
         createDate: PropType.instanceOf(Date),
         quote: PropType.string,
-      })
+      }),
     ),
     readDate: PropType.string,
     readDescription: PropType.string,

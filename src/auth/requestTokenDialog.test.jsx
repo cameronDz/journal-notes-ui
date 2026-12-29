@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import React from "react";
 import { Provider } from "react-redux";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -43,8 +42,13 @@ describe("# RequestTokenDialog tests", () => {
   });
 
   it("## 04 - enter valid username and password and press enter, see success message", async () => {
-    const response = { ok: true, status: 201, json: async () => ({ token: "abc-123" }) };
-    jest.mocked(window.fetch)
+    const response = {
+      ok: true,
+      status: 201,
+      json: async () => ({ token: "abc-123" }),
+    };
+    jest
+      .mocked(window.fetch)
       .mockResolvedValueOnce(livenessResponse)
       .mockResolvedValueOnce(response);
     render(<RequestTokenDialog isOpen={true} />, { wrapper });
@@ -63,8 +67,13 @@ describe("# RequestTokenDialog tests", () => {
   });
 
   it("## 05 - enter valid username and password and press enter, see success message", async () => {
-    const response = { ok: true, status: 201, json: async () => ({ token: "abc-123" }) };
-    jest.mocked(window.fetch)
+    const response = {
+      ok: true,
+      status: 201,
+      json: async () => ({ token: "abc-123" }),
+    };
+    jest
+      .mocked(window.fetch)
       .mockResolvedValueOnce(livenessResponse)
       .mockResolvedValueOnce(response);
     render(<RequestTokenDialog isOpen={true} />, { wrapper });
@@ -88,8 +97,13 @@ describe("# RequestTokenDialog tests", () => {
   });
 
   it("## 06 - enter invalid username and password and press enter, see error message", async () => {
-    const response = { ok: false, status: 401, json: async () => ({ error: true }) };
-    jest.mocked(window.fetch)
+    const response = {
+      ok: false,
+      status: 401,
+      json: async () => ({ error: true }),
+    };
+    jest
+      .mocked(window.fetch)
       .mockResolvedValueOnce(livenessResponse)
       .mockResolvedValueOnce(response);
     const mockCb = jest.fn();

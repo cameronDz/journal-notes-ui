@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0 2026-12-29]
+
+Upgrade plan v2, PR A (tooling).
+
+### Changed
+
+- `webpack` 5.114.1 to 5.114.5. The `pnpm.overrides` security pins are refreshed to `node-forge` 1.6.0, `serialize-javascript` 7.1.7 and `tar` 8.2.3
+- `.eslintignore` is moved into a global `ignores` entry in `eslint.config.js` (ESLint 9 no longer reads it). `eslint.config.js` is formatted with Prettier
+- pnpm 10.0 to 12.31 (`packageManager`, `engines.pnpm` and CI's `pnpm/action-setup`). The lockfile is regenerated
+- pnpm settings move to a new `pnpm-workspace.yaml`: the `overrides` from `package.json#pnpm`, and `engineStrict`, `autoInstallPeers` and `strictPeerDependencies` from `.npmrc`, which pnpm 11+ no longer reads for these. `preferWorkspacePackages` is dropped: the repo isn't a workspace
+- `allowBuilds` denies `@parcel/watcher`'s build script (sass's optional watcher, which pnpm 10 skipped silently; pnpm 12 fails the install on it)
+- `minimumReleaseAgeExclude` lets in three versions published within the last day (`node-forge` 1.6.0, `serialize-javascript` 7.1.7, `webpack` 5.114.5), which pnpm 12's default one-day `minimumReleaseAge` otherwise refuses
+- `preinstall` runs `scripts/only-allow-pnpm.js` instead of `npx only-allow pnpm`: npx isn't installed on the dev machine, and `pnpm dlx only-allow` always passes, because pnpm dlx sets its own user agent
+- Prettier 2.8 to 3.10, with its new `trailingComma: "all"` default (which matches eslint's `comma-dangle: always-multiline`). The repo is reformatted once, formatting only: 7 files change (`requestTokenDialog.test.jsx`, `book/types.js`, `filterSortOrder.jsx`, `generateFormValues.js`, `state/auth/actions.js`, `index.html` and `.vscode/settings.json`). The `eslint-disable prettier/prettier` comment in `requestTokenDialog.test.jsx` is removed, because it no longer disables anything. This also clears `eslint-plugin-prettier` 5's unmet Prettier 3 peer
+- The webpack configs are native ES modules: `webpack/common.babel.js`, `dev.babel.js` and `prod.babel.js` become `common.mjs`, `dev.mjs` and `prod.mjs`, with `import`/`export default` and `import.meta.dirname`. `build:dev`, `build:prod`, `start` and the ESLint globs follow. The built `bundle.js` differs only in the copy of `package.json` that the footer imports (the new script paths, and no `@babel/register`). `bundle.css`, `index.html`, the licence file and the favicon are byte-identical
+- Build tooling: `webpack-cli` 4.10 to 8.0, `webpack-dev-server` 4.15 to 6.4, `babel-loader` 8.4 to 10.1, `copy-webpack-plugin` 6.4 to 14.0, `webpack-merge` 5.10 to 6.0, `sass` 1.109 to 2.3 and `sass-loader` 16.0 to 17.2. `bundle.css` compiles byte-identical under Sass 2, and the compiled code in `bundle.js` is unchanged (only the embedded `package.json` differs). Screenshots match `master` apart from the footer's version number
+- `start` is `webpack serve --open --config webpack/dev.mjs` (webpack-dev-server 6 has no CLI of its own). The dev config drops the explicit `HotModuleReplacementPlugin`, since `devServer.hot` adds it. `devServer.static` becomes `false`: its old `publicPath` held a file path, which webpack-dev-server 4 mounted as a URL serving the missing `public/` folder, and which Express 5 rejects
+- The comment on `TerserPlugin` in `webpack/prod.mjs` records the recheck: webpack's default minimizer now passes the smoke test, but Terser stays until it gets its own change
+- `pnpm audit` goes from 32 advisories on 3.4.2 to 9, none new: the `webpack-dev-server` 4, `webpack-dev-middleware` 5, `websocket-driver`, `uuid` and `node-forge` ones are gone
+
+### Removed
+
+- The security pins these upgrades make unnecessary, and with them the `overrides` block: `node-forge` (only `webpack-dev-server` 4 used it, through `selfsigned`) from `devDependencies` and the overrides, `tar` (only `copy-webpack-plugin` 6 used it, through `cacache`) from both, and `serialize-javascript` from both, because `copy-webpack-plugin` 14's `^7.0.3` resolves 7.1.7 on its own
+
+- `jest-cli` (`jest` ships it) and `cross-env`: `test` and `coverage` no longer set `BABEL_ENV=test`, which `.babelrc` never used
+- `@babel/register`: webpack-cli used it only to load the `*.babel.js` configs
+
 ## [3.4.2 2026-12-29]
 
 ### Added

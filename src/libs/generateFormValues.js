@@ -14,7 +14,7 @@ const generateFormValues = (inputs, defaultValues = {}) => {
       if (isUndefined(values[name])) {
         values[name] = defaultType(
           inputs[idx].generationType,
-          inputs[idx].defaultValue
+          inputs[idx].defaultValue,
         );
       }
     }

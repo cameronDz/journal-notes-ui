@@ -1,5 +1,5 @@
 import CopyWebpackPlugin from "copy-webpack-plugin";
-import { resolve } from "path";
+import { resolve } from "node:path";
 
 // `*.module.scss` files are CSS modules with locally scoped class names,
 // imported as `import styles from "./x.module.scss"`. Dev passes
@@ -39,14 +39,14 @@ const common = {
   },
   output: {
     filename: "bundle.js",
-    path: resolve(__dirname, "..", "dist"),
+    path: resolve(import.meta.dirname, "..", "dist"),
     clean: true,
   },
   plugins: [
     new CopyWebpackPlugin({
       patterns: [
         {
-          from: resolve(__dirname, "..", "./src/assets/favicon.ico"),
+          from: resolve(import.meta.dirname, "..", "./src/assets/favicon.ico"),
           to: "favicon.ico",
         },
       ],
