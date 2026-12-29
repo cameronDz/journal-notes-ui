@@ -13,6 +13,6 @@ describe("# LeftNavBar tests", () => {
     const title = "sign-in";
     render(<LeftNavBar onClick={mockFunc} />);
     fireEvent.click(await screen.findByTitle(title));
-    expect(mockFunc).toBeCalledWith(title);
+    expect(mockFunc).toHaveBeenCalledWith(title);
   });
 });

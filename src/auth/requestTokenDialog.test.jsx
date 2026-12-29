@@ -25,7 +25,7 @@ describe("# RequestTokenDialog tests", () => {
     render(<RequestTokenDialog isOpen={true} onClose={mockCb} />, opts);
 
     fireEvent.click(await screen.findByTitle("Cancel"));
-    expect(mockCb).toBeCalledTimes(1);
+    expect(mockCb).toHaveBeenCalledTimes(1);
   });
 
   it("## 03 - enter username and password, signin enabled", async () => {
@@ -126,7 +126,7 @@ describe("# RequestTokenDialog tests", () => {
 
     const btnCancel = await screen.findByTitle("Cancel");
     fireEvent.click(btnCancel);
-    expect(mockCb).toBeCalledTimes(1);
+    expect(mockCb).toHaveBeenCalledTimes(1);
 
     rerender(<RequestTokenDialog isOpen={false} onClose={mockCb} />);
   });

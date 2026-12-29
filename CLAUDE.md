@@ -25,7 +25,7 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 ```bash
 pnpm install
 pnpm start             # `webpack serve --open`: dev server with HMR on :8080 (also on the LAN), opens the browser
-pnpm test              # jest (jsdom). Slow: the full suite takes about 2-3 minutes
+pnpm test              # jest (jsdom). The full suite takes about 10 s
 pnpm test -- src/libs  # run a subset by path
 pnpm run build:prod    # production bundle in dist/ (publicPath "/journal-notes-ui/")
 pnpm run test:smoke    # Playwright smoke test of dist/ in installed Chrome (build first)
@@ -48,7 +48,7 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel, Sass 2, Jest 27 + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -94,6 +94,9 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Testing
 
 - Tests sit next to their source as `*.test.js` or `*.test.jsx`. Jest's `rootDir` is `src`.
+- `testEnvironment: "jsdom"` comes from the `jest-environment-jsdom` dev dependency, which Jest no longer bundles. Keep it on the same version as `jest`. `@testing-library/jest-dom` (in `setupFilesAfterEnv`) adds the DOM matchers.
+- Use `toHaveBeenCalledTimes` and `toHaveBeenCalledWith`: Jest 30 removed the `toBeCalled*` aliases.
+- On Windows, Jest 30 needs the Microsoft Visual C++ 2015+ Redistributable (`winget install --id Microsoft.VCRedist.2015+.x64 -e`) for its native resolver. Without it every run fails with a misleading "Module … in the setupFilesAfterEnv option was not found".
 - Mock HTTP with `window.fetch = jest.fn()` and `jest.mocked(window.fetch).mockResolvedValueOnce({ ok, status, json })`. MSW was removed.
 - Wrap connected components in `<Provider store={configureStore()}>`.
 - Test names follow `describe("# Thing tests")` / `it("## 01 - ...")`.

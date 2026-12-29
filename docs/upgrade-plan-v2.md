@@ -16,8 +16,8 @@ The plan has 6 PRs (A to F). Each PR is made of numbered steps, and each step is
 
 | PR  | Steps (one commit each)                                                                                       | Version | Status      |
 | --- | ------------------------------------------------------------------------------------------------------------- | ------- | ----------- |
-| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | In review   |
-| B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Not started |
+| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Done        |
+| B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | In review   |
 | C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Not started |
 | D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | Not started |
 | E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | Not started |
@@ -93,6 +93,8 @@ Each arrow is a hard requirement found in the packages' peer ranges, engines or 
 12. **pnpm 11 and 12 config.** pnpm 11 reads settings and overrides from `pnpm-workspace.yaml`, not from `package.json#pnpm`, and blocks dependency build scripts unless they are allowed (`allowBuilds`). pnpm 12 reports unknown settings, and with `engine-strict` it fails installs when a dependency's engines don't match. CI's `pnpm/action-setup` version must change with `packageManager`.
 13. **webpack-dev-server 6 removed its own CLI flags.** `pnpm start` runs `webpack-dev-server --open ...`, which becomes `webpack serve --open ...`.
 14. **ESM-only packages in Jest.** react-router 8 and webpack-dev-server 6 publish ESM. No Jest test imports `react-router` today, so nothing changes. If a test ever renders the router, Jest needs `transformIgnorePatterns` to transform it.
+15. **Jest 30 brings 5 dev-only audit advisories (accepted in B1).** `pnpm audit` goes from 9 to 13. @tootallnate/once (jsdom 16) is gone, and these are new: `glob` 10.5.0 and 13.0.7 (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c), `minimatch` 9.0.9 and 10.2.6 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), both through `babel-plugin-istanbul` → `test-exclude`, `jest-runtime` and `@jest/reporters`, and `parse5` 7.3.0 (GHSA-wp8c-jm64-5g84, high) through jsdom 26. None ships in the bundle. Jest 30.5.2 is the latest release, and no version in its ranges is patched. The fixes (glob 14.0.6+, minimatch 11.0.8+, parse5 8.1.1+) are ESM-only majors, so overriding them could break jsdom 26 and Jest's coverage code. Accepted for now. Recheck at every later PR: drop this item when a Jest or jsdom release fixes them, or try the overrides if they stay open.
+16. **Jest 30 needs the Visual C++ runtime on Windows.** Jest 30 resolves modules with `unrs-resolver`, a native addon whose Windows binding imports `vcruntime140.dll`. Without the Microsoft Visual C++ 2015+ Redistributable, every test fails with a misleading "Module … in the setupFilesAfterEnv option was not found" (underneath it is "Cannot find native binding"). Install it with `winget install --id Microsoft.VCRedist.2015+.x64 -e`. CI on Linux is unaffected.
 
 ## PR A: tooling (3.5.0)
 
@@ -145,7 +147,8 @@ Each arrow is a hard requirement found in the packages' peer ranges, engines or 
 - `jest` 30, `babel-jest` 30, and `jest-environment-jsdom` 30 as a new dev dependency.
 - `@testing-library/jest-dom` 8 (7 and 8 dropped old Vitest and need `@testing-library/dom` 10, which is installed). `setupFilesAfterEnv: ["@testing-library/jest-dom"]` stays.
 - Rename the 7 removed matcher aliases (see "Things to watch", item 7).
-- Watch for jsdom 26 differences (item 6). The full suite takes 2–3 minutes; compare its time before and after.
+- Watch for jsdom 26 differences (item 6). Compare the full suite's time before and after, with a cold cache (`pnpm exec jest --clearCache`). On Jest 27 it takes 12.6 s cold and 13.5 s warm, not the 2–3 minutes this plan first assumed.
+- `pnpm audit` gains 5 dev-only advisories from Jest 30's dependencies. They are accepted for now (item 15).
 
 ## PR C: Babel 7 to 8 (3.7.0)
 

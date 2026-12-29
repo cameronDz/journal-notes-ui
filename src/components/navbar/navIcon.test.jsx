@@ -9,7 +9,7 @@ describe("# NavIcon tests", () => {
     render(<NavIcon name={name} onClick={mockFunc} />);
     const btn = await screen.findByRole("button");
     fireEvent.click(btn);
-    expect(mockFunc).toBeCalledWith(name);
+    expect(mockFunc).toHaveBeenCalledWith(name);
   });
 
   it("## 02 -find icon by title and click, callback sends back name", async () => {
@@ -18,6 +18,6 @@ describe("# NavIcon tests", () => {
     render(<NavIcon name={name} onClick={mockFunc} />);
     const btn = await screen.findByTitle(name);
     fireEvent.click(btn);
-    expect(mockFunc).toBeCalledWith(name);
+    expect(mockFunc).toHaveBeenCalledWith(name);
   });
 });

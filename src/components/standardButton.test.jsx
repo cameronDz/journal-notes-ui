@@ -8,7 +8,7 @@ describe("# StandardButton tests", () => {
     render(<StandardButton onClick={mockFunc} />);
     const btn = await screen.findByRole("button");
     fireEvent.click(btn);
-    expect(mockFunc).toBeCalledTimes(1);
+    expect(mockFunc).toHaveBeenCalledTimes(1);
   });
 
   it("## 02 - find find button by role when disabled, callback not called", async () => {
@@ -16,6 +16,6 @@ describe("# StandardButton tests", () => {
     render(<StandardButton disabled={true} onClick={mockFunc} />);
     const btn = await screen.findByRole("button");
     fireEvent.click(btn);
-    expect(mockFunc).toBeCalledTimes(0);
+    expect(mockFunc).toHaveBeenCalledTimes(0);
   });
 });
