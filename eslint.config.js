@@ -11,7 +11,7 @@ export default [
     ignores: ["dist/", "src/assets/", "**/*.html"],
   },
   {
-    files: ["**/*.{js,jsx}"],
+    files: ["**/*.{js,jsx,mjs}"],
     languageOptions: {
       parser: babelParser,
       parserOptions: {
@@ -139,7 +139,7 @@ export default [
     },
   },
   {
-    files: ["webpack/**/*.js", "*.config.js"],
+    files: ["webpack/**/*.mjs", "*.config.js"],
     languageOptions: {
       globals: {
         __dirname: "readonly",

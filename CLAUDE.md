@@ -35,6 +35,8 @@ pnpm exec prettier --check <files>
 
 CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
 
+Webpack configs are native ES modules that Node loads as is, with no Babel: `webpack/common.mjs` (shared entry, Babel loader, SCSS rule, output), `webpack/dev.mjs` (`build:dev` and `start`) and `webpack/prod.mjs` (`build:prod`). Use `import`/`export default` and `import.meta.dirname`, not `require` or `__dirname`. Import CommonJS packages by their default export (`import webpack from "webpack"`, then `webpack.SomePlugin`), or by a named export only where Node detects one (`import { merge } from "webpack-merge"`).
+
 ## Lint and formatting
 
 `pnpm lint` currently fails with about 250 existing problems across about 30 files. Don't mass-fix them in an unrelated change.

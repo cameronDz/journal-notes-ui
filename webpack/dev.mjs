@@ -1,12 +1,12 @@
-import merge from "webpack-merge";
-import { HotModuleReplacementPlugin } from "webpack";
+import { merge } from "webpack-merge";
+import webpack from "webpack";
 import HtmlWebPackPlugin from "html-webpack-plugin";
-import { resolve } from "path";
-import common, { scssRule } from "./common.babel";
+import { resolve } from "node:path";
+import common, { scssRule } from "./common.mjs";
 
 const dev = {
   devServer: {
-    static: { publicPath: resolve(__dirname, "..", "./dist") },
+    static: { publicPath: resolve(import.meta.dirname, "..", "./dist") },
     hot: true,
   },
   devtool: "inline-source-map",
@@ -14,7 +14,7 @@ const dev = {
   module: { rules: [scssRule("style-loader")] },
   output: { publicPath: "/" },
   plugins: [
-    new HotModuleReplacementPlugin(),
+    new webpack.HotModuleReplacementPlugin(),
     new HtmlWebPackPlugin({
       filename: "./index.html",
       template: "./src/index.html",
@@ -24,4 +24,4 @@ const dev = {
   ],
 };
 
-module.exports = merge(common, dev);
+export default merge(common, dev);

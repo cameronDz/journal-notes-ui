@@ -1,11 +1,13 @@
-// Set NODE_ENV for GitHub Pages deployment
 import HtmlWebPackPlugin from "html-webpack-plugin";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import TerserPlugin from "terser-webpack-plugin";
-process.env.NODE_ENV = "production";
+import { merge } from "webpack-merge";
+import common, { scssRule } from "./common.mjs";
 
-import merge from "webpack-merge";
-import common, { scssRule } from "./common.babel";
+// Set NODE_ENV for GitHub Pages deployment. Imports are hoisted, so this runs
+// after the modules above have loaded (as it did in the old Babel-compiled
+// config) and before webpack compiles.
+process.env.NODE_ENV = "production";
 
 const prod = {
   mode: "production",
@@ -25,4 +27,4 @@ const prod = {
   ],
 };
 
-module.exports = merge(common, prod);
+export default merge(common, prod);
