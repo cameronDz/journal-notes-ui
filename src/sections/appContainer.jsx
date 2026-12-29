@@ -1,5 +1,5 @@
 /* global AbortController */
-import React, { useEffect, useState, Fragment } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";

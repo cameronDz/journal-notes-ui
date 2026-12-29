@@ -1,4 +1,3 @@
-import React from "react";
 import { Provider } from "react-redux";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { configureStore } from "../state/store";

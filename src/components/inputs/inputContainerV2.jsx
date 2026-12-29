@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import { Fragment } from "react";
 import PropType from "prop-types";
 import ListFieldV2 from "./listFieldV2";
 import SimpleTextField from "./simpleTextField";

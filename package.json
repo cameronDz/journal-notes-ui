@@ -4,6 +4,13 @@
     "name": "Cam Dziurgot",
     "url": "https://www.camdziurgot.io"
   },
+  "browserslist": [
+    "chrome >= 117",
+    "edge >= 121",
+    "firefox >= 121",
+    "safari >= 17",
+    "ios_saf >= 17"
+  ],
   "description": "Keep logs and notes on personal journals.",
   "engines": {
     "node": ">=24.0.0",
@@ -78,5 +85,5 @@
     "test:smoke": "playwright test",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "3.6.0"
+  "version": "3.7.0"
 }

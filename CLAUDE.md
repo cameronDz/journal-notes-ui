@@ -45,6 +45,8 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
 - Components must declare `propTypes` (`react/prop-types` is an error). React components use the `.jsx` extension.
+- JSX uses the automatic runtime (`.babelrc`), so it needs no `import React`. Import only the hooks and components you use (`import { useState } from "react"`).
+- Babel compiles for the `browserslist` in `package.json` (MUI v9's browsers), so `const` and `let` stay as they are and reading one before its declaration throws. Declare a `useCallback` before any effect that lists it in its dependencies.
 
 ## Architecture
 
@@ -116,5 +118,5 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Known debt (README TODO)
 
 - The rest of the upgrade (see `docs/upgrade-plan-v2.md`).
-- The production bundle is about 518 KiB, which triggers webpack's size warnings.
+- The production bundle is about 486 KiB (`bundle.js` 481 KiB), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.

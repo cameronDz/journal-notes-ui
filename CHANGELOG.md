@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.7.0 2026-12-29]
+
+Upgrade plan v2, PR C (Babel 8).
+
+### Added
+
+- A `browserslist` in `package.json` with MUI v9's browsers (`chrome >= 117`, `edge >= 121`, `firefox >= 121`, `safari >= 17`, `ios_saf >= 17`). Babel compiled for every browser before (ES5), and now leaves modern syntax alone: `bundle.js` goes from 525,363 to 492,791 bytes (513 to 481 KiB), and the regenerator-runtime helper is gone. `bundle.css` is byte-identical
+
+### Changed
+
+- `@babel/preset-react` uses the automatic JSX runtime (`runtime: "automatic"`, Babel 8's default), and `eslint.config.js` adds eslint-plugin-react's `jsx-runtime` rules. The `import React` lines in the 46 files that used `React` only for JSX are removed (no file uses `React.` APIs), the frozen V1 editor files included as a mechanical edit
+
+### Fixed
+
+- `/#/view` and `/#/search` crashed with "Cannot access 'collectTagList' before initialization" once Babel stopped compiling `const` to `var`. `displayAllSection.jsx` listed `collectTagList` in an effect's dependencies before declaring it; under ES5 output it was `undefined` there. It is now declared first. The effect still runs at the same times: the only action that replaces `notes` while `isLoadingNotes` is false is the editors' save, where this section isn't mounted
+
 ## [3.6.0 2026-12-29]
 
 Upgrade plan v2, PR B (Jest 30).

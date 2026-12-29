@@ -1,4 +1,4 @@
-import React, { useState, Fragment } from "react";
+import { useState, Fragment } from "react";
 import PropType from "prop-types";
 import StandardButton from "../standardButton";
 import SimpleTextField from "./simpleTextField";
