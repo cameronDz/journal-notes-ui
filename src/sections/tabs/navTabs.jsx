@@ -103,7 +103,12 @@ const NavTabs = ({
         )}
       </div>
       <Grid className={classNames(styles.gridWrapper)} container spacing={0}>
-        <Grid item xs={12} sm={12}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 12,
+          }}
+        >
           <Panel>
             <Routes>
               <Route

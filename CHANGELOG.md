@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0 2026-12-29]
+
+Upgrade plan v2, PR E (MUI v9).
+
+### Changed
+
+- `@mui/material` and `@mui/icons-material` 5.18.0 to 7.3.11. Their peer ranges accept React 19, and React 19 makes the `react-is` override the plan mentions unnecessary. MUI's `v6.0.0/all` and `v7.0.0/all` codemods changed nothing; `v7.0.0/grid-props` moved the 6 files that use `Grid` to Grid v2 (`item` dropped, `xs`, `sm` and `md` moved into `size`), frozen V1 files included as a mechanical edit. `simpleTextField.jsx` passes `slotProps.inputLabel` instead of the deprecated `InputLabelProps`. The tests that click MUI buttons pass without `act` changes and log no warnings. Screenshots match `master` apart from the footer version and sub-pixel anti-aliasing on Switch thumbs, and a development build logs no React or MUI warnings on the screenshot pages. `bundle.js` goes from 569,193 to 586,905 bytes; `bundle.css` is unchanged at 4,648. MUI 7 still depends on `@babel/runtime` 7, so a second copy (7.29.20) is installed next to the project's 8.1.8
+- The smoke test opens a book's entries by the arrow button's title instead of `getByTestId("ArrowDropDownIcon")`: since v6, MUI sets an icon's `data-testid` only in development builds
+
 ## [4.0.0 2026-12-29]
 
 Upgrade plan v2, PR D (React 19).

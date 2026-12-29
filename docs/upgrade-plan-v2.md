@@ -14,14 +14,14 @@ The plan has 6 PRs (A to F). Each PR is made of numbered steps, and each step is
 
 ## Status
 
-| PR  | Steps (one commit each)                                                                                       | Version | Status      |
-| --- | ------------------------------------------------------------------------------------------------------------- | ------- | ----------- |
-| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Done        |
-| B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Done        |
-| C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Done        |
-| D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | In review   |
-| E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | Not started |
-| F   | F1 ESLint 10 and eslint-plugin-react-hooks 7 (**blocked**, see PR F)                                          | 4.1.1   | Blocked     |
+| PR  | Steps (one commit each)                                                                                       | Version | Status    |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------- | --------- |
+| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Done      |
+| B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Done      |
+| C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Done      |
+| D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | Done      |
+| E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | In review |
+| F   | F1 ESLint 10 and eslint-plugin-react-hooks 7 (**blocked**, see PR F)                                          | 4.1.1   | Blocked   |
 
 React 19 (PR D) is the major version, 4.0.0. The app is not a library, so the version only labels the changelog; a framework major gets a major.
 
@@ -203,6 +203,7 @@ Still React 18. It unblocks React 19.
 - `simpleTextField.jsx`: `InputLabelProps` becomes `slotProps={{ inputLabel: ... }}`. It was deprecated in v6 and is removed in v9.
 - Tests that click MUI buttons may need `act` (item 9).
 - `libs/theme.js` overrides stay; verify them with screenshots.
+- Done in PR E: the `v6.0.0/all` and `v7.0.0/all` codemods changed nothing, and `grid-props` changed only the 6 files above. No test needed `act`. Since v6, icons get `data-testid` only in development builds, so the smoke test finds a book's arrow by its button title instead. On Windows, jscodeshift rewrites every file it visits with CRLF line endings; convert them back to LF before committing.
 
 ### E2: MUI v7 to v9
 

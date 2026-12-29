@@ -83,7 +83,13 @@ const JournalForm = ({
             !!input &&
             !input.isHidden && (
               <Fragment key={input.id || index}>
-                <Grid item xs={12} sm={12} md={12}>
+                <Grid
+                  size={{
+                    xs: 12,
+                    sm: 12,
+                    md: 12,
+                  }}
+                >
                   <InputContainer
                     elementName={input.elementName}
                     isDisabled={isDisabled}

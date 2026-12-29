@@ -50,7 +50,7 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Architecture
 
-Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v7** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/

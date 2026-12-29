@@ -251,11 +251,15 @@ const EditorSectionV2 = ({
       />
       <Grid container spacing={0}>
         {(type === journalTypes.ARTICLE || type === journalTypes.BOOK) && (
-          <Grid item xs={12}>
+          <Grid size={12}>
             <div style={{ fontSize: "20px", marginBottom: "12px" }}>
               Card Preview
             </div>
-            <Grid item sm={12}>
+            <Grid
+              size={{
+                sm: 12,
+              }}
+            >
               {type === journalTypes.ARTICLE && (
                 <ArticleCard articleData={generateCardPayload()} show={true} />
               )}
@@ -265,7 +269,7 @@ const EditorSectionV2 = ({
             </Grid>
           </Grid>
         )}
-        <Grid className={styles.buttonContainer} item xs={12}>
+        <Grid className={styles.buttonContainer} size={12}>
           <StandardButton
             disabled={isDisabled}
             isFat={true}

@@ -169,7 +169,9 @@ test.describe("# Production bundle smoke tests", () => {
       await page.goto(`#/${from}`);
       await signIn(page);
       if (from === "books") {
-        await page.getByTestId("ArrowDropDownIcon").first().click();
+        // The book's arrow is titled "collapse" while its entries are hidden.
+        const expand = { name: "collapse", exact: true };
+        await page.getByRole("button", expand).first().click();
       }
       const card = page.locator(".MuiCard-root", { hasText: note.title });
       await card.getByRole("button", { name: button, exact: true }).click();
