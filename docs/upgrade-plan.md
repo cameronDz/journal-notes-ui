@@ -16,8 +16,8 @@ Planned 2026-12-28. The app moves from React 17, Material-UI v4 (JSS `makeStyles
 | --- | -------------------------------------------------------------------------- | ------- | ----------- |
 | 1   | Remove unused packages, use built-ins instead of `query-string` and `uuid` | 3.0.8   | Merged      |
 | 2   | `makeStyles` to SCSS modules (still MUI v4, React 17)                      | 3.1.0   | Merged      |
-| 3   | Material-UI v4 to MUI v5 (React 17)                                        | 3.2.0   | In review   |
-| 4   | React 17 to 18                                                             | 3.3.0   | Not started |
+| 3   | Material-UI v4 to MUI v5 (React 17)                                        | 3.2.0   | Merged      |
+| 4   | React 17 to 18                                                             | 3.3.0   | In review   |
 | 5   | react-router 5 to 7                                                        | 3.4.0   | Not started |
 | 6   | Optional: remove `!important` and `:global` from the SCSS                  | patch   | Not started |
 
@@ -82,6 +82,7 @@ Still React 17.
 - `react` and `react-dom` 18. `index.js` uses `createRoot` instead of `ReactDOM.render`.
 - `@testing-library/react` 16, `@testing-library/dom` 10, `@testing-library/jest-dom` 6.
 - `react-redux` stays on 7.2.9, which supports React 18.
+- Done, plus one fix the plan didn't foresee: both editors (V2 and the frozen V1) stopped loading a note into the form. When the note arrived they set `editValues` and cleared it in a `setTimeout(0)`. React 17 rendered each update at once, so the form read the values before the timeout fired. `createRoot` batches updates and renders later, so the timeout could clear them first. The editors now clear `editValues` only after the form sets `reloadValues` back to `false`. Jest has no editor tests; the smoke test caught it. Screenshots match master pixel for pixel.
 
 ## PR 5: react-router 5 to 7 (3.4.0)
 

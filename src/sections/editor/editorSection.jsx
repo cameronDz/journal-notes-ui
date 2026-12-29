@@ -1,4 +1,4 @@
-/* global AbortController, location, setTimeout */
+/* global AbortController, location */
 import React, { useEffect, useState, Fragment } from "react";
 import { useHistory } from "react-router-dom";
 import PropType from "prop-types";
@@ -120,12 +120,18 @@ const EditorSection = ({
         setEditValues({ ...editNote });
       }
       setReloadValues(true);
-      setTimeout(() => {
-        setEditValues(null);
-        clearEditNote();
-      });
     }
-  }, [clearEditNote, cloneId, editNote]);
+  }, [cloneId, editNote]);
+
+  // The form sets reloadValues back to false once it has copied editValues,
+  // so clear them only then. React 18 batches these updates and renders
+  // later, so clearing them in a timeout could run before the form saw them.
+  useEffect(() => {
+    if (!reloadValues && !!editValues) {
+      setEditValues(null);
+      clearEditNote();
+    }
+  }, [clearEditNote, editValues, reloadValues]);
 
   useEffect(() => {
     const id = editId || cloneId;
