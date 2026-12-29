@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Upgrade plan v2, PR F (ESLint 10).
 
+### Added
+
+- `docs/typescript-plan.md`, the proposed plan for converting `src/` to TypeScript (6 PRs, T-A to T-F): Babel keeps compiling and `tsc --noEmit` checks, on TypeScript 6.0 until typescript-eslint supports TypeScript 7 without it. `CLAUDE.md` and `docs/upgrade-plan-v2.md` point to it
+
 ### Changed
 
 - `eslint` 9.39.5 to 10.17.0, `@eslint/js` 9.39.5 to 10.0.1 and `eslint-plugin-react-hooks` 5.2.0 to 7.1.1. `eslint-plugin-react` and `eslint-plugin-import` still don't support ESLint 10, so they are replaced: `eslint-plugin-react` by `@eslint-react/eslint-plugin` 5.30.10, and `eslint-plugin-import` by `eslint-plugin-import-x` 4.20.5. `@eslint-react` needs `typescript` as a peer, added at 6.0.3 because `typescript-eslint` doesn't accept TypeScript 7 yet. import-x's resolver reads `exports`, which fixes the 8 `import/no-unresolved` errors on `react-router` imports

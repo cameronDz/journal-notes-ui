@@ -239,7 +239,7 @@ A TypeScript conversion is the next plan, after PR F. It is not part of this one
 - Babel 8 compiles TypeScript itself (`@babel/preset-typescript`), with `tsc --noEmit` as the type check, so the build changes little.
 - The ESLint 10 plugin options in PR F already need TypeScript packages.
 
-The outline: turn on `allowJs`, convert `libs/` and `state/` first, then the components, and remove each component's `propTypes` as it is converted. That plan will be written in its own file when PR F is done.
+The outline: turn on `allowJs`, convert `libs/` and `state/` first, then the components, and remove each component's `propTypes` as it is converted. That plan is `docs/typescript-plan.md`, proposed in PR F.
 
 ## Not in this plan
 

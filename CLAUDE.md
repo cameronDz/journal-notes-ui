@@ -117,6 +117,8 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 `docs/upgrade-plan-v2.md` is the plan for moving every dependency to its latest major (pnpm 12, Prettier 3, webpack-cli 8, Jest 30, Babel 8, Redux 5, React 19, react-router 8, MUI v9, ESLint 10). Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Each step of a PR is its own commit, validated on its own before the next step starts. Update its status table in each PR. The first plan, `docs/upgrade-plan.md` (React 18, MUI v5, SCSS modules, react-router 7), is complete.
 
+`docs/typescript-plan.md` is the next plan: converting `src/` to TypeScript and replacing `propTypes` with types (PRs T-A to T-F). It starts after PR F of `docs/upgrade-plan-v2.md` is merged, under the same rules. Read it before starting that work.
+
 ## Known debt (README TODO)
 
 - The TypeScript conversion (see `docs/typescript-plan.md`).
