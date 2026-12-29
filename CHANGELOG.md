@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.0 2026-12-29]
+
+Upgrade plan v2, PR B (Jest 30).
+
+### Added
+
+- `jest-environment-jsdom` 30 as a dev dependency: Jest stopped bundling it in 28, and `testEnvironment: "jsdom"` needs it. jsdom goes from 16 to 26, and no test needed a change for it
+
+### Changed
+
+- `jest` and `babel-jest` 27.5 to 30.5, and `@testing-library/jest-dom` 6.9 to 8.0. `setupFilesAfterEnv: ["@testing-library/jest-dom"]` is unchanged
+- The 7 assertions that used the matcher aliases Jest 30 removed (`toBeCalledTimes`, `toBeCalledWith`) use `toHaveBeenCalledTimes` and `toHaveBeenCalledWith` (the `requestTokenDialog`, `leftNavBar`, `navIcon` and `standardButton` tests)
+- The full suite takes 10.3 s with a cold cache (12.6 s on Jest 27) and 9.7 s warm (13.5 s). `CLAUDE.md` no longer says it takes 2 to 3 minutes
+- `pnpm audit` goes from 9 advisories to 13. The `@tootallnate/once` one (from jsdom 16) is gone. Five are new, all in test-only dependencies of Jest 30 and none in the bundle: `glob` (2), `minimatch` (2) and `parse5` (1, high). No release in Jest 30.5.2's ranges fixes them, so they are accepted for now (see item 15 of "Things to watch" in `docs/upgrade-plan-v2.md`)
+- `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` keeps `serialize-javascript@7.1.7` and `webpack@5.114.5`: both are still less than a day old, and `pnpm install --frozen-lockfile` fails without them. No Jest 30 package needed an entry
+
 ## [3.5.0 2026-12-29]
 
 Upgrade plan v2, PR A (tooling).
