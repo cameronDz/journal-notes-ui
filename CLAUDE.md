@@ -46,11 +46,11 @@ CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run 
 
 ## Architecture
 
-Stack: React 17, Redux 4 + redux-thunk, react-router-dom v5 (`HashRouter`), Material-UI **v4** (`@material-ui/*`), SCSS modules, Webpack 5 + Babel, Jest 27 + Testing Library. All dependencies are listed in `devDependencies`.
+Stack: React 17, Redux 4 + redux-thunk, react-router-dom v5 (`HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 + Babel, Jest 27 + Testing Library. All dependencies are listed in `devDependencies`.
 
 ```
 src/
-  index.js, app.jsx       entry; Redux Provider, HashRouter, MUI StylesProvider (class prefix "nssd")
+  index.js, app.jsx       entry; Redux Provider, HashRouter, MUI StyledEngineProvider and ThemeProvider
   sections/               page-level views
     appContainer.jsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
     tabs/navTabs.jsx      route table (pages[] + <Route>s)
@@ -58,14 +58,16 @@ src/
     notes/, books/, landing/
   components/             reusable UI (displays/, filters/, inputs/, navbar/, footer/)
   state/                  Redux: auth/, editor/, notes/ (each has actions.js, reducer.js, types.js)
-  libs/                   pure helpers (dates, sorts, defaults, form generation, API config)
+  libs/                   pure helpers (dates, sorts, defaults, form generation, API config, MUI theme)
   styles/                 shared SCSS (`_variables.scss`: colors, nav bar size)
   auth/                   sign-in dialog
 ```
 
 Conventions:
 
-- **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. Target Material-UI's own classes with `:global(.MuiButton-root)`. Material-UI injects its styles first (`StylesProvider injectFirst`), so module rules win at equal specificity. Don't add new `makeStyles` calls. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
+- **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. MUI injects its styles first (`StyledEngineProvider injectFirst`), so module rules win at equal specificity. Style with SCSS modules, not `styled()` or `sx`. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
+- **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names. Some existing files still use both. They are left as they are for now; a later cleanup PR removes them (see `docs/upgrade-plan.md`).
+- **MUI theme** (`libs/theme.js`): overrides that keep the Material-UI v4 look under v5 (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; v5 defaults to `outlined`.
 - **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.js`) and `handleFunction(fn, ...args)` (`libs/eventUtil.js`) instead of inline null checks.
@@ -107,6 +109,6 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 ## Known debt (README TODO)
 
-- Material-UI v4 to MUI v5 migration (see `docs/upgrade-plan.md`).
-- The production bundle is about 436 KiB, which triggers webpack's size warnings.
+- The rest of the upgrade (see `docs/upgrade-plan.md`).
+- The production bundle is about 484 KiB, which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.

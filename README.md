@@ -6,7 +6,7 @@ The app will be available at: `https://cameronDz.github.io/journal-notes-ui/`
 
 ## TODO List
 
-- [ ] Upgrade to MUI v5
+- [x] Upgrade to MUI v5
 - [ ] Finish README
 - [ ] Upgrade cards to support multiple types
 - [ ] Move types to API/storage
@@ -38,6 +38,7 @@ This will build the production version and deploy it to the `gh-pages` branch.
 ### GitHub Actions Deployment
 
 The repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that automatically:
+
 1. Runs tests
 2. Builds the production version
 3. Deploys to GitHub Pages

@@ -1,7 +1,7 @@
 import React from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { Button as MuiButton } from "@material-ui/core";
+import { Button as MuiButton } from "@mui/material";
 import { handleFunction } from "../libs/eventUtil";
 import styles from "./standardButton.module.scss";
 

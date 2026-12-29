@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Fragment } from "react";
 import PropType from "prop-types";
-import { Grid } from "@material-ui/core";
+import { Grid } from "@mui/material";
 import { generateFormValues } from "../../libs/generateFormValues";
 import { handleFunction } from "../../libs/eventUtil";
 import { transformValuesToCurrentVersion } from "../../libs/transformer";

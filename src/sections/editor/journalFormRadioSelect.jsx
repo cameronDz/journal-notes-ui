@@ -1,6 +1,6 @@
 import React, { Fragment } from "react";
 import PropType from "prop-types";
-import { FormControlLabel, Radio } from "@material-ui/core";
+import { FormControlLabel, Radio } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 
 const propTypes = {
@@ -20,8 +20,8 @@ const JournalFormRadioSelect = ({
   const length = availableTypes?.length || 0;
   for (let idx = 0; idx < length; idx++) {
     if (availableTypes[idx]) {
-      const label = availableTypes[idx].replace(/_/g, ` `);
-      buttons.push(
+      const label = availableTypes[idx].replace(/_/g, " ");
+      const button = (
         <FormControlLabel
           control={
             <Radio
@@ -37,6 +37,7 @@ const JournalFormRadioSelect = ({
           labelPlacement="top"
         />
       );
+      buttons.push(button);
     }
   }
   return <Fragment>{buttons}</Fragment>;

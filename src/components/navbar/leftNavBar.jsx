@@ -11,7 +11,7 @@ import {
   HomeTwoTone,
   SearchTwoTone,
   VpnKey,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import { handleFunction } from "../../libs/eventUtil";
 import NavIcon from "./navIcon";
 import styles from "./leftNavBar.module.scss";

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { connect } from "react-redux";
 import PropType from "prop-types";
 import {
+  Alert,
   Button,
   CircularProgress,
   Dialog,
@@ -10,8 +11,7 @@ import {
   DialogContent,
   DialogTitle,
   TextField,
-} from "@material-ui/core";
-import { Alert } from "@material-ui/lab";
+} from "@mui/material";
 import {
   clearError,
   clearToken,

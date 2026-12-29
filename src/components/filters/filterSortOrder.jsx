@@ -6,7 +6,7 @@ import {
   Radio,
   RadioGroup,
   Switch,
-} from "@material-ui/core";
+} from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 import { sortText } from "../../libs/text";
 import FilterTitle from "./filterTitle";
@@ -31,7 +31,7 @@ const FilterSortOrder = ({
 }) => {
   const getDisplayLabel = (type, checked) => {
     const title = checked ? sortText.ascend : sortText.descend;
-    return orderType === type ? title : ``;
+    return orderType === type ? title : "";
   };
 
   const getSwitch = (keyName = "", checkName = "", checkValue = false) => {

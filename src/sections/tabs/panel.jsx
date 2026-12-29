@@ -1,6 +1,6 @@
 import React from "react";
 import PropType from "prop-types";
-import { Box, Typography } from "@material-ui/core";
+import { Box, Typography } from "@mui/material";
 
 const propTypes = { children: PropType.node };
 const Panel = ({ children, ...other }) => {

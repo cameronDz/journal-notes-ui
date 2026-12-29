@@ -3,7 +3,7 @@ import classNames from "classnames";
 import PropType from "prop-types";
 import { connect } from "react-redux";
 import { Switch as RouterSwitch, Route } from "react-router-dom";
-import { Grid, LinearProgress } from "@material-ui/core";
+import { Grid, LinearProgress } from "@mui/material";
 import { BookSection } from "../books";
 import { EditorSection } from "../editor";
 import EditorSectionV2 from "../editor/editorSectionV2";

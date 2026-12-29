@@ -3,12 +3,9 @@
   overflow-y: auto;
 }
 
-.itemLabel {
-  justify-content: flex-start;
-}
-
 .itemRoot {
   font-size: 0.75rem;
+  justify-content: flex-start;
   margin-bottom: 4px;
   text-align: left;
   text-transform: none;
