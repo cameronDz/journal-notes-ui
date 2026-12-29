@@ -14,14 +14,14 @@ The plan has 6 PRs (A to F). Each PR is made of numbered steps, and each step is
 
 ## Status
 
-| PR  | Steps (one commit each)                                                                                       | Version | Status      |
-| --- | ------------------------------------------------------------------------------------------------------------- | ------- | ----------- |
-| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Done        |
-| B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Done        |
-| C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Done        |
-| D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | In review   |
-| E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | Not started |
-| F   | F1 ESLint 10 and eslint-plugin-react-hooks 7 (**blocked**, see PR F)                                          | 4.1.1   | Blocked     |
+| PR  | Steps (one commit each)                                                                                       | Version | Status    |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------- | --------- |
+| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Done      |
+| B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Done      |
+| C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Done      |
+| D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | Done      |
+| E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | In review |
+| F   | F1 ESLint 10 and eslint-plugin-react-hooks 7 (**blocked**, see PR F)                                          | 4.1.1   | Blocked   |
 
 React 19 (PR D) is the major version, 4.0.0. The app is not a library, so the version only labels the changelog; a framework major gets a major.
 
@@ -93,7 +93,7 @@ Each arrow is a hard requirement found in the packages' peer ranges, engines or 
 12. **pnpm 11 and 12 config.** pnpm 11 reads settings and overrides from `pnpm-workspace.yaml`, not from `package.json#pnpm`, and blocks dependency build scripts unless they are allowed (`allowBuilds`). pnpm 12 reports unknown settings, and with `engine-strict` it fails installs when a dependency's engines don't match. CI's `pnpm/action-setup` version must change with `packageManager`.
 13. **webpack-dev-server 6 removed its own CLI flags.** `pnpm start` runs `webpack-dev-server --open ...`, which becomes `webpack serve --open ...`.
 14. **ESM-only packages in Jest.** react-router 8 and webpack-dev-server 6 publish ESM. No Jest test imports `react-router` today, so nothing changes. If a test ever renders the router, Jest needs `transformIgnorePatterns` to transform it. Checked in PR D: on react-router 8 the suite passes unchanged, so no `transformIgnorePatterns` was added.
-15. **Jest 30 brings 5 dev-only audit advisories (accepted in B1).** `pnpm audit` goes from 9 to 13. @tootallnate/once (jsdom 16) is gone, and these are new: `glob` 10.5.0 and 13.0.7 (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c), `minimatch` 9.0.9 and 10.2.6 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), both through `babel-plugin-istanbul` → `test-exclude`, `jest-runtime` and `@jest/reporters`, and `parse5` 7.3.0 (GHSA-wp8c-jm64-5g84, high) through jsdom 26. None ships in the bundle. Jest 30.5.2 is the latest release, and no version in its ranges is patched. The fixes (glob 14.0.6+, minimatch 11.0.8+, parse5 8.1.1+) are ESM-only majors, so overriding them could break jsdom 26 and Jest's coverage code. Accepted for now. Recheck at every later PR: drop this item when a Jest or jsdom release fixes them, or try the overrides if they stay open. Rechecked in PR C (Babel 8) and PR D (React 19): still 13, unchanged. Jest 30.5.2 and jest-environment-jsdom 30.5.2 are still the latest releases.
+15. **Jest 30 brings 5 dev-only audit advisories (accepted in B1).** `pnpm audit` goes from 9 to 13. @tootallnate/once (jsdom 16) is gone, and these are new: `glob` 10.5.0 and 13.0.7 (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c), `minimatch` 9.0.9 and 10.2.6 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), both through `babel-plugin-istanbul` → `test-exclude`, `jest-runtime` and `@jest/reporters`, and `parse5` 7.3.0 (GHSA-wp8c-jm64-5g84, high) through jsdom 26. None ships in the bundle. Jest 30.5.2 is the latest release, and no version in its ranges is patched. The fixes (glob 14.0.6+, minimatch 11.0.8+, parse5 8.1.1+) are ESM-only majors, so overriding them could break jsdom 26 and Jest's coverage code. Accepted for now. Recheck at every later PR: drop this item when a Jest or jsdom release fixes them, or try the overrides if they stay open. Rechecked in PR C (Babel 8), PR D (React 19) and PR E (MUI v9): still 13, unchanged. Jest 30.5.2 and jest-environment-jsdom 30.5.2 are still the latest releases.
 16. **Jest 30 needs the Visual C++ runtime on Windows.** Jest 30 resolves modules with `unrs-resolver`, a native addon whose Windows binding imports `vcruntime140.dll`. Without the Microsoft Visual C++ 2015+ Redistributable, every test fails with a misleading "Module … in the setupFilesAfterEnv option was not found" (underneath it is "Cannot find native binding"). Install it with `winget install --id Microsoft.VCRedist.2015+.x64 -e`. CI on Linux is unaffected.
 17. **Jest keeps its own Babel 7.** `jest-config` and `jest-snapshot` depend on `@babel/core` 7, and Jest's default transform (also the bare name `"babel-jest"`) is the `babel-jest` copy that uses it. Babel 8's presets accept core 7, so nothing fails, but the tests are then compiled by Babel 7. Step C2 sets `transform` to `require.resolve("babel-jest")` in `jest.config.js`, which loads the project's `babel-jest` and Babel 8. `babel-preset-current-node-syntax` (through `babel-preset-jest`) still pulls in Babel 7 syntax plugins whose `@babel/core ^7` peer `pnpm peers check` reports as unmet. They are harmless under Babel 8.
 
@@ -203,6 +203,7 @@ Still React 18. It unblocks React 19.
 - `simpleTextField.jsx`: `InputLabelProps` becomes `slotProps={{ inputLabel: ... }}`. It was deprecated in v6 and is removed in v9.
 - Tests that click MUI buttons may need `act` (item 9).
 - `libs/theme.js` overrides stay; verify them with screenshots.
+- Done in PR E: the `v6.0.0/all` and `v7.0.0/all` codemods changed nothing, and `grid-props` changed only the 6 files above. No test needed `act`. Since v6, icons get `data-testid` only in development builds, so the smoke test finds a book's arrow by its button title instead. On Windows, jscodeshift rewrites every file it visits with CRLF line endings; convert them back to LF before committing.
 
 ### E2: MUI v7 to v9
 
@@ -210,6 +211,7 @@ Still React 18. It unblocks React 19.
 - `libs/theme.js`: v9 removes the `inputMultiline` class, which is a `MuiInputBase` `styleOverrides` key here. Move it to `root` as `"&.MuiInputBase-multiline > .MuiInputBase-input"` (or use `inputBaseClasses`).
 - The app's other MUI uses (`Alert` without `components` props, `LinearProgress` `classes.bar`, `FormControlLabel` `classes.label`, `Dialog` without `disableEscapeKeyDown`, no `Tabs`) are unaffected. Still check ButtonBase event bubbling (item 11).
 - Screenshots must match E1 (and so v5).
+- Done in PR E: `deprecations/all` changed nothing. `inputMultiline` moved to `root`, built from `inputBaseClasses`. No ancestor of a button has a click or key handler, so the ButtonBase change needs nothing. Screenshots match E1.
 
 ## PR F (blocked): ESLint 9 to 10 (4.1.1)
 

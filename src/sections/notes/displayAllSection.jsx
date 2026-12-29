@@ -193,9 +193,20 @@ const DisplayAllSection = ({
       <RouteTitle title={title} />
       <Grid container spacing={0}>
         {pageName !== "view" && (
-          <Grid className={filterGridClass} item sm={12}>
+          <Grid
+            className={filterGridClass}
+            size={{
+              sm: 12,
+            }}
+          >
             <Grid container spacing={0}>
-              <Grid item xs={12} sm={12} md={5}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 12,
+                  md: 5,
+                }}
+              >
                 <FilterSortOrder
                   checkedCreatedDate={checkedCreatedDate}
                   checkedPublishDate={checkedPublishDate}
@@ -206,7 +217,13 @@ const DisplayAllSection = ({
                   orderType={orderType}
                 />
               </Grid>
-              <Grid item xs={12} sm={12} md={7}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 12,
+                  md: 7,
+                }}
+              >
                 <FilterTagSelector
                   filterTagAvailable={filterTagAvailable}
                   filterTagSelected={filterTagSelected}
@@ -229,7 +246,12 @@ const DisplayAllSection = ({
                 !!note && (
                   <Fragment key={note.id || index}>
                     {
-                      <Grid item sm={12} md={isView ? 12 : 6}>
+                      <Grid
+                        size={{
+                          sm: 12,
+                          md: isView ? 12 : 6,
+                        }}
+                      >
                         {note.journalType === journalTypes.BOOK && (
                           <BookCard
                             isClonable={isUserSecured}

@@ -46,4 +46,10 @@ describe("# theme tests", () => {
     });
     expect(outlined({ ownerState: { color: "primary" } })).toEqual({});
   });
+
+  it("## 07 - keeps the v4 line height on multiline inputs", () => {
+    const { root } = theme.components.MuiInputBase.styleOverrides;
+    const selector = "&.MuiInputBase-multiline > .MuiInputBase-input";
+    expect(root[selector]).toEqual({ lineHeight: "1.1876em" });
+  });
 });
