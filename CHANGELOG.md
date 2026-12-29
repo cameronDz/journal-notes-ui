@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0 2026-12-28]
+
+### Added
+
+- Smoke tests for navigation: the nav icons, and the Edit and Clone card buttons (V1 and V2) on the home, view and books pages, which must open the editor at `/#/<route>?id=<id>` with the note loaded. The stubbed API now also serves a book note, because only book cards have Clone buttons
+
+### Changed
+
+- react-router 5 to 7: `react-router-dom` 5 is replaced by `react-router` 7.18 (in v7, `react-router-dom` only re-exports `react-router`)
+- `useHistory` becomes `useNavigate` in 6 components, and `appContainer` reads the current path with `useLocation`
+- `navTabs.jsx`: `<Switch>` and `<Route exact>` with children become `<Routes>` and `<Route element>`. `HashRouter` stays, so URLs don't change
+- `CLAUDE.md`: react-router 7 stack and routing conventions
+- the production bundle grows from about 494 KiB to 518 KiB
+
 ## [3.3.0 2026-12-28]
 
 ### Changed

@@ -1,7 +1,7 @@
 /* global setInterval */
 import React, { useEffect } from "react";
 import { Provider } from "react-redux";
-import { HashRouter } from "react-router-dom";
+import { HashRouter } from "react-router";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { configureStore } from "./state/store";
 import {

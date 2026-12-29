@@ -17,8 +17,8 @@ Planned 2026-12-28. The app moves from React 17, Material-UI v4 (JSS `makeStyles
 | 1   | Remove unused packages, use built-ins instead of `query-string` and `uuid` | 3.0.8   | Merged      |
 | 2   | `makeStyles` to SCSS modules (still MUI v4, React 17)                      | 3.1.0   | Merged      |
 | 3   | Material-UI v4 to MUI v5 (React 17)                                        | 3.2.0   | Merged      |
-| 4   | React 17 to 18                                                             | 3.3.0   | In review   |
-| 5   | react-router 5 to 7                                                        | 3.4.0   | Not started |
+| 4   | React 17 to 18                                                             | 3.3.0   | Merged      |
+| 5   | react-router 5 to 7                                                        | 3.4.0   | In review   |
 | 6   | Optional: remove `!important` and `:global` from the SCSS                  | patch   | Not started |
 
 ## Not in this plan
@@ -93,6 +93,7 @@ Still React 17.
   - In `navTabs.jsx`, `<Switch>` and `<Route exact>` with children become `<Routes>` and `<Route element>`.
   - `HashRouter` stays, so URLs don't change.
 - If a test renders the router, add a `TextEncoder` polyfill to Jest's setup.
+- Done as planned. No Jest test renders the router, so no polyfill was needed. `navigate({ pathname, search })` adds the `?` to a bare `id=<id>` search, as history v4 did, so the card buttons produce the same `/#/edit-v2?id=<id>` URLs and the editors' hash parsing is unchanged. New smoke tests cover the nav icons and every Edit and Clone card button. Screenshots match master pixel for pixel. The bundle grows by about 24 KiB.
 
 ## PR 6 (optional): remove `!important` and `:global` from the SCSS
 

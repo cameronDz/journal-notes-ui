@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
 import { connect } from "react-redux";
-import { Switch as RouterSwitch, Route } from "react-router-dom";
+import { Route, Routes } from "react-router";
 import { Grid, LinearProgress } from "@mui/material";
 import { BookSection } from "../books";
 import { EditorSection } from "../editor";
@@ -102,44 +102,68 @@ const NavTabs = ({
       <Grid className="nssd-grid-wrapper" container spacing={0}>
         <Grid item xs={12} sm={12}>
           <Panel>
-            <RouterSwitch>
-              <Route exact path="/">
-                <LandingSection title={pages[0].title} />
-              </Route>
-              <Route exact path={`/${pages[0].name}`}>
-                <LandingSection title={pages[0].title} />
-              </Route>
-              <Route exact path={`/${pages[1].name}`}>
-                <DisplayAllSection
-                  pageName={pages[1].name}
-                  title={pages[1].title}
-                />
-              </Route>
-              <Route exact path={`/${pages[2].name}`}>
-                <DisplayAllSection
-                  pageName={pages[2].name}
-                  title={pages[2].title}
-                />
-              </Route>
-              <Route exact path={`/${pages[3].name}`}>
-                <EditorSection isNew={true} pageTitle={pages[3].title} />
-              </Route>
-              <Route exact path={`/${pages[4].name}`}>
-                <EditorSection isNew={false} pageTitle={pages[4].title} />
-              </Route>
-              <Route exact path={`/${pages[5].name}`}>
-                <EditorSection isNew={true} pageTitle={pages[5].title} />
-              </Route>
-              <Route exact path={`/${pages[6].name}`}>
-                <BookSection pageTitle={pages[6].title} />
-              </Route>
-              <Route exact path={`/${pages[7].name}`}>
-                <EditorSectionV2 isNew={true} pageTitle={pages[7].title} />
-              </Route>
-              <Route exact path={`/${pages[8].name}`}>
-                <EditorSectionV2 isNew={false} pageTitle={pages[8].title} />
-              </Route>
-            </RouterSwitch>
+            <Routes>
+              <Route
+                path="/"
+                element={<LandingSection title={pages[0].title} />}
+              />
+              <Route
+                path={`/${pages[0].name}`}
+                element={<LandingSection title={pages[0].title} />}
+              />
+              <Route
+                path={`/${pages[1].name}`}
+                element={
+                  <DisplayAllSection
+                    pageName={pages[1].name}
+                    title={pages[1].title}
+                  />
+                }
+              />
+              <Route
+                path={`/${pages[2].name}`}
+                element={
+                  <DisplayAllSection
+                    pageName={pages[2].name}
+                    title={pages[2].title}
+                  />
+                }
+              />
+              <Route
+                path={`/${pages[3].name}`}
+                element={
+                  <EditorSection isNew={true} pageTitle={pages[3].title} />
+                }
+              />
+              <Route
+                path={`/${pages[4].name}`}
+                element={
+                  <EditorSection isNew={false} pageTitle={pages[4].title} />
+                }
+              />
+              <Route
+                path={`/${pages[5].name}`}
+                element={
+                  <EditorSection isNew={true} pageTitle={pages[5].title} />
+                }
+              />
+              <Route
+                path={`/${pages[6].name}`}
+                element={<BookSection pageTitle={pages[6].title} />}
+              />
+              <Route
+                path={`/${pages[7].name}`}
+                element={
+                  <EditorSectionV2 isNew={true} pageTitle={pages[7].title} />
+                }
+              />
+              <Route
+                path={`/${pages[8].name}`}
+                element={
+                  <EditorSectionV2 isNew={false} pageTitle={pages[8].title} />
+                }
+              />
+            </Routes>
           </Panel>
         </Grid>
       </Grid>
