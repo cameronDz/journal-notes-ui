@@ -2,9 +2,9 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
   pull_request:
-    branches: [ master ]
+    branches: [master]
 
 permissions:
   contents: read
@@ -14,42 +14,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
 
-    - name: Setup pnpm
-      uses: pnpm/action-setup@v6
-      with:
-        version: '10.0.0'
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: "12.31.0"
 
-    - name: Install dependencies
-      run: pnpm install
+      - name: Install dependencies
+        run: pnpm install
 
-    - name: Run tests
-      run: pnpm test
+      - name: Run tests
+        run: pnpm test
 
-    - name: Build
-      run: pnpm run build:prod
+      - name: Build
+        run: pnpm run build:prod
 
-    # Loads the production bundle in the runner's preinstalled Chrome and fails
-    # on any uncaught or console error. Blocks the deploy if the built site is broken.
-    - name: Smoke test production bundle
-      run: pnpm run test:smoke
+      # Loads the production bundle in the runner's preinstalled Chrome and fails
+      # on any uncaught or console error. Blocks the deploy if the built site is broken.
+      - name: Smoke test production bundle
+        run: pnpm run test:smoke
 
-    - name: Setup Pages
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-      uses: actions/configure-pages@v6
+      - name: Setup Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/configure-pages@v6
 
-    - name: Upload artifact
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-      uses: actions/upload-pages-artifact@v5
-      with:
-        path: './dist'
+      - name: Upload artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: "./dist"
 
   # Only pushes to master deploy. The github-pages environment only allows master,
   # so PRs run the build job alone.
@@ -74,6 +74,6 @@ jobs:
       cancel-in-progress: false
 
     steps:
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

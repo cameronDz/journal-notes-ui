@@ -15,8 +15,9 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 
 ## Toolchain
 
-- **pnpm only.** `preinstall` runs `only-allow pnpm`, and `packageManager` pins pnpm 10.0.0.
-- **Node 24** locally and in CI. `engines` requires Node ≥24, and `.npmrc` sets `engine-strict=true`, so older Node versions fail `pnpm install`.
+- **pnpm only.** `preinstall` runs `scripts/only-allow-pnpm.js`, which fails any install not run by pnpm. `packageManager` pins pnpm 12.31.0, and CI's `pnpm/action-setup` uses the same version: change both together.
+- **pnpm settings live in `pnpm-workspace.yaml`**, not in `package.json#pnpm` or `.npmrc` (pnpm 11+ reads only registry and auth settings from `.npmrc`). It holds `engineStrict`, the security `overrides`, `allowBuilds` (pnpm 12 fails the install on a dependency build script that is neither allowed nor denied) and `minimumReleaseAgeExclude` (pnpm 12 refuses versions published less than a day ago; add an exact `name@version` only when a fix can't wait).
+- **Node 24** locally and in CI. `engines` requires Node ≥24, and `engineStrict: true` makes older Node versions fail `pnpm install`.
 - On this Windows machine, Node is managed by pnpm (`pnpm runtime set node 24 -g`), so `npm` and `npx` are not installed. Use `pnpm` and `pnpm exec` instead.
 
 ## Commands

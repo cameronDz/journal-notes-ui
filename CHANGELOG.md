@@ -15,6 +15,11 @@ Upgrade plan v2, PR A (tooling).
 
 - `webpack` 5.114.1 to 5.114.5. The `pnpm.overrides` security pins are refreshed to `node-forge` 1.6.0, `serialize-javascript` 7.1.7 and `tar` 8.2.3
 - `.eslintignore` is moved into a global `ignores` entry in `eslint.config.js` (ESLint 9 no longer reads it). `eslint.config.js` is formatted with Prettier
+- pnpm 10.0 to 12.31 (`packageManager`, `engines.pnpm` and CI's `pnpm/action-setup`). The lockfile is regenerated
+- pnpm settings move to a new `pnpm-workspace.yaml`: the `overrides` from `package.json#pnpm`, and `engineStrict`, `autoInstallPeers` and `strictPeerDependencies` from `.npmrc`, which pnpm 11+ no longer reads for these. `preferWorkspacePackages` is dropped: the repo isn't a workspace
+- `allowBuilds` denies `@parcel/watcher`'s build script (sass's optional watcher, which pnpm 10 skipped silently; pnpm 12 fails the install on it)
+- `minimumReleaseAgeExclude` lets in three versions published within the last day (`node-forge` 1.6.0, `serialize-javascript` 7.1.7, `webpack` 5.114.5), which pnpm 12's default one-day `minimumReleaseAge` otherwise refuses
+- `preinstall` runs `scripts/only-allow-pnpm.js` instead of `npx only-allow pnpm`: npx isn't installed on the dev machine, and `pnpm dlx only-allow` always passes, because pnpm dlx sets its own user agent
 
 ### Removed
 

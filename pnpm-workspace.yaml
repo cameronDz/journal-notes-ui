@@ -1,0 +1,29 @@
+# pnpm settings (pnpm 11+ reads these here, not from package.json#pnpm).
+
+# Install settings (moved from .npmrc: pnpm 11+ reads only registry and auth
+# settings there). engineStrict fails the install on Node older than
+# `engines.node`.
+engineStrict: true
+autoInstallPeers: true
+strictPeerDependencies: false
+
+# Security pins for transitive dependencies.
+overrides:
+  node-forge: ^1.6.0
+  serialize-javascript: ^7.1.7
+  tar: ^8.2.3
+
+# pnpm 12 refuses versions published less than a day ago (minimumReleaseAge).
+# These exact versions were pinned on their release day; once they are a day
+# old the entries have no effect and can be removed.
+minimumReleaseAgeExclude:
+  - node-forge@1.6.0
+  - serialize-javascript@7.1.7
+  - webpack@5.114.5
+
+# Dependency build scripts. pnpm 10 skipped these silently; pnpm 12 fails the
+# install until each is allowed (true) or denied (false).
+allowBuilds:
+  # sass's optional file watcher. Only `sass --watch` uses it, and it ships
+  # prebuilt binaries, so its install script isn't needed.
+  "@parcel/watcher": false
