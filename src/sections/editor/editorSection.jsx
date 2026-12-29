@@ -1,6 +1,6 @@
 /* global AbortController, location */
 import React, { useEffect, useState, Fragment } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import PropType from "prop-types";
 import { parseHash } from "../../libs/parseHash";
 import { connect } from "react-redux";
@@ -69,7 +69,7 @@ const EditorSection = ({
   requestNoteUpsert,
   updateArticleIndexList,
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const [cloneId, setCloneId] = useState("");
   const [editId, setEditId] = useState("");
   const [editValues, setEditValues] = useState(null);
@@ -167,7 +167,7 @@ const EditorSection = ({
       setCloneId("");
       setEditId("");
       const pathname = "/create";
-      history.push({ pathname });
+      navigate({ pathname });
     }
   };
 

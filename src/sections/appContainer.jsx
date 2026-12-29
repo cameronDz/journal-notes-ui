@@ -1,7 +1,7 @@
 /* global AbortController */
 import React, { useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
-import { useHistory } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";
 import PropType from "prop-types";
 import { fetchArticles } from "../state/notes/actions";
@@ -25,7 +25,8 @@ const AppContainer = ({
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
 }) => {
-  const history = useHistory();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -52,8 +53,8 @@ const AppContainer = ({
     if (name === "load-all") {
       handleLoadAll();
     } else if (name !== "sign-in") {
-      if (history.location.pathname !== path) {
-        history.push(path);
+      if (location.pathname !== path) {
+        navigate(path);
       }
     } else {
       setIsOpen(true);

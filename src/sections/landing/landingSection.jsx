@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import classNames from "classnames";
 import PropType from "prop-types";
 import { ArticleCard } from "../../components/displays/article";
@@ -25,7 +25,7 @@ const LandingSection = ({
   notes = [],
   title = "",
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ const LandingSection = ({
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = `/${type}`;
-      history.push({ pathname, search });
+      navigate({ pathname, search });
     }
   };
 
@@ -46,7 +46,7 @@ const LandingSection = ({
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = type === "clone" ? "/create-v2" : "/edit-v2";
-      history.push({ pathname, search });
+      navigate({ pathname, search });
     }
   };
 

@@ -46,14 +46,14 @@ CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run 
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router-dom v5 (`HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 + Babel, Jest 27 + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 + Babel, Jest 27 + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
   index.js, app.jsx       entry; Redux Provider, HashRouter, MUI StyledEngineProvider and ThemeProvider
   sections/               page-level views
     appContainer.jsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
-    tabs/navTabs.jsx      route table (pages[] + <Route>s)
+    tabs/navTabs.jsx      route table (pages[] + <Routes>)
     editor/               create/edit forms (V1 and V2, see below)
     notes/, books/, landing/
   components/             reusable UI (displays/, filters/, inputs/, navbar/, footer/)
@@ -80,7 +80,7 @@ Conventions:
 
 ### Routing
 
-Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route>` in `sections/tabs/navTabs.jsx`. Add an icon in `components/navbar/leftNavBar.jsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.js`.
+Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.jsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.jsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.js`.
 
 ### Editor V1 vs V2
 
@@ -111,5 +111,5 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Known debt (README TODO)
 
 - The rest of the upgrade (see `docs/upgrade-plan.md`).
-- The production bundle is about 494 KiB, which triggers webpack's size warnings.
+- The production bundle is about 518 KiB, which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.

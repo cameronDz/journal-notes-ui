@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useState } from "react";
 import { connect } from "react-redux";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import classNames from "classnames";
 import PropType from "prop-types";
 import { FormControlLabel, Switch } from "@mui/material";
@@ -26,7 +26,7 @@ const BookSection = ({
   notes = [],
   pageTitle = "",
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const [expandEntry, setExpandEntry] = useState({});
   const [meta, setMeta] = useState({});
   const [showEntry, setShowEntry] = useState(true);
@@ -77,7 +77,7 @@ const BookSection = ({
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = `/${type}`;
-      history.push({ pathname, search });
+      navigate({ pathname, search });
     }
   };
 
@@ -85,7 +85,7 @@ const BookSection = ({
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = type === "clone" ? "/create-v2" : "/edit-v2";
-      history.push({ pathname, search });
+      navigate({ pathname, search });
     }
   };
 

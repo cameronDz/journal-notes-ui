@@ -23,6 +23,33 @@ const smokeNote = {
   _version: "1.0.0",
 };
 
+// Clone buttons appear only on book cards. Created before smokeNote, so the
+// landing page still shows the article.
+const smokeBook = {
+  id: "smoke-test-book",
+  journalType: "BOOK",
+  bookId: "smoke-test-book-id",
+  title: "Smoke Test Book",
+  author: "Smoke Book Author",
+  pageCount: "100",
+  bookDescription: "A stubbed book used by the smoke test.",
+  publisher: "Smoke Book Publisher",
+  publishDate: "",
+  bookSource: "Library",
+  readDate: "01/01/2026",
+  readTime: "30",
+  startPage: "1",
+  endPage: "10",
+  readDescription: "Read the first chapter.",
+  tags: ["smoke"],
+  comments: [],
+  createdDate: "01/01/2026",
+  createdTime: "12:00:00",
+  _version: "1.2.0",
+};
+
+const smokeNotes = { [smokeNote.id]: smokeNote, [smokeBook.id]: smokeBook };
+
 const json = (body) => ({
   status: 200,
   contentType: "application/json",
@@ -36,16 +63,19 @@ const isExternal = (url) => url.hostname !== "localhost";
 const fulfillExternal = (route) => {
   const { pathname } = new URL(route.request().url());
   if (pathname.endsWith("/object/index")) {
-    return route.fulfill(json({ payload: { list: [smokeNote.id] } }));
+    const list = Object.keys(smokeNotes);
+    return route.fulfill(json({ payload: { list } }));
   }
   if (pathname.endsWith("/objects")) {
-    return route.fulfill(json({ payload: { list: [smokeNote] } }));
+    const list = Object.values(smokeNotes);
+    return route.fulfill(json({ payload: { list } }));
   }
   if (pathname.endsWith("/token")) {
     return route.fulfill(json({ token: "smoke-test-token" }));
   }
-  if (pathname.endsWith(`/object/${smokeNote.id}`)) {
-    return route.fulfill(json({ payload: smokeNote }));
+  const id = pathname.match(/\/object\/([^/]+)$/)?.[1];
+  if (smokeNotes[id]) {
+    return route.fulfill(json({ payload: smokeNotes[id] }));
   }
   return route.fulfill(json({}));
 };
@@ -87,21 +117,65 @@ test.describe("# Production bundle smoke tests", () => {
     await expect(page.getByText(smokeNote.title).first()).toBeVisible();
   });
 
+  test("## the nav icons route to their pages", async ({ page }) => {
+    await page.goto("#/home");
+    for (const name of ["view", "search", "books", "create-v2", "home"]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`#/${name}$`));
+    }
+  });
+
   // The V1 and V2 editors read the note id from the URL hash, and fetch the
   // note only once signed in. The token endpoint is stubbed.
-  const expectNoteInEditor = async (page, route) => {
-    await page.goto(`#/${route}?id=${smokeNote.id}`);
+  const signIn = async (page) => {
     await page.getByRole("button", { name: "sign-in" }).click();
     await page.getByLabel("Username").fill("smoke-user");
     await page.getByLabel("Password").fill("smoke-password");
     await page.getByTitle("sign in").click();
     await page.getByRole("button", { name: "Close" }).click();
-    const titleInput = page.locator(`input[value="${smokeNote.title}"]`);
-    await expect(titleInput).toBeVisible();
+  };
+
+  const expectTitleInEditor = async (page, title) => {
+    await expect(page.locator(`input[value="${title}"]`)).toBeVisible();
+  };
+
+  const expectNoteInEditor = async (page, route) => {
+    await page.goto(`#/${route}?id=${smokeNote.id}`);
+    await signIn(page);
+    await expectTitleInEditor(page, smokeNote.title);
   };
 
   for (const route of ["edit-v2", "create-v2", "edit", "clone"]) {
     const name = `## loads the note from /#/${route}?id= into the editor`;
     test(name, async ({ page }) => expectNoteInEditor(page, route));
+  }
+
+  // The card buttons navigate with a pathname and a search, and the editor
+  // then reads the id back out of the URL hash.
+  const cardButtons = [
+    ["home", "Edit Note", "edit", smokeNote],
+    ["home", "Edit Note V2", "edit-v2", smokeNote],
+    ["view", "Edit Note", "edit", smokeNote],
+    ["view", "Edit Note V2", "edit-v2", smokeNote],
+    ["books", "Edit Note", "edit", smokeBook],
+    ["books", "Edit Note V2", "edit-v2", smokeBook],
+    ["books", "Clone Note", "clone", smokeBook],
+    ["books", "Clone Note V2", "create-v2", smokeBook],
+  ];
+
+  for (const [from, button, route, note] of cardButtons) {
+    const name = `## "${button}" on /#/${from} opens /#/${route}?id=`;
+    test(name, async ({ page }) => {
+      await page.goto(`#/${from}`);
+      await signIn(page);
+      if (from === "books") {
+        await page.getByTestId("ArrowDropDownIcon").first().click();
+      }
+      const card = page.locator(".MuiCard-root", { hasText: note.title });
+      await card.getByRole("button", { name: button, exact: true }).click();
+      const url = new RegExp(`#/${route}\\?id=${note.id}$`);
+      await expect(page).toHaveURL(url);
+      await expectTitleInEditor(page, note.title);
+    });
   }
 });
