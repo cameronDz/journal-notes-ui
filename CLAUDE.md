@@ -50,7 +50,7 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -96,6 +96,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Testing
 
 - Tests sit next to their source as `*.test.js` or `*.test.jsx`. Jest's `rootDir` is `src`.
+- `jest.config.js` sets `transform` to `require.resolve("babel-jest")`, so tests compile with the project's Babel 8. Leave it: Jest's default, and the bare name `"babel-jest"`, load the copy under `jest-config`, which runs Babel 7.
 - `testEnvironment: "jsdom"` comes from the `jest-environment-jsdom` dev dependency, which Jest no longer bundles. Keep it on the same version as `jest`. `@testing-library/jest-dom` (in `setupFilesAfterEnv`) adds the DOM matchers.
 - Use `toHaveBeenCalledTimes` and `toHaveBeenCalledWith`: Jest 30 removed the `toBeCalled*` aliases.
 - On Windows, Jest 30 needs the Microsoft Visual C++ 2015+ Redistributable (`winget install --id Microsoft.VCRedist.2015+.x64 -e`) for its native resolver. Without it every run fails with a misleading "Module … in the setupFilesAfterEnv option was not found".
