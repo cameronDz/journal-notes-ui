@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0 2026-12-29]
+
+Upgrade plan v2, PR D (React 19).
+
+### Changed
+
+- Redux 4.2 to 5.0.1, react-redux 7.2.9 to 9.3.3 and redux-thunk 2.4 to 3.1.0, still on React 18 (react-redux 7's peer range stops at React 18). `state/store.js` imports `{ thunk }` (redux-thunk 3 has no default export) and `legacy_createStore as createStore`, which marks the deprecated `createStore` as a deliberate choice: Redux Toolkit is out of scope. `connect` is unchanged. Redux 5 requires string action types; all 30 dispatched types in `state/*/types.js` are defined strings. `bundle.js` goes from 492,785 to 490,208 bytes; `bundle.css` is unchanged
+
 ## [3.7.0 2026-12-29]
 
 Upgrade plan v2, PR C (Babel 8).

@@ -50,7 +50,7 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 18 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -73,7 +73,7 @@ Conventions:
 - **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names.
 - **MUI theme** (`libs/theme.js`): overrides that keep the Material-UI v4 look under v5 (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; v5 defaults to `outlined`.
 - **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render; clear or reset state from an effect once the consumer has seen it (see the `reloadValues` handshake in the editors).
-- **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
+- **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. The store is built with `legacy_createStore` and `{ thunk }` (`state/store.js`; Redux Toolkit is out of scope). Action types are strings, which Redux 5 requires. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.js`) and `handleFunction(fn, ...args)` (`libs/eventUtil.js`) instead of inline null checks.
 - **Barrel files:** most folders have an `index.js` that re-exports their components.

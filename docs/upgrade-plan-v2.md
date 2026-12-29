@@ -18,8 +18,8 @@ The plan has 6 PRs (A to F). Each PR is made of numbered steps, and each step is
 | --- | ------------------------------------------------------------------------------------------------------------- | ------- | ----------- |
 | A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Done        |
 | B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Done        |
-| C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | In review   |
-| D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | Not started |
+| C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Done        |
+| D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | In review   |
 | E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | Not started |
 | F   | F1 ESLint 10 and eslint-plugin-react-hooks 7 (**blocked**, see PR F)                                          | 4.1.1   | Blocked     |
 
