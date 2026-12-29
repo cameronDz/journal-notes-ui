@@ -58,6 +58,8 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       ...react.configs.recommended.rules,
+      // The automatic JSX runtime (.babelrc): JSX needs no `import React`.
+      ...react.configs["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
       "import/no-unresolved": "error",
       "import/named": "error",

@@ -1,4 +1,3 @@
-import React from "react";
 import classNames from "classnames";
 import _packageDetails from "../../../package.json";
 import styles from "./appFooter.module.scss";

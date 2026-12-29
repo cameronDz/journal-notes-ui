@@ -4,6 +4,13 @@
     "name": "Cam Dziurgot",
     "url": "https://www.camdziurgot.io"
   },
+  "browserslist": [
+    "chrome >= 117",
+    "edge >= 121",
+    "firefox >= 121",
+    "safari >= 17",
+    "ios_saf >= 17"
+  ],
   "description": "Keep logs and notes on personal journals.",
   "engines": {
     "node": ">=24.0.0",
@@ -11,12 +18,12 @@
   },
   "packageManager": "pnpm@12.31.0",
   "devDependencies": {
-    "@babel/core": "^7.12.3",
-    "@babel/eslint-parser": "^7.25.7",
-    "@babel/plugin-transform-runtime": "^7.17.0",
-    "@babel/preset-env": "^7.12.1",
-    "@babel/preset-react": "^7.12.1",
-    "@babel/runtime": "^7.17.9",
+    "@babel/core": "^8.1.9",
+    "@babel/eslint-parser": "^8.1.8",
+    "@babel/plugin-transform-runtime": "^8.1.6",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
+    "@babel/runtime": "^8.1.8",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@eslint/js": "^9.15.0",
@@ -78,5 +85,5 @@
     "test:smoke": "playwright test",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "3.6.0"
+  "version": "3.7.0"
 }

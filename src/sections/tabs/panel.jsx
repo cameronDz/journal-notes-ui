@@ -1,4 +1,3 @@
-import React from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
 import { Box, Typography } from "@mui/material";

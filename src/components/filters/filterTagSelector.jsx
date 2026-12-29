@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import { Fragment } from "react";
 import PropType from "prop-types";
 import { defaultEventEmptyString } from "../../libs/defaults";
 import { filterText } from "../../libs/text";

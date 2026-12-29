@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, Fragment } from "react";
+import { useCallback, useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
 import { useNavigate } from "react-router";
 import PropType from "prop-types";
@@ -48,6 +48,13 @@ const DisplayAllSection = ({
   const [tagsAvailable, setTagsAvailable] = useState([]);
   const [tagsFilter, setTagsFilter] = useState([]);
 
+  // Declared before the effect that lists it as a dependency: the dependency
+  // array is read during render, so a later `const` throws there.
+  const collectTagList = useCallback(() => {
+    const tags = generateTagsFromList(notes);
+    setTagsAvailable(tags);
+  }, [notes]);
+
   useEffect(() => {
     if (!isLoadingNotes) {
       setTagsFilter([]);
@@ -76,11 +83,6 @@ const DisplayAllSection = ({
       setSortFunc(() => newSort);
     }
   }, [orderType, checkedCreatedDate, checkedPublishDate, checkedTitle]);
-
-  const collectTagList = useCallback(() => {
-    const tags = generateTagsFromList(notes);
-    setTagsAvailable(tags);
-  }, [notes]);
 
   const filterFunction = (article) => {
     let isPassingFilter = !!article;

@@ -1,5 +1,5 @@
 /* global AbortController, location */
-import React, { useEffect, useState, Fragment } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { useNavigate } from "react-router";
 import PropType from "prop-types";
 import { parseHash } from "../../libs/parseHash";

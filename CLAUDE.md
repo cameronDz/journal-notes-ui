@@ -45,10 +45,12 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
 - Components must declare `propTypes` (`react/prop-types` is an error). React components use the `.jsx` extension.
+- JSX uses the automatic runtime (`.babelrc`), so it needs no `import React`. Import only the hooks and components you use (`import { useState } from "react"`).
+- Babel compiles for the `browserslist` in `package.json` (MUI v9's browsers), so `const` and `let` stay as they are and reading one before its declaration throws. Declare a `useCallback` before any effect that lists it in its dependencies.
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -94,6 +96,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Testing
 
 - Tests sit next to their source as `*.test.js` or `*.test.jsx`. Jest's `rootDir` is `src`.
+- `jest.config.js` sets `transform` to `require.resolve("babel-jest")`, so tests compile with the project's Babel 8. Leave it: Jest's default, and the bare name `"babel-jest"`, load the copy under `jest-config`, which runs Babel 7.
 - `testEnvironment: "jsdom"` comes from the `jest-environment-jsdom` dev dependency, which Jest no longer bundles. Keep it on the same version as `jest`. `@testing-library/jest-dom` (in `setupFilesAfterEnv`) adds the DOM matchers.
 - Use `toHaveBeenCalledTimes` and `toHaveBeenCalledWith`: Jest 30 removed the `toBeCalled*` aliases.
 - On Windows, Jest 30 needs the Microsoft Visual C++ 2015+ Redistributable (`winget install --id Microsoft.VCRedist.2015+.x64 -e`) for its native resolver. Without it every run fails with a misleading "Module … in the setupFilesAfterEnv option was not found".
@@ -116,5 +119,5 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Known debt (README TODO)
 
 - The rest of the upgrade (see `docs/upgrade-plan-v2.md`).
-- The production bundle is about 518 KiB, which triggers webpack's size warnings.
+- The production bundle is about 486 KiB (`bundle.js` 481 KiB), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.

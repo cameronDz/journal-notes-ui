@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.7.0 2026-12-29]
+
+Upgrade plan v2, PR C (Babel 8).
+
+### Added
+
+- A `browserslist` in `package.json` with MUI v9's browsers (`chrome >= 117`, `edge >= 121`, `firefox >= 121`, `safari >= 17`, `ios_saf >= 17`). Babel compiled for every browser before (ES5), and now leaves modern syntax alone: `bundle.js` goes from 525,363 to 492,791 bytes (513 to 481 KiB), and the regenerator-runtime helper is gone. `bundle.css` is byte-identical
+
+### Changed
+
+- `@babel/preset-react` uses the automatic JSX runtime (`runtime: "automatic"`, Babel 8's default), and `eslint.config.js` adds eslint-plugin-react's `jsx-runtime` rules. The `import React` lines in the 46 files that used `React` only for JSX are removed (no file uses `React.` APIs), the frozen V1 editor files included as a mechanical edit
+- Babel 7.29 to 8.1: `@babel/core` 8.1.9, `@babel/preset-env` 8.1.5, `@babel/preset-react` 8.1.5, `@babel/plugin-transform-runtime` 8.1.6, `@babel/runtime` 8.1.8 and `@babel/eslint-parser` 8.1.8. `.babelrc` carries over unchanged. Compiled with the options `babel-loader` passes, 79 of the 81 source files compile byte-identically to Babel 7. In the other 2, Babel 8 writes `•` and `©` as characters instead of `•` and `\xA9` escapes. `bundle.js` shrinks by 6 bytes, which is the shorter Babel ranges in the bundled `package.json`. It has no `jsxDEV` calls: it bundles only `react/jsx-runtime`'s production build. Lint results are identical under the new parser
+- `jest.config.js` sets `transform` to the project's `babel-jest` (`require.resolve("babel-jest")`). Jest's default, and the bare name `"babel-jest"`, load the copy under `jest-config`, which runs `jest-config`'s own `@babel/core` 7, so the tests were still compiled by Babel 7. They now compile with Babel 8 and still get CommonJS. The full suite takes 9.0 s with a cold cache (9.5 s on master)
+- `babel-preset-jest`'s Babel 7 syntax plugins (through `babel-preset-current-node-syntax` 1.2.0, the latest) declare an `@babel/core ^7` peer, which `pnpm peers check` reports as unmet. They run under Babel 8, where that syntax is on by default, so the warning is accepted
+- `pnpm audit` is unchanged: 13 advisories, the same as on master
+- `minimumReleaseAgeExclude` keeps `serialize-javascript@7.1.7` and `webpack@5.114.5`: on 2026-12-29 at 08:24 UTC they were 19.8 and 7.5 hours old, and `pnpm install --frozen-lockfile` still fails without them. No Babel 8 package needed an entry (the newest, `@babel/core` 8.1.9, was published on 2026-12-18)
+
+### Fixed
+
+- `/#/view` and `/#/search` crashed with "Cannot access 'collectTagList' before initialization" once Babel stopped compiling `const` to `var`. `displayAllSection.jsx` listed `collectTagList` in an effect's dependencies before declaring it; under ES5 output it was `undefined` there. It is now declared first. The effect still runs at the same times: the only action that replaces `notes` while `isLoadingNotes` is false is the editors' save, where this section isn't mounted
+
 ## [3.6.0 2026-12-29]
 
 Upgrade plan v2, PR B (Jest 30).
