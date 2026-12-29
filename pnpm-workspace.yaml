@@ -7,17 +7,11 @@ engineStrict: true
 autoInstallPeers: true
 strictPeerDependencies: false
 
-# Security pins for transitive dependencies.
-overrides:
-  node-forge: ^1.6.0
-  serialize-javascript: ^7.1.7
-  tar: ^8.2.3
-
 # pnpm 12 refuses versions published less than a day ago (minimumReleaseAge).
-# These exact versions were pinned on their release day; once they are a day
-# old the entries have no effect and can be removed.
+# These exact versions in the lockfile were published less than a day before
+# they were added. Once they are a day old the entries have no effect and can
+# be removed.
 minimumReleaseAgeExclude:
-  - node-forge@1.6.0
   - serialize-javascript@7.1.7
   - webpack@5.114.5
 

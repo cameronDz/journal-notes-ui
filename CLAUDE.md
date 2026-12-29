@@ -24,7 +24,7 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 
 ```bash
 pnpm install
-pnpm start             # dev server with HMR, opens the browser (publicPath "/")
+pnpm start             # `webpack serve --open`: dev server with HMR on :8080 (also on the LAN), opens the browser
 pnpm test              # jest (jsdom). Slow: the full suite takes about 2-3 minutes
 pnpm test -- src/libs  # run a subset by path
 pnpm run build:prod    # production bundle in dist/ (publicPath "/journal-notes-ui/")
@@ -35,7 +35,7 @@ pnpm exec prettier --check <files>
 
 CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
 
-Webpack configs are native ES modules that Node loads as is, with no Babel: `webpack/common.mjs` (shared entry, Babel loader, SCSS rule, output), `webpack/dev.mjs` (`build:dev` and `start`) and `webpack/prod.mjs` (`build:prod`). Use `import`/`export default` and `import.meta.dirname`, not `require` or `__dirname`. Import CommonJS packages by their default export (`import webpack from "webpack"`, then `webpack.SomePlugin`), or by a named export only where Node detects one (`import { merge } from "webpack-merge"`).
+Webpack configs are native ES modules that Node loads as is, with no Babel: `webpack/common.mjs` (shared entry, Babel loader, SCSS rule, output), `webpack/dev.mjs` (`build:dev` and `start`) and `webpack/prod.mjs` (`build:prod`). Use `import`/`export default` and `import.meta.dirname`, not `require` or `__dirname`. The dev server serves only the in-memory build (`static: false`); `hot: true` adds HMR, so no `HotModuleReplacementPlugin` is needed. Import CommonJS packages by their default export (`import webpack from "webpack"`, then `webpack.SomePlugin`), or by a named export only where Node detects one (`import { merge } from "webpack-merge"`).
 
 ## Lint and formatting
 
@@ -48,7 +48,7 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 + Babel, Jest 27 + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel, Sass 2, Jest 27 + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/

@@ -12,8 +12,11 @@ process.env.NODE_ENV = "production";
 const prod = {
   mode: "production",
   module: { rules: [scssRule(MiniCssExtractPlugin.loader)] },
-  // webpack 5.114's built-in minifier breaks React 17 at runtime
-  // ("Cannot read properties of null (reading 'element')"), so use Terser.
+  // webpack 5.114's built-in minifier (minimizer-webpack-plugin) broke React 17
+  // at runtime ("Cannot read properties of null (reading 'element')"), so use
+  // Terser. Rechecked 2026-12-29 (React 18, webpack 5.114.5): the default now
+  // passes the smoke test and is 10 KiB smaller, but switching changes the
+  // production bundle, so it belongs in its own change.
   optimization: { minimizer: [new TerserPlugin()] },
   output: { publicPath: "/journal-notes-ui/" },
   plugins: [
