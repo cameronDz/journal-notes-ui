@@ -12,7 +12,6 @@ strictPeerDependencies: false
 # they were added. Once they are a day old the entries have no effect and can
 # be removed.
 minimumReleaseAgeExclude:
-  - serialize-javascript@7.1.7
   - webpack@5.114.5
 
 # Dependency build scripts. pnpm 10 skipped these silently; pnpm 12 fails the

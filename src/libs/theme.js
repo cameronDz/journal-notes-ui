@@ -1,7 +1,8 @@
+import { inputBaseClasses } from "@mui/material";
 import { createTheme, darken, lighten } from "@mui/material/styles";
 import { grey } from "@mui/material/colors";
 
-// Keeps the Material-UI v4 look after the move to MUI v5, which changed these
+// Keeps the Material-UI v4 look under MUI v5 and later. v5 changed these
 // defaults:
 // - the palette: v4 was indigo and pink, v5 is blue and purple. The status
 //   colors (used by Alert) and the secondary text color changed too
@@ -61,8 +62,12 @@ export const theme = createTheme({
     },
     MuiInputBase: {
       styleOverrides: {
+        root: {
+          [`&.${inputBaseClasses.multiline} > .${inputBaseClasses.input}`]: {
+            lineHeight: "1.1876em",
+          },
+        },
         input: { ".MuiFormControl-marginDense &": { paddingTop: 1 } },
-        inputMultiline: { lineHeight: "1.1876em" },
         multiline: { padding: "6px 0 7px" },
       },
     },

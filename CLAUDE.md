@@ -50,7 +50,7 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Architecture
 
-Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v7** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -71,7 +71,7 @@ Conventions:
 
 - **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. MUI injects its styles first (`StyledEngineProvider injectFirst`), so module rules win at equal specificity. Style with SCSS modules, not `styled()` or `sx`. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
 - **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names.
-- **MUI theme** (`libs/theme.js`): overrides that keep the Material-UI v4 look under v5 (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; v5 defaults to `outlined`.
+- **MUI theme** (`libs/theme.js`): overrides that keep the Material-UI v4 look under MUI v5 and later (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; MUI defaults to `outlined`. Pass input and label props through `slotProps` (`slotProps={{ inputLabel: ... }}`): the `InputLabelProps`-style props are deprecated, and v9 removes some of them along with classes such as `inputMultiline`.
 - **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render; clear or reset state from an effect once the consumer has seen it (see the `reloadValues` handshake in the editors).
 - **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. The store is built with `legacy_createStore` and `{ thunk }` (`state/store.js`; Redux Toolkit is out of scope). Action types are strings, which Redux 5 requires. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
@@ -104,7 +104,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 - Wrap connected components in `<Provider store={configureStore()}>`.
 - Test names follow `describe("# Thing tests")` / `it("## 01 - ...")`.
 - Coverage is light (mainly `libs/` and a few components). Add tests for new helpers and logic.
-- **Smoke test** (`smoke/app.smoke.spec.js`, `playwright.config.js`): Jest never runs the minified bundle, so Playwright loads `dist/` (served at `/journal-notes-ui/` by `scripts/serve-dist.js`) in the installed Chrome (`channel: "chrome"`, no browser download), stubs all non-localhost requests, and fails on any uncaught or console error. Add a page's route to its `pages` list when you add a page.
+- **Smoke test** (`smoke/app.smoke.spec.js`, `playwright.config.js`): Jest never runs the minified bundle, so Playwright loads `dist/` (served at `/journal-notes-ui/` by `scripts/serve-dist.js`) in the installed Chrome (`channel: "chrome"`, no browser download), stubs all non-localhost requests, and fails on any uncaught or console error. MUI icons have a `data-testid` only in development builds, so locate them by their button's role and title instead. Add a page's route to its `pages` list when you add a page.
 
 ## Workflow
 
@@ -119,5 +119,5 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Known debt (README TODO)
 
 - The rest of the upgrade (see `docs/upgrade-plan-v2.md`).
-- The production bundle is about 560 KiB (`bundle.js` 556 KiB, up from 481 KiB with React 19), which triggers webpack's size warnings.
+- The production bundle is about 595 KiB (`bundle.js` 589 KiB, up from 481 KiB with React 19 and MUI v9), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.
