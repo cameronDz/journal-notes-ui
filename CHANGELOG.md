@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0 2026-12-29]
+
+Upgrade plan v2, PR A (tooling).
+
+### Changed
+
+- `webpack` 5.114.1 to 5.114.5. The `pnpm.overrides` security pins are refreshed to `node-forge` 1.6.0, `serialize-javascript` 7.1.7 and `tar` 8.2.3
+- `.eslintignore` is moved into a global `ignores` entry in `eslint.config.js` (ESLint 9 no longer reads it). `eslint.config.js` is formatted with Prettier
+
+### Removed
+
+- `jest-cli` (`jest` ships it) and `cross-env`: `test` and `coverage` no longer set `BABEL_ENV=test`, which `.babelrc` never used
+
 ## [3.4.2 2026-12-29]
 
 ### Added

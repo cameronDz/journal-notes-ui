@@ -42,7 +42,6 @@ CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run 
 - Style: 2-space indent, double quotes, semicolons, trailing commas on multiline, Prettier 2.
 - Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
 - Components must declare `propTypes` (`react/prop-types` is an error). React components use the `.jsx` extension.
-- ESLint warns that `.eslintignore` is no longer supported. Ignore that warning unless you're migrating the config.
 
 ## Architecture
 

@@ -16,7 +16,7 @@ The plan has 6 PRs (A to F). Each PR is made of numbered steps, and each step is
 
 | PR  | Steps (one commit each)                                                                                       | Version | Status      |
 | --- | ------------------------------------------------------------------------------------------------------------- | ------- | ----------- |
-| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | Not started |
+| A   | A1 patch bumps and cleanup, A2 pnpm 12, A3 Prettier 3, A4 webpack configs to ESM, A5 build tooling and Sass 2 | 3.5.0   | In progress |
 | B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Not started |
 | C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Not started |
 | D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | Not started |
