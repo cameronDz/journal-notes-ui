@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0 2026-12-29]
+
+TypeScript plan, PR T-A (TypeScript tooling). No `src/` file is converted yet.
+
+### Added
+
+- `typescript-eslint` 8.79.0, `@babel/preset-typescript` 8.1.8, `@types/react` 19.3.4 (now a direct dependency; it was already installed as a peer), `@types/react-dom` 19.3.0 and `@types/jest` 30.0.0. `typescript` stays at 6.0.3: `typescript-eslint` 8.79.0 still requires `typescript <6.1.0`, its TypeScript 7 support is still experimental, and typescript-eslint#13496 (TypeScript 7 without TypeScript 6) is still open
+- `tsconfig.json`: `noEmit`, `allowJs` without `checkJs` (only converted files are checked), `jsx: "react-jsx"`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `lib: ["es2023", "dom"]`, `types: ["jest", "@testing-library/jest-dom"]` and `include: ["src"]`. Everything else is TypeScript 6.0's default: `strict`, `module: "esnext"` with `Bundler` resolution and `resolveJsonModule`, and `isolatedModules` (implied by `verbatimModuleSyntax`). `lib` is es2023, not the plan's es2025, because Babel doesn't polyfill and the `browserslist` (Chrome 117, Safari 17) lacks ES2024 and ES2025 APIs such as `Promise.withResolvers`, `Object.groupBy` and the new `Set` methods
+- `src/types/assets.d.ts` declares `*.module.scss` imports as a read-only map of class names
+- `pnpm typecheck` (`tsc --noEmit`). CI runs it after `pnpm install`, before the tests
+
+### Changed
+
+- Babel compiles `.ts` and `.tsx` with `@babel/preset-typescript`: webpack's Babel rule and `resolve.extensions` accept them, and Jest's `collectCoverageFrom` includes them (declaration files excluded). The webpack entry stays `src/index.js`
+- ESLint lints `.ts` and `.tsx` with typescript-eslint's parser, `@eslint-react`'s `recommended-typescript` rules (with its react-hooks copies still off) and `@typescript-eslint/no-unused-vars` instead of `no-unused-vars`. `import-x/named` is off for them, since `tsc` checks named imports. import-x resolves and parses `.ts` and `.tsx` files from any file, so a `.js` file that imports a converted file is still checked. The JSX rule's message now names `.tsx`; JSX in a `.ts` file is already a parse error. Type-aware rules stay out of scope
+- Checked with throwaway `.ts`, `.tsx`, `.test.tsx` and `.js` files, not committed: `tsc` reported the deliberate type error in each TypeScript file, webpack and Jest compiled them, and ESLint reported an unused import, an undefined JSX component and a missing named export, but not a JSX-only import or type names
+- `bundle.css` is byte-identical. `bundle.js` grows by 171 bytes (602,666 to 602,837), which webpack's module stats trace to the bundled `package.json` (new `devDependencies`) alone. The entry module's id changes from 644 to 238 (same length): it hashes the paths of the modules concatenated into it, and react-router's pnpm folder name now includes its `@types/react-dom` peer. Every other module is identical
+- `pnpm audit` is unchanged at 13 advisories, the same ones as on `master` (`docs/upgrade-plan-v2.md`, item 15: Jest 30.5.2 is still the latest). `pnpm peers check` still reports only Jest's Babel 7 syntax plugins; the new packages add no peer issue. `pnpm lint` is unchanged at 254 problems (205 errors, 49 warnings)
+
 ## [4.1.1 2026-12-29]
 
 Upgrade plan v2, PR F (ESLint 10).

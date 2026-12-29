@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "lib": ["es2023", "dom"],
+    "types": ["jest", "@testing-library/jest-dom"]
+  },
+  "include": ["src"]
+}

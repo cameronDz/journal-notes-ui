@@ -1,5 +1,5 @@
 module.exports = {
-  collectCoverageFrom: ["**/*.{js,jsx}"],
+  collectCoverageFrom: ["**/*.{js,jsx,ts,tsx}", "!**/*.d.ts"],
   coverageDirectory: "<rootDir>/../coverage",
   moduleDirectories: ["node_modules"],
   moduleNameMapper: { "\\.s?css$": "identity-obj-proxy" },
