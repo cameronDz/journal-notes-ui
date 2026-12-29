@@ -3,14 +3,6 @@
 .iconWrapper {
   margin-bottom: 12px;
 
-  :global(.MuiButtonBase-root) {
-    width: 100%;
-
-    &:hover {
-      background-color: $color-dark-blue;
-    }
-  }
-
   svg {
     margin: 0 auto;
     width: 100%;
@@ -21,15 +13,21 @@
   }
 }
 
-.disabledBtn {
-  &.iconWrapper {
-    :global(.MuiButtonBase-root):hover {
-      background-color: unset;
-      cursor: default;
-    }
+.iconButton {
+  width: 100%;
 
-    svg:hover {
-      cursor: default;
-    }
+  &:hover {
+    background-color: $color-dark-blue;
+  }
+
+  &.disabledBtn:hover {
+    background-color: unset;
+    cursor: default;
+  }
+}
+
+.disabledBtn {
+  &.iconWrapper svg:hover {
+    cursor: default;
   }
 }

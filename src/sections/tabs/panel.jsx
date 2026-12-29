@@ -1,12 +1,14 @@
 import React from "react";
+import classNames from "classnames";
 import PropType from "prop-types";
 import { Box, Typography } from "@mui/material";
+import styles from "./panel.module.scss";
 
 const propTypes = { children: PropType.node };
 const Panel = ({ children, ...other }) => {
   return (
     <Typography component="div" {...other}>
-      <Box p={3}>{children}</Box>
+      <Box className={classNames(styles.box)}>{children}</Box>
     </Typography>
   );
 };

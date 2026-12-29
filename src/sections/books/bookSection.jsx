@@ -136,9 +136,7 @@ const BookSection = ({
                 <div className={classNames(styles.block, styles.width72)}>
                   {`Notes: ${entries}`}
                 </div>
-                <div
-                  className={classNames(styles.navIconWrapper, styles.block)}
-                >
+                <div className={classNames(styles.block, styles.width72)}>
                   <NavIcon
                     icon={expandEntry[bookId] ? <UpArrow /> : <DownArrow />}
                     name={expandEntry[bookId] ? "expand" : "collapse"}
