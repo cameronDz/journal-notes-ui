@@ -1,4 +1,3 @@
-/* global AbortController, location */
 import { useEffect, useState, Fragment } from "react";
 import { useNavigate } from "react-router";
 import PropType from "prop-types";

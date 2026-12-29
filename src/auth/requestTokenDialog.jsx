@@ -1,4 +1,3 @@
-/* global AbortController */
 import { useEffect, useState } from "react";
 import { connect } from "react-redux";
 import PropType from "prop-types";

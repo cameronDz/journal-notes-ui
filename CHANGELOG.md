@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.1 2026-12-29]
+
+Upgrade plan v2, PR F (ESLint 10).
+
+### Added
+
+- `docs/typescript-plan.md`, the proposed plan for converting `src/` to TypeScript (6 PRs, T-A to T-F): Babel keeps compiling and `tsc --noEmit` checks, on TypeScript 6.0 until typescript-eslint supports TypeScript 7 without it. `CLAUDE.md` and `docs/upgrade-plan-v2.md` point to it
+
+### Changed
+
+- `eslint` 9.39.5 to 10.17.0, `@eslint/js` 9.39.5 to 10.0.1 and `eslint-plugin-react-hooks` 5.2.0 to 7.1.1. `eslint-plugin-react` and `eslint-plugin-import` still don't support ESLint 10, so they are replaced: `eslint-plugin-react` by `@eslint-react/eslint-plugin` 5.30.10, and `eslint-plugin-import` by `eslint-plugin-import-x` 4.20.5. `@eslint-react` needs `typescript` as a peer, added at 6.0.3 because `typescript-eslint` doesn't accept TypeScript 7 yet. import-x's resolver reads `exports`, which fixes the 8 `import/no-unresolved` errors on `react-router` imports
+- `eslint.config.js` is renamed `eslint.config.mjs`, which removes Node's `MODULE_TYPELESS_PACKAGE_JSON` warning. Globals come from the `globals` package (browser in `src/`, Jest in tests, Node in `webpack/`, `scripts/`, `smoke/` and the root configs), so the 8 per-file `/* global ... */` comments are removed
+- Lint parses with ESLint's default parser (espree), which tracks JSX references, so `no-unused-vars` and `no-undef` cover JSX without eslint-plugin-react's `jsx-uses-vars` and `jsx-no-undef`
+- `propTypes` are no longer linted: `@eslint-react` has no `prop-types` rule. They stay in the code until the TypeScript conversion replaces them. `react/jsx-no-duplicate-props`, `react/no-unescaped-entities` and `react/display-name` have no replacement, and the JSX layout rules are left to Prettier. `react/jsx-filename-extension` becomes a `no-restricted-syntax` rule for `.js` and `.mjs` files
+- React Compiler rules from react-hooks 7 (`set-state-in-effect`, `globals`, `immutability`) and `@eslint/js` 10's `no-useless-assignment` are warnings, because existing code breaks them. `pnpm lint` goes from 219 problems (216 errors, 3 warnings) to 254 (205 errors, 49 warnings)
+- `bundle.css` is byte-identical. `bundle.js` grows by 23 bytes, which webpack's module stats trace to the bundled `package.json` (the footer imports it whole) alone; every source module minifies to the same output
+- `pnpm audit` is unchanged at 13 advisories, the same ones as on `master` (Things to watch, item 15). `pnpm peers check` still reports only Jest's Babel 7 syntax plugins (item 17); the new plugins add no peer issues
+
+### Removed
+
+- `@babel/eslint-parser`: lint no longer uses it
+
 ## [4.1.0 2026-12-29]
 
 Upgrade plan v2, PR E (MUI v9).

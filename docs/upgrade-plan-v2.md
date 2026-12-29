@@ -20,8 +20,8 @@ The plan has 6 PRs (A to F). Each PR is made of numbered steps, and each step is
 | B   | B1 Jest 30 and jest-dom 8                                                                                     | 3.6.0   | Done      |
 | C   | C1 Babel 7 changed to Babel 8's defaults, C2 Babel 8                                                          | 3.7.0   | Done      |
 | D   | D1 Redux 5 and react-redux 9, D2 React 19, D3 react-router 8                                                  | 4.0.0   | Done      |
-| E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | In review |
-| F   | F1 ESLint 10 and eslint-plugin-react-hooks 7 (**blocked**, see PR F)                                          | 4.1.1   | Blocked   |
+| E   | E1 MUI v7, E2 MUI v9                                                                                          | 4.1.0   | Done      |
+| F   | F1 ESLint 10, eslint-plugin-react-hooks 7 and replacement plugins (see PR F)                                  | 4.1.1   | In review |
 
 React 19 (PR D) is the major version, 4.0.0. The app is not a library, so the version only labels the changelog; a framework major gets a major.
 
@@ -79,7 +79,7 @@ Each arrow is a hard requirement found in the packages' peer ranges, engines or 
 
 ## Things to watch
 
-1. **ESLint 9 is end of life (2026-08-06), but ESLint 10 is blocked.** `eslint-plugin-react` (last release 7.37.5, April 2025) and `eslint-plugin-import` (2.32.0) declare peer ranges that stop at ESLint 9. See PR F for the options.
+1. **ESLint 9 is end of life (2026-08-06), but ESLint 10 was blocked.** `eslint-plugin-react` (last release 7.37.5, April 2025) and `eslint-plugin-import` (2.32.0) declare peer ranges that stop at ESLint 9. Resolved in PR F by replacing both plugins (see PR F).
 2. **React 19 ignores `propTypes` at runtime.** A wrong prop no longer logs a warning. The rule stays (see "Decisions").
 3. **The browser targets change the bundle.** Babel 7 compiles for every browser (`>= 0%`, effectively ES5). Step C1 sets the targets from "Decisions", so the output becomes modern syntax. It can be measured and screenshotted alone, and it should shrink the 518 KiB bundle (see "Known debt" in `CLAUDE.md`).
 4. **Automatic JSX runtime.** Babel 8's `@babel/preset-react` defaults to `runtime: "automatic"`. 45 `.jsx` files `import React` only for JSX. With the automatic runtime and eslint-plugin-react's `jsx-runtime` config, those imports become unused and `no-unused-vars` flags them. Step C1 removes them, mechanically, frozen V1 files included.
@@ -213,7 +213,7 @@ Still React 18. It unblocks React 19.
 - Screenshots must match E1 (and so v5).
 - Done in PR E: `deprecations/all` changed nothing. `inputMultiline` moved to `root`, built from `inputBaseClasses`. No ancestor of a button has a click or key handler, so the ButtonBase change needs nothing. Screenshots match E1.
 
-## PR F (blocked): ESLint 9 to 10 (4.1.1)
+## PR F: ESLint 9 to 10 (4.1.1)
 
 ### F1: ESLint 10 and eslint-plugin-react-hooks 7
 
@@ -224,6 +224,12 @@ Still React 18. It unblocks React 19.
 - With it: `@eslint/js` 10 (3 new rules in `recommended`), and the `globals` package for browser and Jest globals. That removes the per-file `/* global ... */` comments described in `CLAUDE.md`.
 - `eslint-plugin-react-hooks` 7 adds React Compiler rules to `recommended` (for example, no `setState` in effects), which will raise new errors on top of the existing backlog of about 250. Fix them only in files this step must touch, or turn the new rules down to warnings.
 - The lint backlog itself stays out of scope, as in the first plan.
+- Done in PR F. Rechecked on 2026-12-29: eslint-plugin-react 7.37.5 and eslint-plugin-import 2.32.0 are still the latest releases, still stop at ESLint 9, and eslint-plugin-react crashes on ESLint 10 (`context.getFilename is not a function`). #3977 is open with no maintainer answer; its fix, PR #4022, is unreviewed. eslint-plugin-import's maintainer said in #3278 (2026-09-02) that there are no updates. **Decision: option 2**, because the TypeScript conversion (`docs/typescript-plan.md`) is next and replaces `propTypes` with types, so losing the `prop-types` rule costs least now and causes no rework later. Option 2 now has no rework at TypeScript time; keeping eslint-plugin-react through `@eslint/compat` would have been thrown away then.
+  - `eslint` 10.17.0, `@eslint/js` 10.0.1, `eslint-plugin-react-hooks` 7.1.1, `globals` 17.15.1. `eslint-plugin-react` is replaced by `@eslint-react/eslint-plugin` 5.30.10 (with its `typescript` peer, pinned to 6.0.3: `typescript-eslint` accepts only `<6.1.0`, not TypeScript 7), and `eslint-plugin-import` by `eslint-plugin-import-x` 4.20.5, whose `createNodeResolver` reads `exports` and fixes the 8 `import/no-unresolved` errors on `react-router`.
+  - `@babel/eslint-parser` is removed. Its scope analysis doesn't track JSX references, which eslint-plugin-react's `jsx-uses-vars` and `jsx-no-undef` used to cover. ESLint 10's default parser, espree, tracks them, so `no-unused-vars` and `no-undef` now handle JSX themselves.
+  - `eslint.config.js` is renamed `eslint.config.mjs`, which removes Node's `MODULE_TYPELESS_PACKAGE_JSON` warning.
+  - Rules with no equivalent: `react/prop-types`, `react/jsx-no-duplicate-props`, `react/no-unescaped-entities` and `react/display-name` are gone. The JSX layout rules (`jsx-indent`, `jsx-wrap-multilines` and the rest) duplicated Prettier, which `prettier/prettier` still enforces. `react/jsx-filename-extension` becomes a `no-restricted-syntax` rule on `.js` and `.mjs` files.
+  - Turned down to warnings, because existing code breaks them: `react-hooks/set-state-in-effect` (32), `react-hooks/globals` (4, the module-level `abortCtrl` variables), `react-hooks/immutability` (2) and `no-useless-assignment` (1). `pnpm lint`: 219 problems (216 errors, 3 warnings) in 22 files on `master`, 254 (205 errors, 49 warnings) in 29 files after.
 
 ## Next plan: TypeScript
 
@@ -233,7 +239,7 @@ A TypeScript conversion is the next plan, after PR F. It is not part of this one
 - Babel 8 compiles TypeScript itself (`@babel/preset-typescript`), with `tsc --noEmit` as the type check, so the build changes little.
 - The ESLint 10 plugin options in PR F already need TypeScript packages.
 
-The outline: turn on `allowJs`, convert `libs/` and `state/` first, then the components, and remove each component's `propTypes` as it is converted. That plan will be written in its own file when PR F is done.
+The outline: turn on `allowJs`, convert `libs/` and `state/` first, then the components, and remove each component's `propTypes` as it is converted. That plan is `docs/typescript-plan.md`, proposed in PR F.
 
 ## Not in this plan
 

@@ -39,18 +39,19 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 
 ## Lint and formatting
 
-`pnpm lint` currently fails with about 250 existing problems across about 30 files. Don't mass-fix them in an unrelated change.
+Lint config: `eslint.config.mjs` (ESLint 10, espree parser). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` currently fails with about 255 existing problems (about 205 errors and 50 warnings) across about 30 files. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
-- Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
-- Components must declare `propTypes` (`react/prop-types` is an error). React 19 no longer checks them at runtime, so a wrong prop logs no warning, but they still document props and lint enforces them. Keep them until the TypeScript conversion, and don't apply the React 19 codemod step that deletes them. React components use the `.jsx` extension.
+- Globals come from the `globals` package in `eslint.config.mjs`: browser globals in `src/`, Jest globals in tests, and Node globals in `webpack/`, `scripts/`, `smoke/` and the root config files. Don't add per-file `/* global ... */` comments.
+- Components declare `propTypes`. Neither React 19 nor lint checks them any more (`@eslint-react` has no `prop-types` rule), so a wrong or missing prop goes unreported, but they document props. Keep them, and add them to new components, until the TypeScript conversion (`docs/typescript-plan.md`) replaces them with types. Don't apply the React 19 codemod step that deletes them.
+- JSX belongs in `.jsx` files: a `no-restricted-syntax` rule flags JSX in `.js` and `.mjs` files.
 - JSX uses the automatic runtime (`.babelrc`), so it needs no `import React`. Import only the hooks and components you use (`import { useState } from "react"`).
 - Babel compiles for the `browserslist` in `package.json` (MUI v9's browsers), so `const` and `let` stay as they are and reading one before its declaration throws. Declare a `useCallback` before any effect that lists it in its dependencies.
 
 ## Architecture
 
-Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -116,8 +117,10 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 `docs/upgrade-plan-v2.md` is the plan for moving every dependency to its latest major (pnpm 12, Prettier 3, webpack-cli 8, Jest 30, Babel 8, Redux 5, React 19, react-router 8, MUI v9, ESLint 10). Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Each step of a PR is its own commit, validated on its own before the next step starts. Update its status table in each PR. The first plan, `docs/upgrade-plan.md` (React 18, MUI v5, SCSS modules, react-router 7), is complete.
 
+`docs/typescript-plan.md` is the next plan: converting `src/` to TypeScript and replacing `propTypes` with types (PRs T-A to T-F). It starts after PR F of `docs/upgrade-plan-v2.md` is merged, under the same rules. Read it before starting that work.
+
 ## Known debt (README TODO)
 
-- The rest of the upgrade (see `docs/upgrade-plan-v2.md`).
+- The TypeScript conversion (see `docs/typescript-plan.md`).
 - The production bundle is about 595 KiB (`bundle.js` 589 KiB, up from 481 KiB with React 19 and MUI v9), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.

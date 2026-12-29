@@ -1,4 +1,3 @@
-/* global setInterval */
 import { useEffect } from "react";
 import { Provider } from "react-redux";
 import { HashRouter } from "react-router";
