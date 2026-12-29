@@ -19,6 +19,7 @@ Upgrade plan v2, PR A (tooling).
 - pnpm settings move to a new `pnpm-workspace.yaml`: the `overrides` from `package.json#pnpm`, and `engineStrict`, `autoInstallPeers` and `strictPeerDependencies` from `.npmrc`, which pnpm 11+ no longer reads for these. `preferWorkspacePackages` is dropped: the repo isn't a workspace
 - `allowBuilds` denies `@parcel/watcher`'s build script (sass's optional watcher, which pnpm 10 skipped silently; pnpm 12 fails the install on it)
 - `minimumReleaseAgeExclude` lets in three versions published within the last day (`node-forge` 1.6.0, `serialize-javascript` 7.1.7, `webpack` 5.114.5), which pnpm 12's default one-day `minimumReleaseAge` otherwise refuses
+- Prettier 2.8 to 3.10, with its new `trailingComma: "all"` default (which matches eslint's `comma-dangle: always-multiline`). The repo is reformatted once, formatting only: 7 files change (`requestTokenDialog.test.jsx`, `book/types.js`, `filterSortOrder.jsx`, `generateFormValues.js`, `state/auth/actions.js`, `index.html` and `.vscode/settings.json`). The `eslint-disable prettier/prettier` comment in `requestTokenDialog.test.jsx` is removed, because it no longer disables anything. This also clears `eslint-plugin-prettier` 5's unmet Prettier 3 peer
 - `preinstall` runs `scripts/only-allow-pnpm.js` instead of `npx only-allow pnpm`: npx isn't installed on the dev machine, and `pnpm dlx only-allow` always passes, because pnpm dlx sets its own user agent
 
 ### Removed

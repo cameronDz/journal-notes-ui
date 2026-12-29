@@ -91,7 +91,7 @@ const FilterSortOrder = ({
           control={getSwitch(
             "createdDate",
             "checkedCreatedDate",
-            checkedCreatedDate
+            checkedCreatedDate,
           )}
           disabled={isLoading || orderType !== "createdDate"}
           label={getDisplayLabel("createdDate", checkedCreatedDate)}
@@ -101,7 +101,7 @@ const FilterSortOrder = ({
           control={getSwitch(
             "publishedDate",
             "checkedPublishDate",
-            checkedPublishDate
+            checkedPublishDate,
           )}
           disabled={isLoading || orderType !== "publishedDate"}
           label={getDisplayLabel("publishedDate", checkedPublishDate)}

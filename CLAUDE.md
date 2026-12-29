@@ -40,7 +40,7 @@ CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run 
 `pnpm lint` currently fails with about 250 existing problems across about 30 files. Don't mass-fix them in an unrelated change.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
-- Style: 2-space indent, double quotes, semicolons, trailing commas on multiline, Prettier 2.
+- Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
 - Components must declare `propTypes` (`react/prop-types` is an error). React components use the `.jsx` extension.
 
