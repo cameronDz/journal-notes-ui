@@ -14,6 +14,7 @@ Upgrade plan v2, PR D (React 19).
 ### Changed
 
 - Redux 4.2 to 5.0.1, react-redux 7.2.9 to 9.3.3 and redux-thunk 2.4 to 3.1.0, still on React 18 (react-redux 7's peer range stops at React 18). `state/store.js` imports `{ thunk }` (redux-thunk 3 has no default export) and `legacy_createStore as createStore`, which marks the deprecated `createStore` as a deliberate choice: Redux Toolkit is out of scope. `connect` is unchanged. Redux 5 requires string action types; all 30 dispatched types in `state/*/types.js` are defined strings. `bundle.js` goes from 492,785 to 490,208 bytes; `bundle.css` is unchanged
+- React and React DOM 18.3.1 to 19.3.1. MUI 5.18, Emotion 11, react-redux 9, react-router 7 and Testing Library 16 already accept React 19, and `pnpm peers check` reports no new issue. React's migration recipe (`react-19-migration-recipe` in codemod CLI 2) found nothing to change for `ReactDOM.render`, string refs, the `act` import or `useFormState`. Its last step, "Convert PropTypes to TypeScript props", would only delete the `propTypes` assignments in 38 files, so it was not applied: the plan keeps `propTypes` until the TypeScript conversion. React 19 no longer checks them at runtime, which `CLAUDE.md` now notes. The smoke test (Edit and Clone flows included) logs no errors, and neither does a development build on the same pages. Screenshots are pixel-identical to D1. `bundle.js` goes from 490,208 to 569,346 bytes (React 19's `react-dom-client` production build is larger than React 18's); `bundle.css` is unchanged
 
 ## [3.7.0 2026-12-29]
 

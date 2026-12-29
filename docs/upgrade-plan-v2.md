@@ -182,6 +182,7 @@ Still React 18. It unblocks React 19.
 
 - `react` and `react-dom` 19.3. 19.1 to 19.3 added features (View Transitions, Fragment refs) and no breaking changes.
 - Run React's codemod recipe (`pnpm dlx codemod react/19/migration-recipe src`) and review it. A scan found none of the removed APIs: no `ReactDOM.render`, `findDOMNode`, string refs, legacy context, `react-dom/test-utils`, or `defaultProps` on function components. The only `defaultProps` is MUI's theme key, which is unrelated.
+  - Done in PR D: codemod CLI 2 names the recipe `react-19-migration-recipe` (`pnpm dlx codemod run react-19-migration-recipe -t src`). Its first four steps changed nothing. Its last step, "Convert PropTypes to TypeScript props", deletes every `propTypes` assignment in JavaScript files, so it was not applied (see "Decisions").
 - React 19 reports render errors through `window.reportError` and `console.error` instead of re-throwing them. The smoke test fails on console errors, so it will catch them.
 - `@testing-library/react` 16, MUI v5.18 and Emotion 11 already support React 19.
 - Recheck the editors' `reloadValues` handshake (the React 18 batching fix) with the smoke test's Edit and Clone flows.
