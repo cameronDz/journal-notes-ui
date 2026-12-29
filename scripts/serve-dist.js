@@ -1,7 +1,6 @@
 // Serves dist/ under /journal-notes-ui/, the path GitHub Pages uses, so the
 // production bundle can be loaded exactly as it is deployed. Used by the
 // Playwright smoke test (playwright.config.js).
-/* global URL */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");

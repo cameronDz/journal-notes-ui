@@ -1,4 +1,3 @@
-/* global AbortController */
 import { useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
 import { useLocation, useNavigate } from "react-router";

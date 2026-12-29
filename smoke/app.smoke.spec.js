@@ -2,7 +2,6 @@
 // any uncaught error or console error. Jest only exercises unminified source,
 // so this is what catches breakage that only exists in the production build
 // (minifier, Babel or webpack config, dependency bumps).
-/* global URL */
 const { test, expect } = require("@playwright/test");
 
 const smokeNote = {
