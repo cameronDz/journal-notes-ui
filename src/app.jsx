@@ -2,10 +2,7 @@
 import React, { useEffect } from "react";
 import { Provider } from "react-redux";
 import { HashRouter } from "react-router-dom";
-import {
-  createGenerateClassName,
-  StylesProvider,
-} from "@material-ui/core/styles";
+import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { configureStore } from "./state/store";
 import {
   authApiBaseUrl,
@@ -13,11 +10,8 @@ import {
   baseApiUrl,
   baseApiLiveness,
 } from "./libs/apiConfig";
+import { theme } from "./libs/theme";
 import AppContainer from "./sections/appContainer";
-
-const generateClassName = createGenerateClassName({
-  productionPrefix: "nssd",
-});
 
 const FOUR_MINUTES = 240_000;
 
@@ -37,9 +31,11 @@ const App = () => {
   return (
     <Provider store={configureStore()}>
       <HashRouter>
-        <StylesProvider generateClassName={generateClassName} injectFirst>
-          <AppContainer />
-        </StylesProvider>
+        <StyledEngineProvider injectFirst>
+          <ThemeProvider theme={theme}>
+            <AppContainer />
+          </ThemeProvider>
+        </StyledEngineProvider>
       </HashRouter>
     </Provider>
   );

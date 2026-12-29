@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0 2026-12-28]
+
+### Added
+
+- `src/libs/theme.js`: an MUI theme that keeps the Material-UI v4 look under v5 (palette, grey default Buttons, Alert colors, disabled Switch, Dialog and input spacing), with tests
+- `CLAUDE.md` and `docs/upgrade-plan.md`: avoid `!important` and `:global` in new styles. An optional later PR removes the existing uses
+
+### Changed
+
+- Material-UI v4 to MUI v5: `@material-ui/core`, `@material-ui/icons` and `@material-ui/lab` are replaced by `@mui/material`, `@mui/icons-material`, `@emotion/react` and `@emotion/styled`. `Alert` now comes from `@mui/material`
+- `app.jsx` uses `StyledEngineProvider injectFirst` and the new theme instead of `StylesProvider` with the `nssd` class prefix
+- `TextField` and the tag filter's `FormControl` set `variant="standard"`, since v5 defaults to `outlined`
+- `listFieldV2`: v5's Button has no `label` slot, so its left alignment moved to the Button's own class
+- the production bundle grows from about 432 KiB to 484 KiB
+
 ## [3.1.0 2026-12-28]
 
 ### Added

@@ -3,7 +3,7 @@ import { connect } from "react-redux";
 import { useHistory } from "react-router-dom";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { FormControlLabel, Switch } from "@material-ui/core";
+import { FormControlLabel, Switch } from "@mui/material";
 import RouteTitle from "../../components/routeTitle";
 import { BookCard, BookTitleSection } from "../../components/displays/book";
 import { NavIcon } from "../../components/navbar";
@@ -11,7 +11,7 @@ import { sortByCreatedDate as sortFunc } from "../../libs/sorts";
 import {
   ArrowDropDown as DownArrow,
   ArrowDropUp as UpArrow,
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import styles from "./bookSection.module.scss";
 
 const propTypes = {

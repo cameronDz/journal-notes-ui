@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import PropType from "prop-types";
-import { TextField } from "@material-ui/core";
+import { TextField } from "@mui/material";
 import { defaultEventEmptyString } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
@@ -57,7 +57,7 @@ const SimpleTextField = ({
       newDisplay = newDisplay.trim();
     }
     if (options?.isWhitespaceReplaced) {
-      newDisplay = newDisplay.replace(/ /g, `-`);
+      newDisplay = newDisplay.replace(/ /g, "-");
     }
     return newDisplay;
   };
@@ -78,6 +78,7 @@ const SimpleTextField = ({
       onChange={handleChange}
       type={type}
       value={display}
+      variant="standard"
     />
   );
 };

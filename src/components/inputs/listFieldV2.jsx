@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useState } from "react";
+import classNames from "classnames";
 import PropType from "prop-types";
-import { Button as MuiButton } from "@material-ui/core";
+import { Button as MuiButton } from "@mui/material";
 import StandardButton from "../standardButton";
 import SimpleTextField from "./simpleTextField";
 import { defaultDuplicateArray, defaultUniqueArray } from "../../libs/defaults";
@@ -98,7 +99,7 @@ const ListFieldV2 = ({
         <div className={styles.itemList}>
           {safeItems.map((item, index) => (
             <MuiButton
-              classes={{ label: styles.itemLabel, root: styles.itemRoot }}
+              className={classNames(styles.itemRoot)}
               disabled={isDisabled}
               fullWidth
               key={`${index}-${getItemValue(item)}`}

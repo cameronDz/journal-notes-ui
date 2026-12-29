@@ -15,10 +15,11 @@ Planned 2026-12-28. The app moves from React 17, Material-UI v4 (JSS `makeStyles
 | PR  | Scope                                                                      | Version | Status      |
 | --- | -------------------------------------------------------------------------- | ------- | ----------- |
 | 1   | Remove unused packages, use built-ins instead of `query-string` and `uuid` | 3.0.8   | Merged      |
-| 2   | `makeStyles` to SCSS modules (still MUI v4, React 17)                      | 3.1.0   | In review   |
-| 3   | Material-UI v4 to MUI v5 (React 17)                                        | 3.2.0   | Not started |
+| 2   | `makeStyles` to SCSS modules (still MUI v4, React 17)                      | 3.1.0   | Merged      |
+| 3   | Material-UI v4 to MUI v5 (React 17)                                        | 3.2.0   | In review   |
 | 4   | React 17 to 18                                                             | 3.3.0   | Not started |
 | 5   | react-router 5 to 7                                                        | 3.4.0   | Not started |
+| 6   | Optional: remove `!important` and `:global` from the SCSS                  | patch   | Not started |
 
 ## Not in this plan
 
@@ -74,6 +75,7 @@ Still React 17.
 - Run `pnpm dlx @mui/codemod v5.0.0/preset-safe src`, then review the changed props. Keep the `standard` variant look (see "Things to watch", item 6).
 - `app.jsx`: replace `StylesProvider` and `createGenerateClassName` (class prefix `nssd`) with `StyledEngineProvider injectFirst`. First confirm nothing depends on the `nssd` class names.
 - Attach before and after screenshots, and update `CLAUDE.md`.
+- Done: v5 changed more defaults than the variants. `libs/theme.js` restores the v4 palette, grey default Buttons, and v4 Alert, Switch, Dialog and input spacing, so screenshots match v4 apart from sub-pixel text shifts. The `nssd` prefix only named JSS's generated classes; nothing depended on it. `nssd-grid-wrapper` is a literal class name and stays.
 
 ## PR 4: React 17 to 18 (3.3.0)
 
@@ -90,6 +92,14 @@ Still React 17.
   - In `navTabs.jsx`, `<Switch>` and `<Route exact>` with children become `<Routes>` and `<Route element>`.
   - `HashRouter` stays, so URLs don't change.
 - If a test renders the router, add a `TextEncoder` polyfill to Jest's setup.
+
+## PR 6 (optional): remove `!important` and `:global` from the SCSS
+
+An eventual cleanup, not part of the upgrade, and not a blocker for it. It can land any time after PR 3, outside the one-at-a-time order, or be dropped. New styles already avoid both (see `CLAUDE.md`). Until this PR, existing styles keep them unchanged.
+
+- `!important`: 2 uses, in `auth/requestTokenDialog.module.scss` (the progress spinner's size). Use the component's props instead (`CircularProgress size`).
+- `:global`: 10 uses in 6 files, mostly reaching into MUI's internal class names (`.MuiButtonBase-root`, `.MuiLinearProgress-colorPrimary`, …) and the literal `nssd-grid-wrapper` class. Replace them with a module class passed through `className` (or the component's `classes` prop) on the MUI component itself, or with a theme override in `libs/theme.js`.
+- Screenshots before and after must match, as in PRs 2 and 3.
 
 ## Open questions
 

@@ -1,7 +1,7 @@
 import React from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { IconButton, SvgIcon } from "@material-ui/core";
+import { IconButton, SvgIcon } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 import styles from "./navIcon.module.scss";
 
@@ -27,7 +27,7 @@ const NavIcon = ({
   const disabledClass = isDisabled && styles.disabledBtn;
   return (
     <div className={classNames(styles.iconWrapper, disabledClass)}>
-      <IconButton onClick={handleClick} title={name}>
+      <IconButton onClick={handleClick} title={name} size="large">
         <SvgIcon fontSize={size}>{icon}</SvgIcon>
       </IconButton>
     </div>

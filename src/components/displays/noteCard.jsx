@@ -5,7 +5,7 @@ import {
   Card as MuiCard,
   CardActions,
   CardContent,
-} from "@material-ui/core";
+} from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 
 const CLONE = "Clone Note";

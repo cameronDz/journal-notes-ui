@@ -1,7 +1,7 @@
 import React, { Fragment } from "react";
 import classNames from "classnames";
 import PropType from "prop-types";
-import { Button, FormControl, InputLabel, Select } from "@material-ui/core";
+import { Button, FormControl, InputLabel, Select } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 import styles from "./filterTagList.module.scss";
 
@@ -27,7 +27,10 @@ const FilterTagList = ({
 }) => {
   return (
     <Fragment>
-      <FormControl className={classNames(styles.tagFormControl)}>
+      <FormControl
+        className={classNames(styles.tagFormControl)}
+        variant="standard"
+      >
         <InputLabel shrink htmlFor={id}>
           {labelList}
         </InputLabel>
