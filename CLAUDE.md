@@ -44,13 +44,13 @@ Webpack configs are native ES modules that Node loads as is, with no Babel: `web
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Browser globals such as `setTimeout`, `AbortController`, and `location` are not declared in `eslint.config.js`. Declare them per file with `/* global ... */` (see `editorSectionV2.jsx`) or use `window.`.
-- Components must declare `propTypes` (`react/prop-types` is an error). React components use the `.jsx` extension.
+- Components must declare `propTypes` (`react/prop-types` is an error). React 19 no longer checks them at runtime, so a wrong prop logs no warning, but they still document props and lint enforces them. Keep them until the TypeScript conversion, and don't apply the React 19 codemod step that deletes them. React components use the `.jsx` extension.
 - JSX uses the automatic runtime (`.babelrc`), so it needs no `import React`. Import only the hooks and components you use (`import { useState } from "react"`).
 - Babel compiles for the `browserslist` in `package.json` (MUI v9's browsers), so `const` and `let` stay as they are and reading one before its declaration throws. Declare a `useCallback` before any effect that lists it in its dependencies.
 
 ## Architecture
 
-Stack: React 18 (`createRoot`), Redux 4 + redux-thunk, react-router 7 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v5** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -73,7 +73,7 @@ Conventions:
 - **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names.
 - **MUI theme** (`libs/theme.js`): overrides that keep the Material-UI v4 look under v5 (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; v5 defaults to `outlined`.
 - **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render; clear or reset state from an effect once the consumer has seen it (see the `reloadValues` handshake in the editors).
-- **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
+- **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. The store is built with `legacy_createStore` and `{ thunk }` (`state/store.js`; Redux Toolkit is out of scope). Action types are strings, which Redux 5 requires. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.js`) and `handleFunction(fn, ...args)` (`libs/eventUtil.js`) instead of inline null checks.
 - **Barrel files:** most folders have an `index.js` that re-exports their components.
@@ -119,5 +119,5 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 ## Known debt (README TODO)
 
 - The rest of the upgrade (see `docs/upgrade-plan-v2.md`).
-- The production bundle is about 486 KiB (`bundle.js` 481 KiB), which triggers webpack's size warnings.
+- The production bundle is about 560 KiB (`bundle.js` 556 KiB, up from 481 KiB with React 19), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.
