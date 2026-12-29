@@ -18,6 +18,7 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 - **pnpm only.** `preinstall` runs `scripts/only-allow-pnpm.js`, which fails any install not run by pnpm. `packageManager` pins pnpm 12.31.0, and CI's `pnpm/action-setup` uses the same version: change both together.
 - **pnpm settings live in `pnpm-workspace.yaml`**, not in `package.json#pnpm` or `.npmrc` (pnpm 11+ reads only registry and auth settings from `.npmrc`). It holds `engineStrict`, the security `overrides`, `allowBuilds` (pnpm 12 fails the install on a dependency build script that is neither allowed nor denied) and `minimumReleaseAgeExclude` (pnpm 12 refuses versions published less than a day ago; add an exact `name@version` only when a fix can't wait).
 - **Node 24** locally and in CI. `engines` requires Node ≥24, and `engineStrict: true` makes older Node versions fail `pnpm install`.
+- **TypeScript 6.0** (`typescript ~6.0.3`), not 7: typescript-eslint doesn't support TypeScript 7 on its own yet (`docs/typescript-plan.md`, Things to watch, item 1). `pnpm add typescript` without a range installs 7.
 - On this Windows machine, Node is managed by pnpm (`pnpm runtime set node 24 -g`), so `npm` and `npx` are not installed. Use `pnpm` and `pnpm exec` instead.
 
 ## Commands
@@ -25,6 +26,7 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 ```bash
 pnpm install
 pnpm start             # `webpack serve --open`: dev server with HMR on :8080 (also on the LAN), opens the browser
+pnpm typecheck         # tsc --noEmit: type-checks the .ts and .tsx files (JavaScript is not checked)
 pnpm test              # jest (jsdom). The full suite takes about 10 s
 pnpm test -- src/libs  # run a subset by path
 pnpm run build:prod    # production bundle in dist/ (publicPath "/journal-notes-ui/")
@@ -33,25 +35,25 @@ pnpm exec eslint <files>
 pnpm exec prettier --check <files>
 ```
 
-CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
+CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm typecheck`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
 
-Webpack configs are native ES modules that Node loads as is, with no Babel: `webpack/common.mjs` (shared entry, Babel loader, SCSS rule, output), `webpack/dev.mjs` (`build:dev` and `start`) and `webpack/prod.mjs` (`build:prod`). Use `import`/`export default` and `import.meta.dirname`, not `require` or `__dirname`. The dev server serves only the in-memory build (`static: false`); `hot: true` adds HMR, so no `HotModuleReplacementPlugin` is needed. Import CommonJS packages by their default export (`import webpack from "webpack"`, then `webpack.SomePlugin`), or by a named export only where Node detects one (`import { merge } from "webpack-merge"`).
+Webpack resolves `.js`, `.jsx`, `.ts` and `.tsx`, and Babel compiles all four (`@babel/preset-typescript` strips types). Webpack configs are native ES modules that Node loads as is, with no Babel: `webpack/common.mjs` (shared entry, Babel loader, SCSS rule, output), `webpack/dev.mjs` (`build:dev` and `start`) and `webpack/prod.mjs` (`build:prod`). Use `import`/`export default` and `import.meta.dirname`, not `require` or `__dirname`. The dev server serves only the in-memory build (`static: false`); `hot: true` adds HMR, so no `HotModuleReplacementPlugin` is needed. Import CommonJS packages by their default export (`import webpack from "webpack"`, then `webpack.SomePlugin`), or by a named export only where Node detects one (`import { merge } from "webpack-merge"`).
 
 ## Lint and formatting
 
-Lint config: `eslint.config.mjs` (ESLint 10, espree parser). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` currently fails with about 255 existing problems (about 205 errors and 50 warnings) across about 30 files. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
+Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js`, `.jsx` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` currently fails with about 255 existing problems (about 205 errors and 50 warnings) across about 30 files. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Globals come from the `globals` package in `eslint.config.mjs`: browser globals in `src/`, Jest globals in tests, and Node globals in `webpack/`, `scripts/`, `smoke/` and the root config files. Don't add per-file `/* global ... */` comments.
 - Components declare `propTypes`. Neither React 19 nor lint checks them any more (`@eslint-react` has no `prop-types` rule), so a wrong or missing prop goes unreported, but they document props. Keep them, and add them to new components, until the TypeScript conversion (`docs/typescript-plan.md`) replaces them with types. Don't apply the React 19 codemod step that deletes them.
-- JSX belongs in `.jsx` files: a `no-restricted-syntax` rule flags JSX in `.js` and `.mjs` files.
+- JSX belongs in `.jsx` or `.tsx` files: a `no-restricted-syntax` rule flags JSX in `.js` and `.mjs` files, and in a `.ts` file JSX is a parse error.
 - JSX uses the automatic runtime (`.babelrc`), so it needs no `import React`. Import only the hooks and components you use (`import { useState } from "react"`).
 - Babel compiles for the `browserslist` in `package.json` (MUI v9's browsers), so `const` and `let` stay as they are and reading one before its declaration throws. Declare a `useCallback` before any effect that lists it in its dependencies.
 
 ## Architecture
 
-Stack: React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: TypeScript 6 alongside JavaScript (see TypeScript below), React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
@@ -78,6 +80,20 @@ Conventions:
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.js`) and `handleFunction(fn, ...args)` (`libs/eventUtil.js`) instead of inline null checks.
 - **Barrel files:** most folders have an `index.js` that re-exports their components.
+
+### TypeScript
+
+`docs/typescript-plan.md` converts `src/` file by file. Until it is done, JavaScript and TypeScript files sit side by side.
+
+- **Babel compiles, `tsc` checks.** `tsconfig.json` has `noEmit`; `pnpm typecheck` runs `tsc --noEmit`, in CI too. `allowJs` is on without `checkJs`, so only `.ts` and `.tsx` files are type-checked.
+- **Strict** (TypeScript 6.0's default), from a file's first commit as TypeScript.
+- **Erasable syntax only** (`erasableSyntaxOnly`): no `enum`, `namespace` or constructor parameter properties, because Babel compiles each file alone and only strips types. Use a `const` object and a union type instead of an `enum`.
+- **`import type`** for imports used only as types (`verbatimModuleSyntax` requires it), for example `import type { ReactNode } from "react"`.
+- **No `any`** without a comment that says why; prefer `unknown` and narrowing. No `@ts-ignore`; `@ts-expect-error` only with a reason.
+- **SCSS modules** are typed by `src/types/assets.d.ts`: `import styles from "./x.module.scss"` gives a `Readonly<Record<string, string>>`, so class names aren't checked.
+- `lib` is `es2023` and `dom`: Babel doesn't polyfill, and the `browserslist` (Chrome 117, Safari 17) lacks newer APIs such as `Promise.withResolvers`, `Object.groupBy` and the ES2025 `Set` methods.
+- `types` lists `jest` and `@testing-library/jest-dom`, since TypeScript 6.0 loads no `@types` package by default. Add a package there only if converted code needs its global types.
+- How to type `connect` (`ConnectedProps`) comes with the Redux conversion in T-C.
 
 ### Note types and form schema
 
@@ -111,13 +127,13 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 - Branch from `master` and open a PR into `master`. Merging to `master` deploys to production.
 - **Every PR bumps the version in `package.json`** (semver: patch for fixes, docs, and config; minor for features; major for breaking changes) **and adds a dated entry to `CHANGELOG.md`** in the existing Keep a Changelog style (`## [x.y.z YYYY-MM-DD]` with `### Added`, `### Changed`, `### Fixed`, or `### Removed`).
-- Before opening a PR, run `pnpm test`, `pnpm run build:prod`, `pnpm run test:smoke`, and eslint and prettier on the changed files.
+- Before opening a PR, run `pnpm typecheck`, `pnpm test`, `pnpm run build:prod`, `pnpm run test:smoke`, and eslint and prettier on the changed files.
 
-## Upgrade in progress
+## Plan in progress
 
-`docs/upgrade-plan-v2.md` is the plan for moving every dependency to its latest major (pnpm 12, Prettier 3, webpack-cli 8, Jest 30, Babel 8, Redux 5, React 19, react-router 8, MUI v9, ESLint 10). Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Each step of a PR is its own commit, validated on its own before the next step starts. Update its status table in each PR. The first plan, `docs/upgrade-plan.md` (React 18, MUI v5, SCSS modules, react-router 7), is complete.
+`docs/typescript-plan.md` converts `src/` to TypeScript and replaces `propTypes` with types (PRs T-A to T-F). Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Each step of a PR is its own commit, validated on its own before the next step starts. Update its status table in each PR.
 
-`docs/typescript-plan.md` is the next plan: converting `src/` to TypeScript and replacing `propTypes` with types (PRs T-A to T-F). It starts after PR F of `docs/upgrade-plan-v2.md` is merged, under the same rules. Read it before starting that work.
+Both upgrade plans are complete: `docs/upgrade-plan.md` (React 18, MUI v5, SCSS modules, react-router 7) and `docs/upgrade-plan-v2.md` (every dependency to its latest major, through ESLint 10). Its "Things to watch" items 15 to 17 (Jest's audit advisories, the Visual C++ runtime, Jest's Babel 7) still apply.
 
 ## Known debt (README TODO)
 

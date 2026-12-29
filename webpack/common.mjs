@@ -30,7 +30,7 @@ const common = {
     rules: [
       {
         exclude: /node_module/,
-        test: /\.(js|jsx)$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         use: {
           loader: "babel-loader",
         },
@@ -53,7 +53,7 @@ const common = {
     }),
   ],
   resolve: {
-    extensions: ["*", ".js", ".jsx"],
+    extensions: ["*", ".js", ".jsx", ".ts", ".tsx"],
   },
 };
 

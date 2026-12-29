@@ -4,6 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import importX, { createNodeResolver } from "eslint-plugin-import-x";
 import prettier from "eslint-plugin-prettier";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
 // @eslint-react ships its own copies of the react-hooks rules. Keep React's
 // official ones and turn the copies off, so each problem is reported once.
@@ -19,7 +20,7 @@ export default [
     ignores: ["dist/", "src/assets/", "**/*.html"],
   },
   {
-    files: ["**/*.{js,jsx,mjs}"],
+    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -39,8 +40,14 @@ export default [
       prettier,
     },
     settings: {
+      "import-x/extensions": [".js", ".jsx", ".mjs", ".ts", ".tsx"],
+      "import-x/parsers": {
+        "@typescript-eslint/parser": [".ts", ".tsx"],
+      },
       "import-x/resolver-next": [
-        createNodeResolver({ extensions: [".js", ".jsx", ".json"] }),
+        createNodeResolver({
+          extensions: [".js", ".jsx", ".ts", ".tsx", ".json"],
+        }),
       ],
     },
     rules: {
@@ -91,19 +98,38 @@ export default [
     },
   },
   {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      parser: tseslint.parser,
+    },
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      ...eslintReact.configs["recommended-typescript"].rules,
+      ...eslintReactHooksCopiesOff,
+      "import-x/named": "off",
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_" },
+      ],
+    },
+  },
+  {
     files: ["**/*.{js,mjs}"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
           selector: "JSXElement, JSXFragment",
-          message: "Put JSX in a .jsx file.",
+          message: "Put JSX in a .jsx or .tsx file.",
         },
       ],
     },
   },
   {
-    files: ["**/*.test.{js,jsx}", "**/__tests__/**/*.{js,jsx}"],
+    files: ["**/*.test.{js,jsx,ts,tsx}", "**/__tests__/**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
       globals: {
         ...globals.jest,

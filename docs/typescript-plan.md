@@ -17,14 +17,14 @@ The same rules as `docs/upgrade-plan-v2.md`:
 
 ## Status
 
-| PR  | Steps (one commit each)                                                      | Version | Status   |
-| --- | ---------------------------------------------------------------------------- | ------- | -------- |
-| T-A | A1 TypeScript tooling, no files converted                                    | 4.2.0   | Proposed |
-| T-B | B1 note types and schema (`libs/types`), B2 the rest of `libs/`              | 4.2.1   | Proposed |
-| T-C | C1 Redux state (`state/`)                                                    | 4.2.2   | Proposed |
-| T-D | D1 display components, D2 inputs and filters, D3 nav bar, footer and barrels | 4.2.3   | Proposed |
-| T-E | E1 `auth/` and `sections/` except the editors, E2 the editors, E3 entry      | 4.2.4   | Proposed |
-| T-F | F1 `allowJs` off, `prop-types` removed, lint and docs cleanup                | 4.3.0   | Proposed |
+| PR  | Steps (one commit each)                                                      | Version | Status    |
+| --- | ---------------------------------------------------------------------------- | ------- | --------- |
+| T-A | A1 TypeScript tooling, no files converted                                    | 4.2.0   | In review |
+| T-B | B1 note types and schema (`libs/types`), B2 the rest of `libs/`              | 4.2.1   | Proposed  |
+| T-C | C1 Redux state (`state/`)                                                    | 4.2.2   | Proposed  |
+| T-D | D1 display components, D2 inputs and filters, D3 nav bar, footer and barrels | 4.2.3   | Proposed  |
+| T-E | E1 `auth/` and `sections/` except the editors, E2 the editors, E3 entry      | 4.2.4   | Proposed  |
+| T-F | F1 `allowJs` off, `prop-types` removed, lint and docs cleanup                | 4.3.0   | Proposed  |
 
 T-A adds a language, so it is a minor version. The conversions change no behaviour, so they are patches. T-F removes `prop-types` and JavaScript support from `src/`, so it is a minor.
 
