@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.2 2026-12-29]
+
+### Added
+
+- `docs/upgrade-plan-v2.md`: a plan, in 6 PRs of one commit per step, to move every remaining dependency to its latest major: pnpm 12, Prettier 3, webpack-cli 8 and webpack-dev-server 6, Sass 2, Jest 30, Babel 8, Redux 5 and react-redux 9, React 19, react-router 8, MUI v9, and ESLint 10, which is blocked until `eslint-plugin-react` and `eslint-plugin-import` support it. A TypeScript conversion is noted as the next plan
+
+### Changed
+
+- `docs/upgrade-plan.md`: PR 6 is merged, and the plan is complete
+- `CLAUDE.md`: the "Upgrade in progress" section points to the new plan
+
 ## [3.4.1 2026-12-29]
 
 ### Changed

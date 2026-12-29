@@ -106,10 +106,10 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 ## Upgrade in progress
 
-`docs/upgrade-plan.md` is the plan for moving to React 18, MUI v5, SCSS modules and react-router 7 in five PRs. Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Update its status table in each PR.
+`docs/upgrade-plan-v2.md` is the plan for moving every dependency to its latest major (pnpm 12, Prettier 3, webpack-cli 8, Jest 30, Babel 8, Redux 5, React 19, react-router 8, MUI v9, ESLint 10). Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Each step of a PR is its own commit, validated on its own before the next step starts. Update its status table in each PR. The first plan, `docs/upgrade-plan.md` (React 18, MUI v5, SCSS modules, react-router 7), is complete.
 
 ## Known debt (README TODO)
 
-- The rest of the upgrade (see `docs/upgrade-plan.md`).
+- The rest of the upgrade (see `docs/upgrade-plan-v2.md`).
 - The production bundle is about 518 KiB, which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.
