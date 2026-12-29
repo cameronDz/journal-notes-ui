@@ -27,7 +27,12 @@ const NavIcon = ({
   const disabledClass = isDisabled && styles.disabledBtn;
   return (
     <div className={classNames(styles.iconWrapper, disabledClass)}>
-      <IconButton onClick={handleClick} title={name} size="large">
+      <IconButton
+        className={classNames(styles.iconButton, disabledClass)}
+        onClick={handleClick}
+        title={name}
+        size="large"
+      >
         <SvgIcon fontSize={size}>{icon}</SvgIcon>
       </IconButton>
     </div>

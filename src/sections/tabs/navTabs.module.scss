@@ -4,23 +4,6 @@
   background-color: $color-white;
   flex-grow: 1;
   min-height: 100%;
-
-  :global(.nssd-grid-wrapper) {
-    max-width: 1440px;
-    margin: auto;
-
-    :global(.MuiBox-root) {
-      padding-top: 6px;
-    }
-  }
-
-  :global(.MuiLinearProgress-barColorPrimary) {
-    background-color: $color-dark-brown;
-  }
-
-  :global(.MuiLinearProgress-colorPrimary) {
-    background-color: $color-light-brown;
-  }
 }
 
 .contentTop {
@@ -28,5 +11,15 @@
 }
 
 .contentLoader {
+  background-color: $color-light-brown;
   padding-top: 1px;
+}
+
+.contentLoaderBar {
+  background-color: $color-dark-brown;
+}
+
+.gridWrapper {
+  margin: auto;
+  max-width: 1440px;
 }

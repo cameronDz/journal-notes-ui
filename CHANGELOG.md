@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.1 2026-12-29]
+
+### Changed
+
+- SCSS cleanup (upgrade plan PR 6): no `!important` or `:global` is left in `src`. The sign-in spinner gets its 80px size from `CircularProgress`'s `size` prop. `NavIcon`, `StandardButton`, the editor radio labels, the content grid, the panel and the loading bar get module classes through `className` or the `classes` prop, instead of rules reaching into MUI's internal class names. The page looks the same
+- `CLAUDE.md` and `docs/upgrade-plan.md`: PR 5 is merged, and PR 6 is in review
+
+### Removed
+
+- the unused literal `nssd-grid-wrapper` class on the content grid
+
 ## [3.4.0 2026-12-28]
 
 ### Added

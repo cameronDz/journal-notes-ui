@@ -22,8 +22,9 @@ const StandardButton = ({
   variant = "outlined",
 }) => {
   return (
-    <div className={classNames(styles.stdBtnRoot, isFat && styles.fatBtn)}>
+    <div className={classNames(styles.stdBtnRoot)}>
       <MuiButton
+        className={classNames(isFat && styles.fatBtn)}
         disabled={disabled}
         onClick={(event) => handleFunction(onClick, event)}
         title={title}

@@ -112,7 +112,9 @@ const RequestTokenDialog = ({
         <DialogTitle>{title}</DialogTitle>
         <DialogContent>
           <div className={styles.dialogContentContainer}>
-            {isProcessingRequest && <CircularProgress />}
+            {isProcessingRequest && (
+              <CircularProgress className={styles.progress} size={80} />
+            )}
             {!isProcessingRequest && (
               <Alert severity={dialogSeverity}>{dialogText}</Alert>
             )}

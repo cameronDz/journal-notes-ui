@@ -1,14 +1,13 @@
 .dialogContainer {
   width: 540px;
-
-  :global(.MuiCircularProgress-root) {
-    display: block;
-    height: 80px !important;
-    margin: auto;
-    width: 80px !important;
-  }
 }
 
 .dialogContentContainer {
   min-height: 100px;
+}
+
+// The spinner's 80px size comes from CircularProgress's size prop.
+.progress {
+  display: block;
+  margin: auto;
 }

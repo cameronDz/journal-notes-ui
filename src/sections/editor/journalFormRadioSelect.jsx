@@ -2,6 +2,7 @@ import React, { Fragment } from "react";
 import PropType from "prop-types";
 import { FormControlLabel, Radio } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
+import styles from "./journalFormRadioSelect.module.scss";
 
 const propTypes = {
   availableTypes: PropType.array,
@@ -23,6 +24,7 @@ const JournalFormRadioSelect = ({
       const label = availableTypes[idx].replace(/_/g, " ");
       const button = (
         <FormControlLabel
+          classes={{ label: styles.label }}
           control={
             <Radio
               checked={currentType === availableTypes[idx]}

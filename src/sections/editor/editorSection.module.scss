@@ -7,12 +7,4 @@
 
 .radioContainer {
   margin-bottom: 6px;
-
-  label span:global(.MuiTypography-root.MuiFormControlLabel-label) {
-    text-transform: lowercase;
-
-    &::first-letter {
-      text-transform: capitalize;
-    }
-  }
 }

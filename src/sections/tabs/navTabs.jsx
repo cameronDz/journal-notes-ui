@@ -96,10 +96,13 @@ const NavTabs = ({
     <div className={classNames(styles.contentRoot)}>
       <div className={classNames(styles.contentTop)}>
         {isLoading && (
-          <LinearProgress className={classNames(styles.contentLoader)} />
+          <LinearProgress
+            className={classNames(styles.contentLoader)}
+            classes={{ bar: styles.contentLoaderBar }}
+          />
         )}
       </div>
-      <Grid className="nssd-grid-wrapper" container spacing={0}>
+      <Grid className={classNames(styles.gridWrapper)} container spacing={0}>
         <Grid item xs={12} sm={12}>
           <Panel>
             <Routes>
