@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { connect } from "react-redux";
+import type { ConnectedProps } from "react-redux";
 import { Route, Routes } from "react-router";
 import { Grid, LinearProgress } from "@mui/material";
 import { BookSection } from "../books";
@@ -10,6 +10,7 @@ import EditorSectionV2 from "../editor/editorSectionV2";
 import { LandingSection } from "../landing";
 import { DisplayAllSection } from "../notes";
 import Panel from "./panel";
+import type { RootState } from "../../state/store";
 import styles from "./navTabs.module.scss";
 
 const pages = [
@@ -60,14 +61,7 @@ const pages = [
   },
 ];
 
-const propTypes = {
-  isLoadingEditIndex: PropType.bool,
-  isLoadingEditNote: PropType.bool,
-  isLoadingNoteIndex: PropType.bool,
-  isLoadingNoteNotes: PropType.bool,
-  isProcessingEditIndex: PropType.bool,
-  isProcessingEditNote: PropType.bool,
-};
+type Props = ConnectedProps<typeof connector>;
 const NavTabs = ({
   isLoadingEditIndex = false,
   isLoadingEditNote = false,
@@ -75,7 +69,7 @@ const NavTabs = ({
   isLoadingNoteNotes = false,
   isProcessingEditIndex = false,
   isProcessingEditNote = false,
-}) => {
+}: Props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -179,13 +173,16 @@ const NavTabs = ({
   );
 };
 
-NavTabs.propTypes = propTypes;
-const mapStateToProps = (state) => ({
-  isLoadingEditIndex: state.editor.isLoadingIndex,
+const mapStateToProps = (state: RootState) => ({
+  // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
+  // always undefined (docs/known-bugs.md).
+  isLoadingEditIndex: state.editor.isLoadingIndex as boolean | undefined,
   isLoadingEditNote: state.editor.isLoadingNote,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,
   isProcessingEditIndex: state.editor.isProcessingIndex,
   isProcessingEditNote: state.editor.isProcessingNote,
 });
-export default connect(mapStateToProps)(NavTabs);
+const connector = connect(mapStateToProps);
+export type { Props };
+export default connector(NavTabs);

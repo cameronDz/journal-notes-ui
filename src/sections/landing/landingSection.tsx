@@ -1,30 +1,27 @@
 import { useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
+import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
 import RouteTitle from "../../components/routeTitle";
 import { latestArticle } from "../../libs/latestArticle";
 import { landingText } from "../../libs/text";
 import { journalTypes } from "../../libs/types";
+import type { Note } from "../../libs/types";
+import type { RootState } from "../../state/store";
 import styles from "./landingSection.module.scss";
 
-const propTypes = {
-  isLoadingIndex: PropType.bool,
-  isLoadingNotes: PropType.bool,
-  isUserSecured: PropType.bool,
-  notes: PropType.array,
-  title: PropType.string,
-};
+type OwnProps = { title?: string };
+type Props = ConnectedProps<typeof connector> & OwnProps;
 const LandingSection = ({
   isLoadingIndex = false,
   isLoadingNotes = false,
   isUserSecured = false,
   notes = [],
   title = "",
-}) => {
+}: Props) => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -32,7 +29,7 @@ const LandingSection = ({
     setIsLoading(isLoadingIndex || isLoadingNotes);
   }, [isLoadingIndex, isLoadingNotes]);
 
-  const handleClickBtn = (data = {}, type = "") => {
+  const handleClickBtn = (data: { id?: string } = {}, type = "") => {
     const id = data?.id || "";
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
@@ -41,7 +38,7 @@ const LandingSection = ({
     }
   };
 
-  const handleClickV2Btn = (data = {}, type = "") => {
+  const handleClickV2Btn = (data: { id?: string } = {}, type = "") => {
     const id = data?.id || "";
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
@@ -50,12 +47,22 @@ const LandingSection = ({
     }
   };
 
+  // @ts-expect-error -- landingText has no noArticles key (it is
+  // textNoArticles), so this text is undefined (docs/known-bugs.md).
   const text = isLoading ? landingText.loading : landingText.noArticles;
-  const note = latestArticle(notes) || {};
+  // @ts-expect-error -- with no notes, note is {} and an empty ArticleCard is
+  // shown (docs/known-bugs.md).
+  const note: Note = latestArticle(notes) || {};
   return (
     <Fragment>
       <RouteTitle title={title} />
-      <div>{landingText.overview}</div>
+      <div>
+        {
+          // @ts-expect-error -- landingText has no overview key (it is
+          // textOverview), so nothing is shown (docs/known-bugs.md).
+          landingText.overview
+        }
+      </div>
       <div>
         {(isLoading || !notes) && (
           <span className={classNames(styles.simpleLandingText)}>{text}</span>
@@ -91,11 +98,12 @@ const LandingSection = ({
   );
 };
 
-LandingSection.propTypes = propTypes;
-const mapStateToProps = (state) => ({
+const mapStateToProps = (state: RootState) => ({
   isLoadingIndex: state.notes.isLoadingIndex,
   isLoadingNotes: state.notes.isLoadingNotes,
   isUserSecured: !!state.auth.token,
   notes: state.notes.notes,
 });
-export default connect(mapStateToProps, {})(LandingSection);
+const connector = connect(mapStateToProps, {});
+export type { Props };
+export default connector(LandingSection);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { connect } from "react-redux";
-import PropType from "prop-types";
+import type { ConnectedProps } from "react-redux";
 import {
   Alert,
   Button,
@@ -11,30 +12,25 @@ import {
   DialogTitle,
   TextField,
 } from "@mui/material";
+import type { AlertColor } from "@mui/material";
 import {
   clearError,
   clearToken,
   fetchToken,
   livenessCheck,
 } from "../state/auth/actions";
+import type { RootState } from "../state/store";
 import { handleFunction } from "../libs/eventUtil";
 import { authText } from "../libs/text";
 import styles from "./requestTokenDialog.module.scss";
 
-let abortCtrlPostCredentials = null;
+let abortCtrlPostCredentials: AbortController | null = null;
 const title = "Sign in with credentials";
-const propTypes = {
-  clearTokenError: PropType.func,
-  clearTokenUser: PropType.func,
-  error: PropType.any,
-  fetchUserToken: PropType.func,
-  isAuthLive: PropType.bool,
-  isOpen: PropType.bool,
-  isProcessingRequest: PropType.bool,
-  livenessTokenCheck: PropType.func,
-  onClose: PropType.func,
-  token: PropType.any,
+type OwnProps = {
+  isOpen: boolean;
+  onClose?: () => void;
 };
+type Props = ConnectedProps<typeof connector> & OwnProps;
 const RequestTokenDialog = ({
   clearTokenError,
   clearTokenUser,
@@ -46,8 +42,8 @@ const RequestTokenDialog = ({
   livenessTokenCheck,
   onClose,
   token,
-}) => {
-  const [dialogSeverity, setDialogSeverity] = useState("");
+}: Props) => {
+  const [dialogSeverity, setDialogSeverity] = useState<AlertColor | "">("");
   const [dialogText, setDialogText] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -59,7 +55,7 @@ const RequestTokenDialog = ({
   }, []);
 
   useEffect(() => {
-    let status = "info";
+    let status: keyof typeof authText = "info";
     if (token) {
       status = "success";
     } else if (error) {
@@ -99,7 +95,7 @@ const RequestTokenDialog = ({
     }
   };
 
-  const handleTextKeyPress = (event) => {
+  const handleTextKeyPress = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event?.key === "Enter" && !!username && !!password) {
       handleActionClick();
     }
@@ -115,7 +111,14 @@ const RequestTokenDialog = ({
               <CircularProgress className={styles.progress} size={80} />
             )}
             {!isProcessingRequest && (
-              <Alert severity={dialogSeverity}>{dialogText}</Alert>
+              <Alert
+                // @ts-expect-error -- dialogSeverity starts as "", which is
+                // not an Alert severity, until the first effect sets it
+                // (docs/known-bugs.md).
+                severity={dialogSeverity}
+              >
+                {dialogText}
+              </Alert>
             )}
           </div>
 
@@ -176,8 +179,7 @@ const RequestTokenDialog = ({
   );
 };
 
-RequestTokenDialog.propTypes = propTypes;
-const mapStateToProps = (state) => ({
+const mapStateToProps = (state: RootState) => ({
   error: state.auth.error,
   isAuthLive: state.auth.isLive,
   isProcessingRequest: state.auth.isFetching,
@@ -189,4 +191,6 @@ const mapDispatchToProps = {
   fetchUserToken: fetchToken,
   livenessTokenCheck: livenessCheck,
 };
-export default connect(mapStateToProps, mapDispatchToProps)(RequestTokenDialog);
+const connector = connect(mapStateToProps, mapDispatchToProps);
+export type { Props };
+export default connector(RequestTokenDialog);

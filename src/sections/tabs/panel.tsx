@@ -1,10 +1,10 @@
 import classNames from "classnames";
-import PropType from "prop-types";
 import { Box, Typography } from "@mui/material";
+import type { TypographyProps } from "@mui/material";
 import styles from "./panel.module.scss";
 
-const propTypes = { children: PropType.node };
-const Panel = ({ children, ...other }) => {
+type Props = TypographyProps;
+const Panel = ({ children, ...other }: Props) => {
   return (
     <Typography component="div" {...other}>
       <Box className={classNames(styles.box)}>{children}</Box>
@@ -12,5 +12,5 @@ const Panel = ({ children, ...other }) => {
   );
 };
 
-Panel.propTypes = propTypes;
+export type { Props };
 export default Panel;

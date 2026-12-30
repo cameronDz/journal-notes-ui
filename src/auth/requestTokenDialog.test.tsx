@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { configureStore } from "../state/store";
@@ -5,10 +6,14 @@ import RequestTokenDialog from "./requestTokenDialog";
 
 window.fetch = jest.fn();
 
-const wrapper = ({ children }) => {
+const wrapper = ({ children }: { children: ReactNode }) => {
   return <Provider store={configureStore()}>{children}</Provider>;
 };
-const livenessResponse = { ok: true, status: 200, json: async () => undefined };
+const livenessResponse = {
+  ok: true,
+  status: 200,
+  json: async () => undefined,
+} as Response;
 
 describe("# RequestTokenDialog tests", () => {
   it("## 01 - show request dialog, sign in button is disabled", async () => {
@@ -45,7 +50,7 @@ describe("# RequestTokenDialog tests", () => {
       ok: true,
       status: 201,
       json: async () => ({ token: "abc-123" }),
-    };
+    } as Response;
     jest
       .mocked(window.fetch)
       .mockResolvedValueOnce(livenessResponse)
@@ -70,7 +75,7 @@ describe("# RequestTokenDialog tests", () => {
       ok: true,
       status: 201,
       json: async () => ({ token: "abc-123" }),
-    };
+    } as Response;
     jest
       .mocked(window.fetch)
       .mockResolvedValueOnce(livenessResponse)
@@ -100,7 +105,7 @@ describe("# RequestTokenDialog tests", () => {
       ok: false,
       status: 401,
       json: async () => ({ error: true }),
-    };
+    } as Response;
     jest
       .mocked(window.fetch)
       .mockResolvedValueOnce(livenessResponse)

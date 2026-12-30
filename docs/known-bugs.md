@@ -26,4 +26,12 @@ Bugs found but not yet fixed. Most were found by the TypeScript conversion (`doc
 
 ## Components (`src/components/`)
 
-- **`ListBulletpoints` keys entries by an `id` they never have** (`components/displays/listBulletpoints.tsx`). The list fields save entries as `{ createDate, [elementName] }`, so `point.id || index` is always the index. Harmless. Found in D1.
+- **`ListBulletpoints` keys entries by an `id` they never have** (`components/displays/listBulletpoints.tsx`, and `bookSection`'s resource list in `sections/books/bookSection.tsx`). The list fields save entries as `{ createDate, [elementName] }`, so `point.id || index` (`res.id || idx` in `bookSection`) is always the index. Harmless. Found in D1 (`bookSection` in E1).
+
+## Pages (`src/auth/`, `src/sections/`)
+
+- **The landing page's overview and "no articles" texts are never shown** (`sections/landing/landingSection.tsx`). It reads `landingText.overview` and `landingText.noArticles`, but `libs/text.ts` names them `textOverview` and `textNoArticles`, so both are `undefined`. Found in E1.
+- **The landing page shows an empty card when there are no notes** (`sections/landing/landingSection.tsx`). The "no articles" text shows only when `!notes`, which is false for the store's `[]`, so with no notes it renders an `ArticleCard` for `{}` (the `latestArticle(notes) || {}` fallback). Found in E1.
+- **Book titles never show a publish date** (`sections/books/bookSection.tsx`). The effect that groups notes by `bookId` doesn't copy `publishDate` into `meta`, so `BookTitleSection` always gets `publishDate={undefined}`. Found in E1.
+- **`bookSection`'s misc button never shows** (`sections/books/bookSection.tsx`). `isButtonMisc` needs `data.bookId !== meta[bookId].bookId`, but every entry under a book has that `bookId`, and `updatedNotesKeys` is never filled. Found in E1, by reading, not by tsc.
+- **The sign-in dialog's first render has no alert severity** (`auth/requestTokenDialog.tsx`). `dialogSeverity` starts as `""`, which isn't an MUI `Alert` severity, until the first effect sets it. The dialog is closed on the first render in the app, so it isn't seen. Harmless. Found in E1.
