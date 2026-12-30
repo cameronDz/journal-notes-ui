@@ -1,15 +1,16 @@
+import type { ReactNode } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { IconButton, SvgIcon } from "@mui/material";
+import type { SvgIconProps } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 import styles from "./navIcon.module.scss";
 
-const propTypes = {
-  icon: PropType.element,
-  isDisabled: PropType.bool,
-  name: PropType.string,
-  onClick: PropType.func,
-  size: PropType.string,
+type Props = {
+  icon?: ReactNode;
+  isDisabled?: boolean;
+  name?: string;
+  onClick?: ((name: string) => void) | null;
+  size?: SvgIconProps["fontSize"];
 };
 const NavIcon = ({
   icon = null,
@@ -17,7 +18,7 @@ const NavIcon = ({
   name = "",
   onClick = null,
   size = "large",
-}) => {
+}: Props) => {
   const handleClick = () => {
     if (!isDisabled) {
       handleFunction(onClick, name);
@@ -38,5 +39,5 @@ const NavIcon = ({
   );
 };
 
-NavIcon.propTypes = propTypes;
+export type { Props };
 export default NavIcon;

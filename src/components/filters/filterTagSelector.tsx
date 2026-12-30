@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
+import type { SelectChangeEvent } from "@mui/material";
 import { defaultEventEmptyString } from "../../libs/defaults";
 import { filterText } from "../../libs/text";
 import { handleFunction } from "../../libs/eventUtil";
@@ -7,13 +7,15 @@ import { hasItems } from "../../libs/arrays";
 import FilterTagList from "./filterTagList";
 import FilterTitle from "./filterTitle";
 
-const propTypes = {
-  filterTagAvailable: PropType.arrayOf(PropType.string),
-  filterTagSelected: PropType.arrayOf(PropType.string),
-  onButtonClick: PropType.func,
-  onSelectChange: PropType.func,
-  tagsAvailable: PropType.arrayOf(PropType.string),
-  tagsFilter: PropType.arrayOf(PropType.string),
+type TagAction = "add" | "remove";
+
+type Props = {
+  filterTagAvailable?: string[];
+  filterTagSelected?: string[];
+  onButtonClick?: ((name: TagAction) => void) | null;
+  onSelectChange?: ((value: string, name: TagAction) => void) | null;
+  tagsAvailable?: string[];
+  tagsFilter?: string[];
 };
 const FilterTagSelector = ({
   filterTagAvailable = [],
@@ -22,8 +24,11 @@ const FilterTagSelector = ({
   onSelectChange = null,
   tagsAvailable = [],
   tagsFilter = [],
-}) => {
-  const handleChangeSelect = (event, name) => {
+}: Props) => {
+  const handleChangeSelect = (
+    event: SelectChangeEvent<string[]>,
+    name: TagAction,
+  ) => {
     const value = defaultEventEmptyString(event);
     handleFunction(onSelectChange, value, name);
   };
@@ -63,5 +68,5 @@ const FilterTagSelector = ({
   );
 };
 
-FilterTagSelector.propTypes = propTypes;
+export type { Props };
 export default FilterTagSelector;

@@ -1,8 +1,7 @@
-import PropType from "prop-types";
 import styles from "./sectionHeader.module.scss";
 
-const propTypes = { title: PropType.string };
-const SectionHeader = ({ title }) => {
+type Props = { title?: string };
+const SectionHeader = ({ title }: Props) => {
   return (
     <div className={styles.headerContainer}>
       {!!title && <span className={styles.textTitle}>{title}</span>}
@@ -10,5 +9,5 @@ const SectionHeader = ({ title }) => {
   );
 };
 
-SectionHeader.propTypes = propTypes;
+export type { Props };
 export default SectionHeader;

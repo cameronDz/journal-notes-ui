@@ -23,3 +23,7 @@ Bugs found but not yet fixed. Most were found by the TypeScript conversion (`doc
 - **`GET_NOTES_ALL_ERROR` loses its error** (`state/notes/actions.ts` and `reducer.ts`). The action carries the error as `err`, but the reducer reads `action.error`, so `errorNotes` would always be `"GENERAL ERROR"`. That outer `catch` runs only if a `dispatch` throws: each batch's fetch errors are caught and logged inside the loop. Found in T-C.
 - **The `UPSERT_NOTE_*` action types start with a space** (`state/editor/types.ts`, for example `" UPSERT_NOTE_COMPLETED"`). Harmless, since they are still unique. Found in T-C.
 - **Data from the storage API isn't checked** (`docs/typescript-plan.md`, item 5). Notes and note IDs are trusted to have the right shape. The three places where they enter typed state (`getNote`'s note in `state/editor/actions.ts`, and `fetchArticles`' index and `fetchEntireListPayload`'s list in `state/notes/actions.ts`) are marked with `@ts-expect-error`. Found in T-C.
+
+## Components (`src/components/`)
+
+- **`ListBulletpoints` keys entries by an `id` they never have** (`components/displays/listBulletpoints.tsx`). The list fields save entries as `{ createDate, [elementName] }`, so `point.id || index` is always the index. Harmless. Found in D1.

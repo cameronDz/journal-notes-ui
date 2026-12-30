@@ -1,14 +1,14 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
+import type { ListEntry } from "../../../libs/types";
 import ListBulletpoints from "../listBulletpoints";
 import TagsDisplay from "../tagsDisplay";
 
-const propTypes = {
-  comments: PropType.array,
-  definitions: PropType.array,
-  quotes: PropType.array,
-  resources: PropType.array,
-  tags: PropType.array,
+type Props = {
+  comments?: ListEntry<"comment">[];
+  definitions?: ListEntry<"definition">[];
+  quotes?: ListEntry<"quote">[];
+  resources?: ListEntry<"resource">[];
+  tags?: string[];
 };
 
 const BookLists = ({
@@ -17,7 +17,7 @@ const BookLists = ({
   quotes = [],
   resources = [],
   tags = [],
-}) => {
+}: Props) => {
   return (
     <Fragment>
       <ListBulletpoints keyName="comment" points={comments} title="Comments" />
@@ -37,5 +37,5 @@ const BookLists = ({
   );
 };
 
-BookLists.propTypes = propTypes;
+export type { Props };
 export default BookLists;

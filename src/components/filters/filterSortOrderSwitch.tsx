@@ -1,18 +1,18 @@
-import PropType from "prop-types";
+import type { ChangeEvent } from "react";
 import { Switch } from "@mui/material";
 
-const propTypes = {
-  disabled: PropType.bool,
-  onChange: PropType.func,
-  value: PropType.bool,
+type Props = {
+  disabled?: boolean;
+  onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | null;
+  value?: boolean;
 };
 
 const FilterSortOrderSwitch = ({
   disabled = true,
   onChange = null,
   value = false,
-}) => {
-  const handleChange = (event) => {
+}: Props) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (typeof onChange === "function") {
       onChange(event);
     }
@@ -28,5 +28,5 @@ const FilterSortOrderSwitch = ({
   );
 };
 
-FilterSortOrderSwitch.propTypes = propTypes;
+export type { Props };
 export default FilterSortOrderSwitch;

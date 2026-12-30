@@ -1,17 +1,16 @@
 import { Fragment } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { getDateDisplay } from "../../../libs/date";
 import styles from "./bookTitleSection.module.scss";
 
-const propTypes = {
-  author: PropType.string,
-  bookDescription: PropType.string,
-  bookSource: PropType.string,
-  pageCount: PropType.string,
-  publishDate: PropType.string,
-  publisher: PropType.string,
-  title: PropType.string,
+type Props = {
+  author?: string;
+  bookDescription?: string;
+  bookSource?: string;
+  pageCount?: string;
+  publishDate?: string;
+  publisher?: string;
+  title?: string;
 };
 const BookTitleSection = ({
   author = "",
@@ -21,7 +20,7 @@ const BookTitleSection = ({
   publishDate = "",
   publisher = "",
   title = "",
-}) => {
+}: Props) => {
   return (
     <Fragment>
       {!!title && (
@@ -49,5 +48,5 @@ const BookTitleSection = ({
   );
 };
 
-BookTitleSection.propTypes = propTypes;
+export type { Props };
 export default BookTitleSection;

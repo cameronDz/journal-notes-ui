@@ -1,19 +1,20 @@
 import { Fragment } from "react";
+import type { MouseEvent } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { Button, FormControl, InputLabel, Select } from "@mui/material";
+import type { SelectChangeEvent } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 import styles from "./filterTagList.module.scss";
 
-const propTypes = {
-  disabled: PropType.bool,
-  id: PropType.string,
-  labelButton: PropType.string,
-  labelList: PropType.string,
-  onButtonClick: PropType.func,
-  onSelectChange: PropType.func,
-  tagsCurrent: PropType.array,
-  tagsSelectable: PropType.array,
+type Props = {
+  disabled?: boolean;
+  id?: string;
+  labelButton?: string;
+  labelList?: string;
+  onButtonClick?: ((event: MouseEvent<HTMLButtonElement>) => void) | null;
+  onSelectChange?: ((event: SelectChangeEvent<string[]>) => void) | null;
+  tagsCurrent?: string[];
+  tagsSelectable?: string[];
 };
 const FilterTagList = ({
   disabled = true,
@@ -24,7 +25,7 @@ const FilterTagList = ({
   onSelectChange = null,
   tagsCurrent = [],
   tagsSelectable = [],
-}) => {
+}: Props) => {
   return (
     <Fragment>
       <FormControl
@@ -67,5 +68,5 @@ const FilterTagList = ({
   );
 };
 
-FilterTagList.propTypes = propTypes;
+export type { Props };
 export default FilterTagList;

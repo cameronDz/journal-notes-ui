@@ -1,18 +1,23 @@
 import { useEffect, useState } from "react";
-import PropType from "prop-types";
+import type { ChangeEvent, FocusEvent } from "react";
 import { TextField } from "@mui/material";
 import { defaultEventEmptyString } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
+import type { InputType, ListOptions } from "../../libs/types";
 
-const propTypes = {
-  inputType: PropType.oneOf(Object.values(inputTypes)),
-  isDisabled: PropType.bool,
-  label: PropType.string,
-  name: PropType.string,
-  onUpdate: PropType.func,
-  options: PropType.object,
-  value: PropType.any,
+type TextEvent =
+  | ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  | FocusEvent<HTMLInputElement | HTMLTextAreaElement>;
+
+type Props = {
+  inputType?: InputType;
+  isDisabled?: boolean;
+  label?: string;
+  name?: string;
+  onUpdate?: ((value: string) => void) | null;
+  options?: ListOptions;
+  value?: string | null;
 };
 const SimpleTextField = ({
   inputType = "",
@@ -22,7 +27,7 @@ const SimpleTextField = ({
   onUpdate = null,
   options = {},
   value = "",
-}) => {
+}: Props) => {
   const [display, setDisplay] = useState("");
   const [type, setType] = useState("text");
 
@@ -40,18 +45,18 @@ const SimpleTextField = ({
     setType(newType);
   }, [inputType]);
 
-  const handleBlur = (event) => {
+  const handleBlur = (event: TextEvent) => {
     const newDisplay = handleTextOptions(event);
     setDisplay(newDisplay);
     handleFunction(onUpdate, newDisplay);
   };
 
-  const handleChange = (event) => {
+  const handleChange = (event: TextEvent) => {
     const newDisplay = handleTextOptions(event);
     setDisplay(newDisplay);
   };
 
-  const handleTextOptions = (event) => {
+  const handleTextOptions = (event: TextEvent) => {
     let newDisplay = defaultEventEmptyString(event);
     if (options?.isTrimmed) {
       newDisplay = newDisplay.trim();
@@ -83,5 +88,5 @@ const SimpleTextField = ({
   );
 };
 
-SimpleTextField.propTypes = propTypes;
+export type { Props };
 export default SimpleTextField;

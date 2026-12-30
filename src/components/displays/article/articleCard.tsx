@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
-import PropType from "prop-types";
+import type { Note } from "../../../libs/types";
 import NoteCard from "../noteCard";
 import Article from "./article";
 
-const propTypes = {
-  articleData: PropType.object,
-  isEditable: PropType.bool,
-  isEditableV2: PropType.bool,
-  minHeight: PropType.string,
-  onClickEdit: PropType.func,
-  onClickEditV2: PropType.func,
-  show: PropType.bool,
+type Props = {
+  articleData?: Note;
+  isEditable?: boolean;
+  isEditableV2?: boolean;
+  minHeight?: string;
+  onClickEdit?: () => void;
+  onClickEditV2?: () => void;
+  show?: boolean;
 };
 const ArticleCard = ({
   articleData,
@@ -20,7 +20,7 @@ const ArticleCard = ({
   onClickEdit,
   onClickEditV2,
   show,
-}) => {
+}: Props) => {
   const [showFull, setShowFull] = useState(false);
 
   useEffect(() => {
@@ -46,5 +46,5 @@ const ArticleCard = ({
   );
 };
 
-ArticleCard.propTypes = propTypes;
+export type { Props };
 export default ArticleCard;

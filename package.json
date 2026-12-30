@@ -92,5 +92,5 @@
     "typecheck": "tsc --noEmit",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "4.2.2"
+  "version": "4.2.3"
 }

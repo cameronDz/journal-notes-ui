@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
+import type { ChangeEvent } from "react";
 import {
   FormControl,
   FormControlLabel,
@@ -11,14 +11,14 @@ import { handleFunction } from "../../libs/eventUtil";
 import { sortText } from "../../libs/text";
 import FilterTitle from "./filterTitle";
 
-const propTypes = {
-  checkedCreatedDate: PropType.bool,
-  checkedPublishDate: PropType.bool,
-  checkedTitle: PropType.bool,
-  isLoading: PropType.bool,
-  onOrderChange: PropType.func,
-  onTypeChange: PropType.func,
-  orderType: PropType.string,
+type Props = {
+  checkedCreatedDate?: boolean;
+  checkedPublishDate?: boolean;
+  checkedTitle?: boolean;
+  isLoading?: boolean;
+  onOrderChange?: ((checkName: string) => void) | null;
+  onTypeChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | null;
+  orderType?: string;
 };
 const FilterSortOrder = ({
   checkedCreatedDate = false,
@@ -28,8 +28,8 @@ const FilterSortOrder = ({
   onOrderChange = null,
   onTypeChange = null,
   orderType = "title",
-}) => {
-  const getDisplayLabel = (type, checked) => {
+}: Props) => {
+  const getDisplayLabel = (type: string, checked: boolean) => {
     const title = checked ? sortText.ascend : sortText.descend;
     return orderType === type ? title : "";
   };
@@ -82,12 +82,14 @@ const FilterSortOrder = ({
       </FormControl>
       <FormControl>
         <FormControlLabel
+          // @ts-expect-error -- getSwitch returns false only for an empty name
           control={getSwitch("title", "checkedTitle", checkedTitle)}
           disabled={isLoading || orderType !== "title"}
           label={getDisplayLabel("title", checkedTitle)}
           style={{ padding: "2px" }}
         />
         <FormControlLabel
+          // @ts-expect-error -- getSwitch returns false only for an empty name
           control={getSwitch(
             "createdDate",
             "checkedCreatedDate",
@@ -98,6 +100,7 @@ const FilterSortOrder = ({
           style={{ padding: "2px" }}
         />
         <FormControlLabel
+          // @ts-expect-error -- getSwitch returns false only for an empty name
           control={getSwitch(
             "publishedDate",
             "checkedPublishDate",
@@ -112,5 +115,5 @@ const FilterSortOrder = ({
   );
 };
 
-FilterSortOrder.propTypes = propTypes;
+export type { Props };
 export default FilterSortOrder;

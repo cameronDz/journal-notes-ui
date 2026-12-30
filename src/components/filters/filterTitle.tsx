@@ -1,9 +1,8 @@
 import classNames from "classnames";
-import PropType from "prop-types";
 import styles from "./filterTitle.module.scss";
 
-const propTypes = { title: PropType.string };
-const FilterTitle = ({ title }) => {
+type Props = { title?: string };
+const FilterTitle = ({ title }: Props) => {
   return (
     !!title && (
       <div className={classNames(styles.filterTitleHeader)}>{title}</div>
@@ -11,5 +10,5 @@ const FilterTitle = ({ title }) => {
   );
 };
 
-FilterTitle.propTypes = propTypes;
+export type { Props };
 export default FilterTitle;

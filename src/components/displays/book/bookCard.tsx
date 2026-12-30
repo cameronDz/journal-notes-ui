@@ -1,25 +1,24 @@
 import { useEffect, useState } from "react";
-import PropType from "prop-types";
+import type { BookNote } from "../../../libs/types";
 import NoteCard from "../noteCard";
 import BookView from "./bookView";
-import { propTypesBookV1 } from "./types";
 
-const propTypes = {
-  isButtonMisc: PropType.bool,
-  isChild: PropType.bool,
-  isClonable: PropType.bool,
-  isClonableV2: PropType.bool,
-  isEditable: PropType.bool,
-  isEditableV2: PropType.bool,
-  hasBorder: PropType.bool,
-  minHeight: PropType.string,
-  noteData: PropType.shape(propTypesBookV1),
-  onClickBookId: PropType.func,
-  onClickClone: PropType.func,
-  onClickCloneV2: PropType.func,
-  onClickEdit: PropType.func,
-  onClickEditV2: PropType.func,
-  show: PropType.bool,
+type Props = {
+  isButtonMisc?: boolean;
+  isChild?: boolean;
+  isClonable?: boolean;
+  isClonableV2?: boolean;
+  isEditable?: boolean;
+  isEditableV2?: boolean;
+  hasBorder?: boolean;
+  minHeight?: string | null;
+  noteData?: BookNote | null;
+  onClickBookId?: (() => void) | null;
+  onClickClone?: (() => void) | null;
+  onClickCloneV2?: (() => void) | null;
+  onClickEdit?: (() => void) | null;
+  onClickEditV2?: (() => void) | null;
+  show?: boolean;
 };
 
 const BookCard = ({
@@ -38,7 +37,7 @@ const BookCard = ({
   onClickEdit = null,
   onClickEditV2 = null,
   show = false,
-}) => {
+}: Props) => {
   const [showFull, setShowFull] = useState(false);
 
   useEffect(() => {
@@ -76,5 +75,5 @@ const BookCard = ({
   );
 };
 
-BookCard.propTypes = propTypes;
+export type { Props };
 export default BookCard;

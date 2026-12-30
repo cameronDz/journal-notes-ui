@@ -1,22 +1,22 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
+import type { ListEntry } from "../../../libs/types";
 import ArticleDetails from "./articleDetails";
 import ArticleOverview from "./articleOverview";
 
-const propTypes = {
-  author: PropType.string,
-  comments: PropType.array,
-  createdDate: PropType.string,
-  definitions: PropType.array,
-  description: PropType.string,
-  publishDate: PropType.string,
-  publisher: PropType.string,
-  quotes: PropType.array,
-  showFull: PropType.bool,
-  tags: PropType.array,
-  terms: PropType.array,
-  title: PropType.string,
-  url: PropType.string,
+type Props = {
+  author?: string;
+  comments?: ListEntry<"comment">[];
+  createdDate?: string;
+  definitions?: ListEntry<"definition">[];
+  description?: string;
+  publishDate?: string;
+  publisher?: string;
+  quotes?: ListEntry<"quote">[];
+  showFull?: boolean;
+  tags?: string[];
+  terms?: ListEntry<"term">[];
+  title?: string;
+  url?: string;
 };
 
 const Article = ({
@@ -33,7 +33,7 @@ const Article = ({
   terms,
   title,
   url,
-}) => {
+}: Props) => {
   return (
     <Fragment>
       <ArticleOverview
@@ -58,5 +58,5 @@ const Article = ({
   );
 };
 
-Article.propTypes = propTypes;
+export type { Props };
 export default Article;

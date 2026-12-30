@@ -1,4 +1,4 @@
-import PropType from "prop-types";
+import type { CSSProperties, ReactNode } from "react";
 import {
   Button,
   Card as MuiCard,
@@ -14,24 +14,24 @@ const EDIT_V2 = "Edit Note V2";
 const EXPAND = "Expand to see More";
 const RETRACT = "Show less";
 
-const propTypes = {
-  children: PropType.node,
-  isButtonMisc: PropType.bool,
-  isClonable: PropType.bool,
-  isClonableV2: PropType.bool,
-  isEditable: PropType.bool,
-  isEditableV2: PropType.bool,
-  isFullView: PropType.bool,
-  hasBorder: PropType.bool,
-  maxHeight: PropType.string,
-  minHeight: PropType.string,
-  onClickButtonMisc: PropType.func,
-  onClickClone: PropType.func,
-  onClickCloneV2: PropType.func,
-  onClickEdit: PropType.func,
-  onClickEditV2: PropType.func,
-  onClickFull: PropType.func,
-  textButtonMisc: PropType.string,
+type Props = {
+  children?: ReactNode;
+  isButtonMisc?: boolean;
+  isClonable?: boolean;
+  isClonableV2?: boolean;
+  isEditable?: boolean;
+  isEditableV2?: boolean;
+  isFullView?: boolean;
+  hasBorder?: boolean;
+  maxHeight?: string | null;
+  minHeight?: string | null;
+  onClickButtonMisc?: (() => void) | null;
+  onClickClone?: (() => void) | null;
+  onClickCloneV2?: (() => void) | null;
+  onClickEdit?: (() => void) | null;
+  onClickEditV2?: (() => void) | null;
+  onClickFull?: (() => void) | null;
+  textButtonMisc?: string;
 };
 const NoteCard = ({
   children = null,
@@ -51,11 +51,11 @@ const NoteCard = ({
   onClickEditV2 = null,
   onClickFull = null,
   textButtonMisc = "",
-}) => {
+}: Props) => {
   const calcMaxHeight = maxHeight || "unset";
   const height = isFullView ? "unset" : calcMaxHeight;
   const cardActionText = isFullView ? RETRACT : EXPAND;
-  const stylesCard = { margin: "6px" };
+  const stylesCard: CSSProperties = { margin: "6px" };
   if (hasBorder) {
     stylesCard.border = "1px solid black";
   }
@@ -125,5 +125,5 @@ const NoteCard = ({
   );
 };
 
-NoteCard.propTypes = propTypes;
+export type { Props };
 export default NoteCard;

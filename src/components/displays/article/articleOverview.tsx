@@ -1,17 +1,16 @@
 import { Fragment } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { genericText, overviewText } from "../../../libs/text";
 import styles from "./articleOverview.module.scss";
 
-const propTypes = {
-  author: PropType.string,
-  createdDate: PropType.string,
-  description: PropType.string,
-  publishDate: PropType.string,
-  publisher: PropType.string,
-  title: PropType.string,
-  url: PropType.string,
+type Props = {
+  author?: string;
+  createdDate?: string;
+  description?: string;
+  publishDate?: string;
+  publisher?: string;
+  title?: string;
+  url?: string;
 };
 const ArticleOverview = ({
   author,
@@ -21,7 +20,7 @@ const ArticleOverview = ({
   publisher,
   title,
   url,
-}) => {
+}: Props) => {
   const display = publisher || url || "";
   const link = display && url ? <a href={url}>{display}</a> : display;
   const sourceDisplay = link && (
@@ -60,5 +59,5 @@ const ArticleOverview = ({
   );
 };
 
-ArticleOverview.propTypes = propTypes;
+export type { Props };
 export default ArticleOverview;

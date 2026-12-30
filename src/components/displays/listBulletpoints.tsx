@@ -1,15 +1,20 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
+import type { ListEntry } from "../../libs/types";
 import SectionHeader from "./sectionHeader";
 
-const propTypes = {
-  keyName: PropType.string,
-  points: PropType.array,
-  title: PropType.string,
+type Props<K extends string> = {
+  keyName?: K | "";
+  // List entries have no id, so the key is always the index.
+  points?: readonly (ListEntry<K> & { id?: string })[];
+  title?: string;
 };
 
 const bullet = <span>&#8226;</span>;
-const ListBulletpoints = ({ keyName = "", points = [], title = "" }) => {
+const ListBulletpoints = <K extends string>({
+  keyName = "",
+  points = [],
+  title = "",
+}: Props<K>) => {
   return (
     Array.isArray(points) &&
     points.length > 0 && (
@@ -30,5 +35,5 @@ const ListBulletpoints = ({ keyName = "", points = [], title = "" }) => {
   );
 };
 
-ListBulletpoints.propTypes = propTypes;
+export type { Props };
 export default ListBulletpoints;

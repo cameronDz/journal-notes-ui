@@ -1,20 +1,21 @@
 import { useState, Fragment } from "react";
-import PropType from "prop-types";
 import StandardButton from "../standardButton";
 import SimpleTextField from "./simpleTextField";
 import { defaultDuplicateArray, defaultUniqueArray } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
+import type { InputType, ListOptions } from "../../libs/types";
+import type { ListItem } from "./listFieldV2";
 
-const propTypes = {
-  elementName: PropType.string,
-  inputType: PropType.oneOf(Object.values(inputTypes)),
-  isDisabled: PropType.bool,
-  items: PropType.arrayOf(PropType.any),
-  label: PropType.string,
-  name: PropType.string,
-  onUpdate: PropType.func,
-  options: PropType.object,
+type Props = {
+  elementName?: string;
+  inputType?: InputType | null;
+  isDisabled?: boolean;
+  items?: ListItem[] | null;
+  label?: string;
+  name?: string;
+  onUpdate?: ((items: ListItem[]) => void) | null;
+  options?: ListOptions;
 };
 
 const ListField = ({
@@ -26,13 +27,13 @@ const ListField = ({
   name = "",
   onUpdate = null,
   options = {},
-}) => {
+}: Props) => {
   const [display, setDisplay] = useState("");
 
   const handleAdd = () => {
     let clone = defaultDuplicateArray(items);
     if (elementName) {
-      const data = { createDate: new Date() };
+      const data: Record<string, string | Date> = { createDate: new Date() };
       data[elementName] = display;
       clone.push(data);
     } else {
@@ -50,6 +51,7 @@ const ListField = ({
     if (!display) {
       const clone = Array.isArray(items) ? [...items] : [];
       const removedElement = clone.pop();
+      // @ts-expect-error -- Remove is disabled while the list is empty, and with an elementName the items are entries, else strings
       newDisplay = elementName ? removedElement[elementName] : removedElement;
       handleFunction(onUpdate, clone);
     } else {
@@ -58,7 +60,10 @@ const ListField = ({
     setDisplay(newDisplay);
   };
 
-  const textFields = [inputTypes.TEXT_FIELD_LIST, inputTypes.TEXT_AREA_LIST];
+  const textFields: (InputType | null)[] = [
+    inputTypes.TEXT_FIELD_LIST,
+    inputTypes.TEXT_AREA_LIST,
+  ];
   return (
     <Fragment>
       {textFields.indexOf(inputType) > -1 && (
@@ -92,5 +97,5 @@ const ListField = ({
   );
 };
 
-ListField.propTypes = propTypes;
+export type { Props };
 export default ListField;
