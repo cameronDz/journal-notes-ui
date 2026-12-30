@@ -1,9 +1,8 @@
 import classNames from "classnames";
-import PropType from "prop-types";
 import styles from "./routeTitle.module.scss";
 
-const propTypes = { title: PropType.string };
-const RouteTitle = ({ title }) => {
+type Props = { title?: string };
+const RouteTitle = ({ title }: Props) => {
   return (
     <div className={classNames(styles.panelHeader)}>
       <h2>{title}</h2>
@@ -11,5 +10,5 @@ const RouteTitle = ({ title }) => {
   );
 };
 
-RouteTitle.propTypes = propTypes;
+export type { Props };
 export default RouteTitle;

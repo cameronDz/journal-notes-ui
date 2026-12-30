@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.3 2026-12-30]
+
+TypeScript plan, PR T-D (`components/`). Types only: no runtime value changes.
+
+### Changed
+
+- D1: `components/displays/` to `.tsx`. Each component has a `Props` type, exported with `export type { Props }`, in place of its `propTypes`. `ArticleCard` takes a `Note`, and `BookCard` and `BookView` a `BookNote` (they are only given BOOK notes). `ListBulletpoints` is generic over its entries' key
+- D2: `components/inputs/` and `components/filters/` to `.tsx`, V1's `listField` and `inputContainer` mechanically. Event handlers are typed from React and MUI (`ChangeEvent`, `MouseEvent`, `SelectChangeEvent`). A list field's items are `ListItem`: strings in a simple list, entries with an `elementName`. The places that read one or the other, the unchecked form values `inputContainer` passes on, and `filterSortOrder`'s `getSwitch` (which returns `false` only for an empty name) are marked with `@ts-expect-error`. `standardButton` moves here from D3, since the list fields import it
+- D3: `components/navbar/`, `components/footer/` and `routeTitle` to `.tsx`, and the five barrel `index.js` files in `components/` to `index.ts`. `appFooter` still imports `package.json` whole
+- The component tests move to `.test.tsx`. CLAUDE.md records the `Props` conventions
+- The types found one more bug, for its own PR: `ListBulletpoints` keys list entries by an `id` they never have (`docs/known-bugs.md`)
+- The converted files are lint-clean. `pnpm lint` goes from 56 problems (7 errors, 49 warnings) to 52 (3 errors, 49 warnings): `filterTagSelector`'s 4 `indent` errors are gone. The converted files keep 7 React Compiler and array-key warnings that only a behaviour change would remove
+- `bundle.css` and `bundle.js.LICENSE.txt` are byte-identical. `bundle.js` is 6,714 bytes smaller (602,731 to 596,017: D1 2,782, D2 3,685, D3 247), all from removed `propTypes` and the propTypes-only `displays/book/types.js`. Every converted module compiles to the same code as before once comments and `propTypes` are dropped
+- `pnpm audit` is unchanged at 21 advisories (same IDs), and `pnpm peers check` still reports only Jest's Babel 7 syntax plugins. TypeScript stays at 6.0.3 (`typescript-eslint` 8.79.0 still requires `<6.1.0`, typescript-eslint#13496 still open), and Jest 30.5.2 is still the latest
+
+### Removed
+
+- `components/displays/book/types.js`, which held only a `propTypes` shape
+
 ## [4.2.2 2026-12-30]
 
 TypeScript plan, PR T-C (`state/`). Types only: no runtime value changes.

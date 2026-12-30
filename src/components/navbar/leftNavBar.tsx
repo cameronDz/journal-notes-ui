@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import {
   BookOutlined,
   Cached,
@@ -56,8 +55,11 @@ const icons = [
   },
 ];
 
-const propTypes = { isDisabled: PropType.bool, onClick: PropType.func };
-const LeftNavBar = ({ isDisabled = false, onClick = null }) => {
+type Props = {
+  isDisabled?: boolean;
+  onClick?: ((name: string) => void) | null;
+};
+const LeftNavBar = ({ isDisabled = false, onClick = null }: Props) => {
   return (
     <Fragment>
       <div className={classNames(styles.navBarRoot)}>
@@ -81,5 +83,5 @@ const LeftNavBar = ({ isDisabled = false, onClick = null }) => {
   );
 };
 
-LeftNavBar.propTypes = propTypes;
+export type { Props };
 export default LeftNavBar;
