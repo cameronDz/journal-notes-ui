@@ -1,14 +1,15 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
+import type { ChangeEvent } from "react";
 import { FormControlLabel, Radio } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
+import type { JournalType } from "../../libs/types";
 import styles from "./journalFormRadioSelect.module.scss";
 
-const propTypes = {
-  availableTypes: PropType.array,
-  currentType: PropType.any,
-  isDisabled: PropType.bool,
-  onTypeChange: PropType.func,
+type Props = {
+  availableTypes: JournalType[];
+  currentType?: JournalType;
+  isDisabled?: boolean;
+  onTypeChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
 const JournalFormRadioSelect = ({
@@ -16,7 +17,7 @@ const JournalFormRadioSelect = ({
   currentType,
   isDisabled,
   onTypeChange,
-}) => {
+}: Props) => {
   const buttons = [];
   const length = availableTypes?.length || 0;
   for (let idx = 0; idx < length; idx++) {
@@ -44,5 +45,5 @@ const JournalFormRadioSelect = ({
   }
   return <Fragment>{buttons}</Fragment>;
 };
-JournalFormRadioSelect.propTypes = propTypes;
+export type { Props };
 export default JournalFormRadioSelect;

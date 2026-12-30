@@ -1,8 +1,9 @@
 import { useEffect, useState, Fragment } from "react";
+import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
-import PropType from "prop-types";
 import { parseHash } from "../../libs/parseHash";
 import { connect } from "react-redux";
+import type { ConnectedProps } from "react-redux";
 import { Alert, Grid } from "@mui/material";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
@@ -18,7 +19,9 @@ import {
 } from "../../libs/defaults";
 import { downloadJson } from "../../libs/download";
 import { generateFormValues } from "../../libs/generateFormValues";
+import type { FormValues } from "../../libs/generateFormValues";
 import { journalForms, journalTypes } from "../../libs/types";
+import type { BookNote, JournalType, Note } from "../../libs/types";
 import {
   clearNote,
   getNote,
@@ -26,22 +29,11 @@ import {
   upsertIndex,
 } from "../../state/editor/actions";
 import { generateTimeString } from "../../libs/time";
+import type { RootState } from "../../state/store";
 import styles from "./editorSection.module.scss";
 
-const propTypes = {
-  clearEditNote: PropType.func,
-  editNote: PropType.object,
-  isLoadingNote: PropType.bool,
-  isLoadingIndex: PropType.bool,
-  isNew: PropType.bool,
-  isProcessingNote: PropType.bool,
-  isProcessingIndex: PropType.bool,
-  isUserSecured: PropType.bool,
-  pageTitle: PropType.string,
-  requestNoteGet: PropType.func,
-  requestNoteUpsert: PropType.func,
-  updateArticleIndexList: PropType.func,
-};
+type OwnProps = { isNew?: boolean; pageTitle?: string };
+type Props = ConnectedProps<typeof connector> & OwnProps;
 
 const availableTypes = Object.values(journalTypes);
 const buttonTitleReset = "Clear note inputs";
@@ -50,9 +42,9 @@ const buttonTitleUpload = "Save note";
 const cloneKey = "/clone?id";
 const editKey = "/edit?id";
 
-let abortCtrlIndexUpsert = null;
-let abortCtrlNoteGet = null;
-let abortCtrlNoteUpsert = null;
+let abortCtrlIndexUpsert: AbortController | null = null;
+let abortCtrlNoteGet: AbortController | null = null;
+let abortCtrlNoteUpsert: AbortController | null = null;
 
 const EditorSection = ({
   clearEditNote,
@@ -67,19 +59,19 @@ const EditorSection = ({
   requestNoteGet,
   requestNoteUpsert,
   updateArticleIndexList,
-}) => {
+}: Props) => {
   const navigate = useNavigate();
   const [cloneId, setCloneId] = useState("");
   const [editId, setEditId] = useState("");
-  const [editValues, setEditValues] = useState(null);
+  const [editValues, setEditValues] = useState<Note | null>(null);
   const [hasStartedUpsert, setHasStartedUpsert] = useState(false);
   const [isDisabled, setIsDisabled] = useState(true);
   const [isDirty, setIsDirty] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [reloadInputs, setReloadInputs] = useState(false);
   const [reloadValues, setReloadValues] = useState(false);
-  const [type, setType] = useState(journalTypes.ARTICLE);
-  const [values, setValues] = useState({});
+  const [type, setType] = useState<JournalType>(journalTypes.ARTICLE);
+  const [values, setValues] = useState<FormValues | null>({});
 
   useEffect(() => {
     const parsedHash = parseHash(location?.hash);
@@ -99,21 +91,25 @@ const EditorSection = ({
     if (!!editNote && typeof editNote === "object") {
       setType(editNote.journalType);
       if (cloneId) {
+        // Only BookCard offers Clone, so the note cloned is a BOOK note.
         const cloneValues = {
-          author: defaultEmptyString(editNote.author),
-          bookDescription: defaultEmptyString(editNote.bookDescription),
-          bookId: defaultEmptyString(editNote.bookId),
-          bookSource: defaultEmptyString(editNote.bookSource),
+          author: defaultEmptyString((editNote as BookNote).author),
+          bookDescription: defaultEmptyString(
+            (editNote as BookNote).bookDescription,
+          ),
+          bookId: defaultEmptyString((editNote as BookNote).bookId),
+          bookSource: defaultEmptyString((editNote as BookNote).bookSource),
           journalType: defaultEmptyString(editNote.journalType),
-          pageCount: defaultEmptyString(editNote.pageCount),
-          publishDate: defaultEmptyString(editNote.publishDate),
-          publisher: defaultEmptyString(editNote.publisher),
+          pageCount: defaultEmptyString((editNote as BookNote).pageCount),
+          publishDate: defaultEmptyString((editNote as BookNote).publishDate),
+          publisher: defaultEmptyString((editNote as BookNote).publisher),
           tags: defaultUniqueArray(editNote.tags),
-          title: defaultEmptyString(editNote.title),
+          title: defaultEmptyString((editNote as BookNote).title),
           _version: defaultEmptyString(editNote._version),
         };
         const cloneInputs = journalForms?.[editNote.journalType]?.inputs || {};
         const clonedNote = generateFormValues(cloneInputs, cloneValues);
+        // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
         setEditValues(clonedNote);
       } else {
         setEditValues({ ...editNote });
@@ -176,6 +172,7 @@ const EditorSection = ({
         abortCtrlIndexUpsert?.abort();
         abortCtrlIndexUpsert = new AbortController();
         const config = { signal: abortCtrlIndexUpsert.signal };
+        // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
         updateArticleIndexList(values.id, config);
       }
       setHasStartedUpsert(true);
@@ -188,11 +185,13 @@ const EditorSection = ({
 
   const handleUploadClick = () => {
     const payload = generateCardPayload();
+    // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
     downloadJson(payload, values?.id || "data");
     fireIndexUpdate();
     abortCtrlNoteUpsert?.abort();
     abortCtrlNoteUpsert = new AbortController();
     const config = { signal: abortCtrlNoteUpsert.signal };
+    // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
     requestNoteUpsert(payload, isNew, config);
   };
 
@@ -205,16 +204,17 @@ const EditorSection = ({
     return payload;
   };
 
-  const updateValues = (updatedValues) => {
+  const updateValues = (updatedValues: FormValues | null) => {
     setValues(updatedValues);
   };
 
-  const handleDirtiedForm = (val) => {
+  const handleDirtiedForm = (val: boolean) => {
     setIsDirty(val);
   };
 
-  const handleChangeType = (event) => {
-    const newType = defaultEventEmptyString(event);
+  const handleChangeType = (event: ChangeEvent<HTMLInputElement>) => {
+    // The radio buttons' values are availableTypes.
+    const newType = defaultEventEmptyString(event) as JournalType;
     setType(newType);
     setReloadInputs(true);
   };
@@ -238,6 +238,8 @@ const EditorSection = ({
       <JournalForm
         editValues={editValues}
         formValues={values}
+        // @ts-expect-error -- journalForms has no "" key for journalTypes.NONE
+        // (docs/known-bugs.md).
         inputs={journalForms?.[type]?.inputs}
         isDisabled={isDisabled}
         onDirtiedForm={handleDirtiedForm}
@@ -259,10 +261,20 @@ const EditorSection = ({
               }}
             >
               {type === journalTypes.ARTICLE && (
-                <ArticleCard articleData={generateCardPayload()} show={true} />
+                <ArticleCard
+                  // @ts-expect-error -- form values aren't checked
+                  // (docs/known-bugs.md).
+                  articleData={generateCardPayload()}
+                  show={true}
+                />
               )}
               {type === journalTypes.BOOK && (
-                <BookCard noteData={generateCardPayload()} show={true} />
+                <BookCard
+                  // @ts-expect-error -- form values aren't checked
+                  // (docs/known-bugs.md).
+                  noteData={generateCardPayload()}
+                  show={true}
+                />
               )}
             </Grid>
           </Grid>
@@ -288,11 +300,12 @@ const EditorSection = ({
   );
 };
 
-EditorSection.propTypes = propTypes;
-const mapStateToProps = (state) => ({
+const mapStateToProps = (state: RootState) => ({
   editNote: state.editor.note,
   isLoadingNote: state.editor.isLoadingNote,
-  isLoadingIndex: state.editor.isLoadingIndex,
+  // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
+  // always undefined (docs/known-bugs.md).
+  isLoadingIndex: state.editor.isLoadingIndex as boolean | undefined,
   isProcessingNote: state.editor.isProcessingNote,
   isProcessingIndex: state.editor.isProcessingIndex,
   isUserSecured: !!state.auth.token,
@@ -303,4 +316,6 @@ const mapDispatchToProps = {
   requestNoteUpsert: upsertNote,
   updateArticleIndexList: upsertIndex,
 };
-export default connect(mapStateToProps, mapDispatchToProps)(EditorSection);
+const connector = connect(mapStateToProps, mapDispatchToProps);
+export type { Props };
+export default connector(EditorSection);
