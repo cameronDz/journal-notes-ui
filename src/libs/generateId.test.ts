@@ -1,12 +1,12 @@
-import { webcrypto } from "crypto";
 import { generateId } from "./generateId";
+import type { CryptoLike } from "./generateId";
 
 const uuidV4Pattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 // Like an insecure context (plain http on a LAN IP): no randomUUID.
-const insecureCrypto = {
-  getRandomValues: (array) => webcrypto.getRandomValues(array),
+const insecureCrypto: CryptoLike = {
+  getRandomValues: (array) => window.crypto.getRandomValues(array),
 };
 
 describe("# generateId tests", () => {
@@ -28,8 +28,12 @@ describe("# generateId tests", () => {
   });
 
   it("## 03 - fallback sets the version and variant bits", () => {
-    const allOnes = { getRandomValues: (array) => array.fill(0xff) };
-    const allZeros = { getRandomValues: (array) => array.fill(0x00) };
+    const allOnes: CryptoLike = {
+      getRandomValues: (array) => array.fill(0xff),
+    };
+    const allZeros: CryptoLike = {
+      getRandomValues: (array) => array.fill(0x00),
+    };
     expect(generateId(allOnes)).toBe("ffffffff-ffff-4fff-bfff-ffffffffffff");
     expect(generateId(allZeros)).toBe("00000000-0000-4000-8000-000000000000");
   });
@@ -43,6 +47,6 @@ describe("# generateId tests", () => {
   });
 
   it("## 05 - real randomUUID output matches the same format", () => {
-    expect(generateId(webcrypto)).toMatch(uuidV4Pattern);
+    expect(generateId(window.crypto)).toMatch(uuidV4Pattern);
   });
 });

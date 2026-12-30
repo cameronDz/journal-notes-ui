@@ -1,8 +1,13 @@
 {
   "plugins": ["@babel/plugin-transform-runtime"],
-  "presets": [
-    "@babel/preset-env",
-    ["@babel/preset-react", { "runtime": "automatic" }],
-    "@babel/preset-typescript"
+  "presets": ["@babel/preset-env", "@babel/preset-typescript"],
+  "overrides": [
+    {
+      // Babel 8's JSX syntax plugin turns on JSX parsing in every file it
+      // applies to, which breaks generic arrow functions (<T>() => ...) in
+      // .ts files. JSX belongs in .jsx and .tsx files.
+      "exclude": "**/*.ts",
+      "presets": [["@babel/preset-react", { "runtime": "automatic" }]]
+    }
   ]
 }

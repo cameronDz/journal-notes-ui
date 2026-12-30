@@ -12,13 +12,15 @@ const timing = {
  * @param {string} dateString date object string representation
  * @returns UTC time stirng in format hh:mm:ss
  */
-const generateTimeString = (dateString = null) => {
+const generateTimeString = (dateString: string | null = null) => {
   const date = getValidDate(dateString);
   return date.toISOString().split("T")[1].split(".")[0];
 };
 
-const getValidDate = (dateString = null) => {
+const getValidDate = (dateString: string | null = null) => {
   let val;
+  // @ts-expect-error -- new Date(null) is the epoch; the dateString check below
+  // discards it.
   const date = new Date(dateString);
   if (dateString && isValidDate(date)) {
     const offset = date.getTimezoneOffset() * 60_000;
