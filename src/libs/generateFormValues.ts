@@ -2,19 +2,27 @@ import { generateId } from "./generateId";
 import { generateDateString } from "./date";
 import { generateTimeString } from "./time";
 import { generationTypes } from "./types";
+import type { FormInput, GenerationType } from "./types";
 
-const generateFormValues = (inputs, defaultValues = {}) => {
-  const values = {};
+type FormValue = string | unknown[] | null;
+type FormValues = Record<string, unknown>;
+
+const generateFormValues = (
+  inputs: readonly FormInput[] | null | undefined,
+  defaultValues: Readonly<FormValues> = {},
+) => {
+  const values: FormValues = {};
   const length = Array.isArray(inputs) ? inputs.length : 0;
   for (let idx = 0; idx < length; idx++) {
-    const name = inputs[idx]?.name;
+    // idx < length, which is 0 unless inputs is an array.
+    const name = inputs![idx]?.name;
     const value = defaultValues?.[name];
     if (name) {
-      values[name] = value || inputs[idx].defaultValue;
+      values[name] = value || inputs![idx].defaultValue;
       if (isUndefined(values[name])) {
         values[name] = defaultType(
-          inputs[idx].generationType,
-          inputs[idx].defaultValue,
+          inputs![idx].generationType,
+          inputs![idx].defaultValue,
         );
       }
     }
@@ -22,12 +30,12 @@ const generateFormValues = (inputs, defaultValues = {}) => {
   return values;
 };
 
-const isUndefined = (value) => {
+const isUndefined = (value: unknown) => {
   return value === undefined;
 };
 
-const defaultType = (type, defValue = "") => {
-  let value;
+const defaultType = (type: GenerationType, defValue = "") => {
+  let value: FormValue;
   switch (type) {
     case generationTypes.CURRENT_DATE:
       value = generateDateString();
@@ -60,3 +68,4 @@ const defaultType = (type, defValue = "") => {
 };
 
 export { generateFormValues };
+export type { FormValues };
