@@ -110,7 +110,7 @@ const EditorSectionV2 = ({
         };
         const cloneInputs = journalForms?.[editNote.journalType]?.inputs || {};
         const clonedNote = generateFormValues(cloneInputs, cloneValues);
-        // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
+        // @ts-expect-error -- form values aren't checked (BACKLOG.md).
         setEditValues(clonedNote);
       } else {
         setEditValues({ ...editNote });
@@ -173,7 +173,7 @@ const EditorSectionV2 = ({
         abortCtrlIndexUpsert?.abort();
         abortCtrlIndexUpsert = new AbortController();
         const config = { signal: abortCtrlIndexUpsert.signal };
-        // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
+        // @ts-expect-error -- form values aren't checked (BACKLOG.md).
         updateArticleIndexList(values.id, config);
       }
       setHasStartedUpsert(true);
@@ -186,13 +186,13 @@ const EditorSectionV2 = ({
 
   const handleUploadClick = () => {
     const payload = generateCardPayload();
-    // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
+    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
     downloadJson(payload, values?.id || "data");
     fireIndexUpdate();
     abortCtrlNoteUpsert?.abort();
     abortCtrlNoteUpsert = new AbortController();
     const config = { signal: abortCtrlNoteUpsert.signal };
-    // @ts-expect-error -- form values aren't checked (docs/known-bugs.md).
+    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
     requestNoteUpsert(payload, isNew, config);
   };
 
@@ -240,7 +240,7 @@ const EditorSectionV2 = ({
         editValues={editValues}
         formValues={values}
         // @ts-expect-error -- journalForms has no "" key for journalTypes.NONE
-        // (docs/known-bugs.md).
+        // (BACKLOG.md).
         inputs={journalForms?.[type]?.inputs}
         isDisabled={isDisabled}
         onDirtiedForm={handleDirtiedForm}
@@ -264,7 +264,7 @@ const EditorSectionV2 = ({
               {type === journalTypes.ARTICLE && (
                 <ArticleCard
                   // @ts-expect-error -- form values aren't checked
-                  // (docs/known-bugs.md).
+                  // (BACKLOG.md).
                   articleData={generateCardPayload()}
                   show={true}
                 />
@@ -272,7 +272,7 @@ const EditorSectionV2 = ({
               {type === journalTypes.BOOK && (
                 <BookCard
                   // @ts-expect-error -- form values aren't checked
-                  // (docs/known-bugs.md).
+                  // (BACKLOG.md).
                   noteData={generateCardPayload()}
                   show={true}
                 />
@@ -305,7 +305,7 @@ const mapStateToProps = (state: RootState) => ({
   editNote: state.editor.note,
   isLoadingNote: state.editor.isLoadingNote,
   // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
-  // always undefined (docs/known-bugs.md).
+  // always undefined (BACKLOG.md).
   isLoadingIndex: state.editor.isLoadingIndex as boolean | undefined,
   isProcessingNote: state.editor.isProcessingNote,
   isProcessingIndex: state.editor.isProcessingIndex,

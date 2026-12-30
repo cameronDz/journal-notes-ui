@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.1 2026-12-30]
+
+Docs cleanup: one backlog, a quick-wins plan, and the finished plans removed.
+
+### Added
+
+- `BACKLOG.md`, at the root next to `CHANGELOG.md`: every known bug and planned change in one place, from `docs/known-bugs.md`, `docs/future-features-backlog.md`, the README's TODO list and the open items of the finished plans (TypeScript 7, the dev-only audit advisories, Jest's Babel 7, the type-redundant guard calls, the `package.json` import in `appFooter`, screenshot baselines). It also records items that weren't tracked anywhere: the `domutils` and `css-what` Dependabot alerts, lint scope and coverage globs, and branch protection for `master`
+- `docs/quick-wins-plan.md`: 12 small backlog items in 8 PRs, starting with video game notes being saved as articles
+- `docs/.gitkeep`
+
+### Changed
+
+- README: rewritten. It drops the TODO list (now in the backlog) and the manual `pnpm run deploy` instructions (the script and the `gh-pages` branch are gone), and adds the development commands and links to the docs
+- CLAUDE.md: "Plans" and "Known debt" become "Backlog and plans", which points to the backlog and the quick-wins plan and says to delete a plan once it is complete. The bug-fix rule is relaxed: closely related fixes (the same code, or one that needs the other) may share a PR, while a refactor still never fixes a bug on the side. References to the removed docs and the TypeScript plan's step names (T-C to T-F) are gone
+- The 27 `@ts-expect-error` and other comments in `src/` that pointed to `docs/known-bugs.md` point to `BACKLOG.md`. Comments only: the bundle doesn't change
+
+### Removed
+
+- `docs/upgrade-plan.md`, `docs/upgrade-plan-v2.md` and `docs/typescript-plan.md`, all complete (in git history), and `docs/known-bugs.md` and `docs/future-features-backlog.md`, merged into the backlog
+
 ## [4.3.0 2026-12-30]
 
 TypeScript plan, PR T-F (cleanup), the last PR of the plan. `src/` is all TypeScript, and the plan is complete.

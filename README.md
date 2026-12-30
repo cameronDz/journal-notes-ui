@@ -1,45 +1,30 @@
 # Journal Notes UI
 
-Create and track notes from various articles/journal entires. Basic input section for creating article reviews in JSON format, stored using S3 bucket as source with single index.json tracking each individual note JSON file.
+Write and browse notes on articles, books, podcasts and other media. A single-page React app, live at https://cameronDz.github.io/journal-notes-ui/.
 
-The app will be available at: `https://cameronDz.github.io/journal-notes-ui/`
+The app has no backend of its own. It signs in through an auth API that issues JWTs, and reads and writes notes, one JSON document each plus an index of their IDs, through a storage API. Both are separate services, configured in `src/libs/apiConfig.ts`.
 
-## TODO List
+## Development
 
-- [x] Upgrade to MUI v5
-- [ ] Finish README
-- [ ] Upgrade cards to support multiple types
-- [ ] Move types to API/storage
-- [ ] Move large dependencies (react-dom, material-ui) to assets S3 bucket
-- [ ] Fix sort options on mobile/tablet view
-- [ ] Fix the bugs listed in [docs/known-bugs.md](docs/known-bugs.md)
-- [x] Create notes-access-api for enforcing auth at API level
-- [x] Add page routing
-  - [x] Set "src="/bundle.js" to not include "/"
-  - [x] Include a `<base>` tag element for configuring `href` attribute
-- [x] Update naming convention to be included in NSSD
-- [x] Arrow indicators on sort
-- [x] Material UI on Form
-- [x] Add JSS
+Needs Node 24 and pnpm 12 (other package managers are refused).
+
+```bash
+pnpm install
+pnpm start             # dev server with hot reload on http://localhost:8080
+pnpm typecheck         # tsc
+pnpm test              # Jest
+pnpm run build:prod    # production bundle in dist/
+pnpm run test:smoke    # Playwright smoke test of dist/ in installed Chrome
+pnpm lint              # ESLint
+```
 
 ## Deployment
 
-This app is configured to deploy to GitHub Pages automatically via GitHub Actions when changes are pushed to the `master` branch.
+GitHub Actions (`.github/workflows/deploy.yml`) type-checks, tests, builds and smoke-tests every pull request and every push to `master`. Pushes to `master` then deploy `dist/` to GitHub Pages.
 
-### Manual Deployment
+## Docs
 
-To deploy manually:
-
-```bash
-pnpm run deploy
-```
-
-This will build the production version and deploy it to the `gh-pages` branch.
-
-### GitHub Actions Deployment
-
-The repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that automatically:
-
-1. Runs tests
-2. Builds the production version
-3. Deploys to GitHub Pages
+- [CHANGELOG.md](CHANGELOG.md): every release.
+- [BACKLOG.md](BACKLOG.md): known bugs and planned work.
+- [docs/quick-wins-plan.md](docs/quick-wins-plan.md): the small fixes to do next.
+- [CLAUDE.md](CLAUDE.md): architecture, conventions and workflow.

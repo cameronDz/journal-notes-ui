@@ -47,7 +47,7 @@ const reducer: Reducer<NotesState, NotesAction> = (
     case types.GET_NOTES_ALL_ERROR:
       newState = { ...(state ? state : {}) };
       // @ts-expect-error -- the action carries the error as `err`, so this is
-      // always "GENERAL ERROR" (docs/known-bugs.md).
+      // always "GENERAL ERROR" (BACKLOG.md).
       newState.errorNotes = action.error || "GENERAL ERROR";
       break;
     case types.GET_NOTES_ALL_COMPLETED:

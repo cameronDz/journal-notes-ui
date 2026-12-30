@@ -92,7 +92,7 @@ const JournalFormV2 = ({
             !!input &&
             !input.isHidden && (
               // @ts-expect-error -- form inputs have no id, so the key is
-              // always the index (docs/known-bugs.md).
+              // always the index (BACKLOG.md).
               <Fragment key={input.id || index}>
                 <Grid
                   size={{

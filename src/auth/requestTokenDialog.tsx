@@ -114,7 +114,7 @@ const RequestTokenDialog = ({
               <Alert
                 // @ts-expect-error -- dialogSeverity starts as "", which is
                 // not an Alert severity, until the first effect sets it
-                // (docs/known-bugs.md).
+                // (BACKLOG.md).
                 severity={dialogSeverity}
               >
                 {dialogText}
