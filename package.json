@@ -72,7 +72,6 @@
   },
   "homepage": "https://cameronDz.github.io/journal-notes-ui",
   "license": "MIT",
-  "main": "src/index.js",
   "name": "@nssd/journal-notes-ui",
   "repository": {
     "type": "git",
@@ -91,5 +90,5 @@
     "typecheck": "tsc --noEmit",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "4.2.4"
+  "version": "4.3.0"
 }

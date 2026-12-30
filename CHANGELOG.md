@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0 2026-12-30]
+
+TypeScript plan, PR T-F (cleanup), the last PR of the plan. `src/` is all TypeScript, and the plan is complete.
+
+### Changed
+
+- F1: `tsconfig.json` turns off `allowJs`. The lint config drops the `no-restricted-syntax` block that flagged JSX in `.js` and `.mjs` files, and the `.jsx` extensions (only `src/` had `.jsx` files). espree now parses `.js` and `.mjs` without JSX, so JSX there is a parse error. `pnpm lint` is unchanged at 49 warnings and 0 errors, with the same problems in each file, and passes; `scripts/`, `smoke/` and the root config files lint clean
+- F1: `docs/known-bugs.md` records a type gap found in E2: `Array.isArray` narrows `readonly` arrays to `any[]`, so `ListBulletpoints`' `points.map` callback still gets `any`
+- CLAUDE.md drops the `propTypes` rule and the `allowJs` mentions, makes `.tsx` the only place for JSX, and records that no plan is in progress. "Known debt" drops the TypeScript conversion
+- `bundle.css` and `bundle.js.LICENSE.txt` are byte-identical. `bundle.js` is 45 bytes smaller (592,814 to 592,769), all in the bundled `package.json` (`appFooter` imports it whole): 23 bytes for the `prop-types` entry (F1) and 22 for `main` (F2). Built with `master`'s `package.json`, F1's bundle is byte-identical to `master`'s. Over the whole plan, `bundle.js` went from 602,731 bytes (4.2.2) to 592,769
+- `pnpm audit` is unchanged at 21 advisories (same IDs), and `pnpm peers check` still reports only Jest's Babel 7 syntax plugins. TypeScript stays at 6.0.3 (`typescript-eslint` 8.79.0 still requires `<6.1.0`, typescript-eslint#13496 still open), and Jest 30.5.2 is still the latest
+
+### Removed
+
+- F1: `prop-types` from `devDependencies`. No file imports it since E2, and MUI still installs it for itself, so its modules stay in webpack's graph with no chunks
+- F2: `"main": "src/index.js"` from `package.json`. This is an app, not a library, webpack has its own entry, and the file no longer exists
+
 ## [4.2.4 2026-12-30]
 
 TypeScript plan, PR T-E (`auth/`, `sections/` and the entry). Types only: no runtime value changes. No JavaScript is left in `src/`.
