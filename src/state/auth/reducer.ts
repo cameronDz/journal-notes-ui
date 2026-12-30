@@ -1,13 +1,29 @@
+import type { Reducer } from "redux";
 import * as _types from "./types";
+import type { AuthAction } from "./types";
 
-const initialState = {
+type AuthState = {
+  isFetching: boolean;
+  isLive: boolean;
+  error: unknown;
+  token: string | null;
+};
+
+const initialState: AuthState = {
   isFetching: false,
   isLive: false,
   error: null,
   token: null,
 };
 
-const reducer = (state = initialState, action = null) => {
+// @ts-expect-error -- the {} fallback for a null state gives newState a partial
+// type. Redux never passes null, and the default argument covers undefined.
+const reducer: Reducer<AuthState, AuthAction> = (
+  state = initialState,
+  // @ts-expect-error -- Redux always passes an action, so the null default is
+  // never used.
+  action = null,
+) => {
   let newState;
   switch (action?.type) {
     case _types.GET_TOKEN_START:

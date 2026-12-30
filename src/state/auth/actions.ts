@@ -1,4 +1,6 @@
 import * as _types from "./types";
+import type { AuthAction } from "./types";
+import type { AppThunk } from "../store";
 import {
   authApiBaseUrl as authApiUrl,
   authApiEndpointLiveness as endpointLiveness,
@@ -8,31 +10,36 @@ import {
 import { timing } from "../../libs/time";
 import { defaultEmptyObject, defaultEmptyString } from "../../libs/defaults";
 
+type Credentials = { password: string; username: string };
+
 let hydrateTimer = -1;
 const hydrateIntervalAmount = timing.FIVE_MINUTES;
 
-const startLiveness = () => {
+const startLiveness = (): AuthAction => {
   return { type: _types.LIVENESS_PROBE };
 };
 
-const startRequest = () => {
+const startRequest = (): AuthAction => {
   return { type: _types.GET_TOKEN_START };
 };
 
-const clearError = () => {
+const clearError = (): AppThunk<AuthAction> => {
   return (dispatch) => {
     return dispatch({ type: _types.CLEAR_ERROR });
   };
 };
 
-const clearToken = () => {
+const clearToken = (): AppThunk<AuthAction> => {
   clearInterval(hydrateTimer);
   return (dispatch) => {
     return dispatch({ type: _types.CLEAR_TOKEN });
   };
 };
 
-const fetchToken = (credentials, config = {}) => {
+const fetchToken = (
+  credentials: Credentials,
+  config: RequestInit = {},
+): AppThunk<Promise<void>> => {
   return (dispatch) => {
     dispatch(startRequest());
     return (async () => {
@@ -48,7 +55,7 @@ const fetchToken = (credentials, config = {}) => {
         if (!response.ok) {
           throw new Error();
         }
-        const data = await response.json();
+        const data: { token?: unknown } | null = await response.json();
         const token = defaultEmptyString(data?.token);
         dispatch(hydrateToken(credentials, config));
         dispatch({ type: _types.GET_TOKEN_SUCCESS, data: token });
@@ -61,7 +68,10 @@ const fetchToken = (credentials, config = {}) => {
   };
 };
 
-const hydrateToken = (credentials, config = {}) => {
+const hydrateToken = (
+  credentials: Credentials,
+  config: RequestInit = {},
+): AppThunk => {
   return (dispatch) => {
     hydrateTimer = setInterval(() => {
       return (async () => {
@@ -80,7 +90,7 @@ const hydrateToken = (credentials, config = {}) => {
           if (!response.ok) {
             throw new Error();
           }
-          const data = await response.json();
+          const data: { token?: unknown } | null = await response.json();
           const token = defaultEmptyString(data?.token);
           dispatch({ type: _types.HYDRATE_TOKEN, data: token });
         } catch (error) {
@@ -93,7 +103,7 @@ const hydrateToken = (credentials, config = {}) => {
   };
 };
 
-const livenessCheck = () => {
+const livenessCheck = (): AppThunk<Promise<void>> => {
   return (dispatch) => {
     dispatch(startLiveness());
     const url = `${authApiUrl}/${endpointLiveness}`;

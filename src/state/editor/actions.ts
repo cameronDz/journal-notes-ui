@@ -1,4 +1,6 @@
 import * as _types from "./types";
+import type { EditorAction } from "./types";
+import type { AppThunk } from "../store";
 import { refreshIndex, refreshNotes } from "../notes/actions";
 import { getFullTimeStampString } from "../../libs/date";
 import { defaultEmptyObject, defaultUniqueArray } from "../../libs/defaults";
@@ -7,18 +9,27 @@ import {
   baseApiConfig as baseConfig,
   disableSave,
 } from "../../libs/apiConfig";
+import type { Note } from "../../libs/types";
 
-const startRequestType = (type) => {
+type RequestType =
+  | typeof _types.CLEAR_EDIT_NOTE
+  | typeof _types.GET_EDIT_NOTE_START
+  | typeof _types.UPSERT_INDEX_START;
+
+const startRequestType = (type: RequestType): EditorAction => {
   return { type };
 };
 
-const clearNote = () => {
+const clearNote = (): AppThunk => {
   return (dispatch) => {
     dispatch(startRequestType(_types.CLEAR_EDIT_NOTE));
   };
 };
 
-const getNote = (id, config = {}) => {
+const getNote = (
+  id: string,
+  config: RequestInit = {},
+): AppThunk<Promise<void>> => {
   return (dispatch) => {
     dispatch(startRequestType(_types.GET_EDIT_NOTE_START));
     return (async () => {
@@ -33,8 +44,9 @@ const getNote = (id, config = {}) => {
         if (!response.ok) {
           throw new Error();
         }
-        const data = await response.json();
+        const data: { payload?: unknown } | null = await response.json();
         const note = data?.payload || null;
+        // @ts-expect-error -- the payload isn't checked to be a note (plan item 5).
         dispatch({ note, type: _types.GET_EDIT_NOTE_SUCCESSFUL });
       } catch (error) {
         dispatch({ error, type: _types.GET_EDIT_NOTE_ERROR });
@@ -45,7 +57,10 @@ const getNote = (id, config = {}) => {
   };
 };
 
-const upsertIndex = (item, config = {}) => {
+const upsertIndex = (
+  item: string,
+  config: RequestInit = {},
+): AppThunk<Promise<void>> => {
   return (dispatch, getState) => {
     return (async () => {
       dispatch(startRequestType(_types.UPSERT_INDEX_START));
@@ -68,7 +83,7 @@ const upsertIndex = (item, config = {}) => {
         if (!response.ok) {
           throw new Error();
         }
-        const data = await response.json();
+        const data: { payload?: unknown } | null = await response.json();
         const index = data?.payload || null;
         refreshIndex(dispatch, newIndex);
         dispatch({ index, type: _types.UPSERT_INDEX_SUCCESSFUL });
@@ -81,7 +96,11 @@ const upsertIndex = (item, config = {}) => {
   };
 };
 
-const upsertNote = (content, isNew = true, config = {}) => {
+const upsertNote = (
+  content: Note,
+  isNew = true,
+  config: RequestInit = {},
+): AppThunk<Promise<void>> => {
   return (dispatch, getState) => {
     return (async () => {
       try {
@@ -98,7 +117,7 @@ const upsertNote = (content, isNew = true, config = {}) => {
         if (!response.ok) {
           throw new Error();
         }
-        const data = await response.json();
+        const data: { payload?: unknown } | null = await response.json();
         const note = data?.payload || null;
         const currNotes = defaultUniqueArray(getState().notes?.notes);
         const newNotes = [...currNotes, content];
