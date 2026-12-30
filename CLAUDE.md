@@ -41,13 +41,13 @@ Webpack resolves `.js`, `.jsx`, `.ts` and `.tsx`, and Babel compiles all four (`
 
 ## Lint and formatting
 
-Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js`, `.jsx` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` passes with 49 existing warnings across 19 files (no errors since T-E). `indent` (`SwitchCase: 0`) disagrees with Prettier on `switch` bodies, so it is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
+Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` passes with 49 existing warnings across 19 files (no errors since T-E). `indent` (`SwitchCase: 0`) disagrees with Prettier on `switch` bodies, so it is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Globals come from the `globals` package in `eslint.config.mjs`: browser globals in `src/`, Jest globals in tests, and Node globals in `webpack/`, `scripts/`, `smoke/` and the root config files. Don't add per-file `/* global ... */` comments.
-- Components have a `Props` type (see TypeScript below), not `propTypes`: since T-E no file in `src/` declares them or imports `prop-types`, which stays in `devDependencies` until T-F removes it. Don't add `propTypes` back.
-- JSX belongs in `.jsx` or `.tsx` files: a `no-restricted-syntax` rule flags JSX in `.js` and `.mjs` files, and in a `.ts` file JSX is a parse error.
+- Components have a `Props` type (see TypeScript below), not `propTypes`. `prop-types` was removed in T-F (MUI still installs it for itself). Don't add `propTypes` back.
+- JSX belongs in `.tsx` files. espree parses `.js` and `.mjs` without JSX, so JSX there is a parse error, as it is in a `.ts` file.
 - JSX uses the automatic runtime (`.babelrc`), so it needs no `import React`. Import only the hooks and components you use (`import { useState } from "react"`).
 - Babel compiles for the `browserslist` in `package.json` (MUI v9's browsers), so `const` and `let` stay as they are and reading one before its declaration throws. Declare a `useCallback` before any effect that lists it in its dependencies.
 
@@ -83,9 +83,9 @@ Conventions:
 
 ### TypeScript
 
-`docs/typescript-plan.md` converts `src/` file by file. Since T-E every file in `src/` is TypeScript; T-F turns off `allowJs`.
+`docs/typescript-plan.md` converted `src/` to TypeScript (complete in T-F): every file in `src/` is `.ts` or `.tsx`.
 
-- **Babel compiles, `tsc` checks.** `tsconfig.json` has `noEmit`; `pnpm typecheck` runs `tsc --noEmit`, in CI too. `allowJs` is on without `checkJs` until T-F, so only `.ts` and `.tsx` files are type-checked.
+- **Babel compiles, `tsc` checks.** `tsconfig.json` has `noEmit`; `pnpm typecheck` runs `tsc --noEmit`, in CI too. `allowJs` is off, so a `.js` file in `src/` would still be bundled by webpack but never type-checked: write `.ts` and `.tsx` only.
 - **Strict** (TypeScript 6.0's default), from a file's first commit as TypeScript.
 - **Erasable syntax only** (`erasableSyntaxOnly`): no `enum`, `namespace` or constructor parameter properties, because Babel compiles each file alone and only strips types. Use a `const` object and a union type instead of an `enum`.
 - **`import type`** for imports used only as types (`verbatimModuleSyntax` requires it), for example `import type { ReactNode } from "react"`.
@@ -135,15 +135,12 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 - **Every PR bumps the version in `package.json`** (semver: patch for fixes, docs, and config; minor for features; major for breaking changes) **and adds a dated entry to `CHANGELOG.md`** in the existing Keep a Changelog style (`## [x.y.z YYYY-MM-DD]` with `### Added`, `### Changed`, `### Fixed`, or `### Removed`).
 - Before opening a PR, run `pnpm typecheck`, `pnpm test`, `pnpm run build:prod`, `pnpm run test:smoke`, and eslint and prettier on the changed files.
 
-## Plan in progress
+## Plans
 
-`docs/typescript-plan.md` converts `src/` to TypeScript and replaces `propTypes` with types (PRs T-A to T-F). Read it before starting any of that work. Do one PR at a time, in its order, and start the next only after the previous one is merged. Each step of a PR is its own commit, validated on its own before the next step starts. Update its status table in each PR.
-
-Both upgrade plans are complete: `docs/upgrade-plan.md` (React 18, MUI v5, SCSS modules, react-router 7) and `docs/upgrade-plan-v2.md` (every dependency to its latest major, through ESLint 10). Its "Things to watch" items 15 to 17 (Jest's audit advisories, the Visual C++ runtime, Jest's Babel 7) still apply.
+No plan is in progress. All three are complete: `docs/upgrade-plan.md` (React 18, MUI v5, SCSS modules, react-router 7), `docs/upgrade-plan-v2.md` (every dependency to its latest major, through ESLint 10) and `docs/typescript-plan.md` (`src/` to TypeScript, `propTypes` replaced by types, T-A to T-F). Still open from them: `upgrade-plan-v2.md`'s "Things to watch" items 15 to 17 (Jest's audit advisories, the Visual C++ runtime, Jest's Babel 7) and `typescript-plan.md`'s item 1 (moving to TypeScript 7, its own PR once `typescript-eslint` supports it alone). A multi-PR plan follows the same rules: one PR at a time, each step its own commit validated on its own.
 
 ## Known debt (README TODO)
 
-- The TypeScript conversion (see `docs/typescript-plan.md`).
 - Known bugs, each to be fixed in its own PR: `docs/known-bugs.md`. Add a bug there when you find one you aren't fixing, and remove its entry in the PR that fixes it. A conversion never fixes one.
-- The production bundle is about 583 KiB (`bundle.js` 579 KiB, up from 481 KiB with React 19 and MUI v9), which triggers webpack's size warnings.
+- The production bundle is about 583 KiB (`bundle.js` 579 KiB, 592,769 bytes at 4.3.0; up from 481 KiB with React 19 and MUI v9, then 9,962 bytes smaller after the TypeScript plan removed `propTypes` and `prop-types`), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.

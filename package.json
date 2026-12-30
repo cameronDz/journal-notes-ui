@@ -53,7 +53,6 @@
     "jest-environment-jsdom": "^30.5.2",
     "mini-css-extract-plugin": "^2.10.2",
     "prettier": "^3.10.3",
-    "prop-types": "^15.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.3",
@@ -73,7 +72,6 @@
   },
   "homepage": "https://cameronDz.github.io/journal-notes-ui",
   "license": "MIT",
-  "main": "src/index.js",
   "name": "@nssd/journal-notes-ui",
   "repository": {
     "type": "git",
@@ -92,5 +90,5 @@
     "typecheck": "tsc --noEmit",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "4.2.4"
+  "version": "4.3.0"
 }

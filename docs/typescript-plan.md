@@ -17,14 +17,14 @@ The same rules as `docs/upgrade-plan-v2.md`:
 
 ## Status
 
-| PR  | Steps (one commit each)                                                      | Version | Status    |
-| --- | ---------------------------------------------------------------------------- | ------- | --------- |
-| T-A | A1 TypeScript tooling, no files converted                                    | 4.2.0   | Done      |
-| T-B | B1 note types and schema (`libs/types`), B2 the rest of `libs/`              | 4.2.1   | Done      |
-| T-C | C1 Redux state (`state/`)                                                    | 4.2.2   | Done      |
-| T-D | D1 display components, D2 inputs and filters, D3 nav bar, footer and barrels | 4.2.3   | Done      |
-| T-E | E1 `auth/` and `sections/` except the editors, E2 the editors, E3 entry      | 4.2.4   | In review |
-| T-F | F1 `allowJs` off, `prop-types` removed, lint and docs cleanup                | 4.3.0   | Proposed  |
+| PR  | Steps (one commit each)                                                       | Version | Status    |
+| --- | ----------------------------------------------------------------------------- | ------- | --------- |
+| T-A | A1 TypeScript tooling, no files converted                                     | 4.2.0   | Done      |
+| T-B | B1 note types and schema (`libs/types`), B2 the rest of `libs/`               | 4.2.1   | Done      |
+| T-C | C1 Redux state (`state/`)                                                     | 4.2.2   | Done      |
+| T-D | D1 display components, D2 inputs and filters, D3 nav bar, footer and barrels  | 4.2.3   | Done      |
+| T-E | E1 `auth/` and `sections/` except the editors, E2 the editors, E3 entry       | 4.2.4   | Done      |
+| T-F | F1 `allowJs` off, `prop-types` removed, lint cleanup, F2 `main` removed, docs | 4.3.0   | In review |
 
 T-A adds a language, so it is a minor version. The conversions change no behaviour, so they are patches. T-F removes `prop-types` and JavaScript support from `src/`, so it is a minor.
 
@@ -72,7 +72,7 @@ Proposed; to confirm when this plan is reviewed:
 
 ## Things to watch
 
-1. **TypeScript 7.** Recheck at every PR whether `typescript-eslint` works with TypeScript 7 alone (typescript-eslint#13496) and its native backends are no longer experimental. Then moving is a separate PR after this plan: TypeScript 7 removes every option TypeScript 6.0 deprecates (none is used here, see item 2). Rechecked at T-B, T-C, T-D and T-E (2026-12-30): `typescript-eslint` 8.79.0 is still the latest and requires `typescript >=4.8.4 <6.1.0`, and #13496 is still open. Its parser (`@typescript-eslint/typescript-estree` 8.79.0) lists TypeScript 7.1 only as optional peers for the native backends (`tsrs` and `@typescript/native`), still beside `typescript <6.1.0`.
+1. **TypeScript 7.** Recheck at every PR whether `typescript-eslint` works with TypeScript 7 alone (typescript-eslint#13496) and its native backends are no longer experimental. Then moving is a separate PR after this plan: TypeScript 7 removes every option TypeScript 6.0 deprecates (none is used here, see item 2). Rechecked at T-B, T-C, T-D, T-E and T-F (2026-12-30): `typescript-eslint` 8.79.0 is still the latest and requires `typescript >=4.8.4 <6.1.0`, and #13496 is still open. Its parser (`@typescript-eslint/typescript-estree` 8.79.0) lists TypeScript 7.1 only as optional peers for the native backends (`tsrs` and `@typescript/native`), still beside `typescript <6.1.0`.
 2. **TypeScript 6.0 defaults** (from its release notes): `strict` is true, `module` is `esnext`, `target` is the latest (`es2025`), `types` is `[]` (no automatic `@types` loading, so `tsconfig.json` lists `jest` and `@testing-library/jest-dom`), `rootDir` is the config's directory, `noUncheckedSideEffectImports` is true. Deprecated: `moduleResolution` `node`/`node10` (use `bundler`), `baseUrl`, `target: es5`, `downlevelIteration`, and `esModuleInterop: false`. `dom.iterable` is now part of `dom`.
 3. **Side-effect and asset imports.** `noUncheckedSideEffectImports` checks `import "./x.scss"` style imports. The SCSS modules are imported for their class map (`import styles from "./x.module.scss"`), which needs a declaration: `declare module "*.module.scss" { const classes: Readonly<Record<string, string>>; export default classes; }` in `src/types/assets.d.ts`. Typed class names (`typed-css-modules`) are out of scope.
 4. **`package.json` import.** `appFooter` imports `package.json` whole, which bundles every field. It needs `resolveJsonModule`. Typing it is a chance to import only `version` and `author` (smaller bundle, no email), but that changes the bundle, so it is its own small PR, not part of a conversion.
@@ -152,7 +152,14 @@ Each component: `.jsx` to `.tsx`, a `Props` type (exported when a parent passes 
 
 - Turn off `allowJs`. Remove `prop-types` from `devDependencies`, and the JavaScript-only lint blocks that `src/` no longer needs.
 - Confirm no `propTypes` and no `prop-types` import remain (none since E2, when the package's code left the bundle). Record the bundle size against "Known debt".
-- Update `CLAUDE.md`: drop the `propTypes` rule, the `.jsx` extension rule becomes `.tsx`, and "Known debt" drops the TypeScript conversion.
+- `prop-types` stays installed, as a dependency of MUI, so its modules stay in webpack's graph with no chunks. The lint config drops the `no-restricted-syntax` block for JSX in `.js` and `.mjs` files, and the `.jsx` extensions: espree parses `.js` and `.mjs` without JSX, so JSX there is a parse error.
+- `bundle.js` changes only in the bundled `package.json` (`appFooter` imports it whole): 23 bytes smaller without the `prop-types` entry. Built with `master`'s `package.json`, F1's bundle is byte-identical to `master`'s.
+- `docs/known-bugs.md` records the `Array.isArray` typing gap for `readonly` arrays (found in E2), with its fix for its own PR.
+
+### F2: `main` removed from `package.json`
+
+- `"main": "src/index.js"` is unused (this is an app, not a library, and webpack has its own entry) and points to a file E3 removed. Removing it shrinks the bundled `package.json` by its 22 bytes.
+- Update `CLAUDE.md`: drop the `propTypes` rule and the `allowJs` mentions, `.tsx` is the only place for JSX in `src/`, and "Known debt" drops the TypeScript conversion and records the bundle size.
 
 ## Not in this plan
 

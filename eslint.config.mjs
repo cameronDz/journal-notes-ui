@@ -20,15 +20,12 @@ export default [
     ignores: ["dist/", "src/assets/", "**/*.html"],
   },
   {
-    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
+    files: ["**/*.{js,mjs,ts,tsx}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      parserOptions: {
-        ecmaFeatures: {
-          jsx: true,
-        },
-      },
+      // JSX belongs in .tsx files: espree parses .js and .mjs without it, so
+      // JSX there is a parse error. typescript-eslint parses .tsx with JSX.
       globals: {
         ...globals.browser,
       },
@@ -40,13 +37,13 @@ export default [
       prettier,
     },
     settings: {
-      "import-x/extensions": [".js", ".jsx", ".mjs", ".ts", ".tsx"],
+      "import-x/extensions": [".js", ".mjs", ".ts", ".tsx"],
       "import-x/parsers": {
         "@typescript-eslint/parser": [".ts", ".tsx"],
       },
       "import-x/resolver-next": [
         createNodeResolver({
-          extensions: [".js", ".jsx", ".ts", ".tsx", ".json"],
+          extensions: [".js", ".ts", ".tsx", ".json"],
         }),
       ],
     },
@@ -123,19 +120,7 @@ export default [
     },
   },
   {
-    files: ["**/*.{js,mjs}"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "JSXElement, JSXFragment",
-          message: "Put JSX in a .jsx or .tsx file.",
-        },
-      ],
-    },
-  },
-  {
-    files: ["**/*.test.{js,jsx,ts,tsx}", "**/__tests__/**/*.{js,jsx,ts,tsx}"],
+    files: ["**/*.test.{ts,tsx}", "**/__tests__/**/*.{ts,tsx}"],
     languageOptions: {
       globals: {
         ...globals.jest,
