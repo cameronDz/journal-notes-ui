@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.2 2026-12-30]
+
+TypeScript plan, PR T-C (`state/`). Types only: no runtime value changes.
+
+### Changed
+
+- C1: `state/` to TypeScript. Each `types.ts` keeps its action type constants and exports an action union (`AuthAction`, `EditorAction`, `NotesAction`). Each reducer is a Redux `Reducer<State, Action>` with a state type (`AuthState`, `EditorState`, `NotesState`), so its `switch` is checked. Thunk creators return `AppThunk<R>` (redux-thunk's `ThunkAction`). `state/store.ts` exports `RootState`, `AppAction`, `AppDispatch` (`ThunkDispatch`) and `AppThunk`
+- API responses are typed as envelopes with `unknown` leaves and narrowed by the existing checks. The three places where an unchecked note, list of notes or list of IDs enters typed state are marked with `@ts-expect-error`, as are the reducers' unused `null` defaults and the `{}` fallback for a `null` state
+- The types found more bugs: `isProcessingNote` is never set, the editors read a missing `state.editor.isLoadingIndex`, `fetchArticles` ignores its abort `signal`, and `GET_NOTES_ALL_ERROR` sends `err` where the reducer reads `error`. Each is for its own PR. CLAUDE.md records how T-D will type `connect` with `ConnectedProps` and `RootState`
+- Known bugs move from `docs/typescript-plan.md` item 13 to a new `docs/known-bugs.md`, grouped by area, which outlives the plan. CLAUDE.md's "Known debt" and the README TODO list point to it
+- ESLint: `no-undef` is off for `.ts` and `.tsx`. tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`
+- The converted files are lint-clean: their 139 `indent` errors (Prettier's indented `switch` bodies) are gone. `pnpm lint` goes from 195 problems (146 errors, 49 warnings) to 56 (7 errors, 49 warnings)
+- `bundle.js`, `bundle.css` and `bundle.js.LICENSE.txt` are byte-identical to 4.2.1 apart from the version string. Every `state/` module compiles to the same code as before once comments are dropped
+- `pnpm audit` is unchanged at 21 advisories (same IDs), and `pnpm peers check` still reports only Jest's Babel 7 syntax plugins. TypeScript stays at 6.0.3 (`typescript-eslint` 8.79.0 still requires `<6.1.0`, typescript-eslint#13496 still open), and Jest 30.5.2 is still the latest
+
 ## [4.2.1 2026-12-29]
 
 TypeScript plan, PR T-B (`libs/`). Types only: no runtime value changes.

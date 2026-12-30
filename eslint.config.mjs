@@ -112,6 +112,9 @@ export default [
       // Prettier indents `case` inside `switch`, which `indent` (SwitchCase
       // 0) rejects. prettier/prettier already checks indentation.
       indent: "off",
+      // tsc reports undefined names, and no-undef doesn't know TypeScript's
+      // DOM types (RequestInit), as typescript-eslint's docs explain.
+      "no-undef": "off",
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",

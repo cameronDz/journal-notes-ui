@@ -12,6 +12,7 @@ The app will be available at: `https://cameronDz.github.io/journal-notes-ui/`
 - [ ] Move types to API/storage
 - [ ] Move large dependencies (react-dom, material-ui) to assets S3 bucket
 - [ ] Fix sort options on mobile/tablet view
+- [ ] Fix the bugs listed in [docs/known-bugs.md](docs/known-bugs.md)
 - [x] Create notes-access-api for enforcing auth at API level
 - [x] Add page routing
   - [x] Set "src="/bundle.js" to not include "/"

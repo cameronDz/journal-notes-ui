@@ -1,0 +1,25 @@
+# Known bugs
+
+Bugs found but not yet fixed. Most were found by the TypeScript conversion (`docs/typescript-plan.md`), where typing a file shows code that doesn't do what it seems to.
+
+- **A conversion never fixes a bug.** Fixing one changes behaviour, so each fix is its own PR (a patch version), which removes its entry here.
+- **Until then, the code is marked** with `// @ts-expect-error -- <reason>`, or typed as it behaves, and the reason points here.
+- **Add a bug** under its area with where it is, what goes wrong, and when it was found (the plan step, such as T-C).
+
+## Libraries (`src/libs/`)
+
+- **`isValidDate(null)` throws** (`libs/date.ts`). `typeof null` is `"object"`, so it calls `null.getTime()`, though its default argument is `null`. Every caller passes a `Date`. Found in T-B.
+- **`latestArticle` throws on `null` entries** (`libs/latestArticle.ts`). When both notes compared are falsy, it reads `prev.createdDate`. It is typed to take notes, not `null`. Found in T-B.
+- **`journalForms[journalTypes.NONE]` is `undefined`** (`libs/types.ts`). `journalTypes.NONE` is `""`, but the matching form's key is `NONE`. The editors read it with `?.`. Indexing `journalForms` with a `JournalType` is a type error until it is narrowed to a `NoteJournalType`. Found in T-B.
+- **Video game notes are saved as articles** (`libs/types.ts`). The VIDEO_GAME form's `journalType` input defaults to `ARTICLE`. Found in T-B.
+- **The PERSONAL_INTERVIEW form is named "Online Video"** (`libs/types.ts`). Found in T-B.
+- **`sortByCreatedDate` uses `""` for missing notes** (`libs/sorts.ts`). It works (`"".createdDate` is `undefined`) but doesn't fit the type. Found in T-B.
+
+## Redux state (`src/state/`)
+
+- **`isProcessingNote` is never `true`** (`state/editor/actions.ts`, `upsertNote`). Nothing dispatches `UPSERT_NOTE_START`. When an existing note is saved (no index update), the editors clear the form as soon as saving starts instead of when the upload finishes, and don't disable the form during the upload. Found in T-C.
+- **`state.editor.isLoadingIndex` doesn't exist** (`sections/editor/editorSection.jsx`, `editorSectionV2.jsx` and `sections/tabs/navTabs.jsx`, in `mapStateToProps`). The editor state has no `isLoadingIndex`, so these reads are always `undefined`. The editor's `GET_INDEX_*` action types are neither dispatched nor reduced. Typing those components' `mapStateToProps` (T-D, T-E) will flag the reads. Found in T-C.
+- **Aborting the notes fetch does nothing** (`state/notes/actions.ts`, `fetchArticles`). It never passes its `signal` to `fetch`, nor to `fetchEntireListPayload`, so `appContainer`'s `abortCtrlFetchAll.abort()` cancels nothing. Found in T-C.
+- **`GET_NOTES_ALL_ERROR` loses its error** (`state/notes/actions.ts` and `reducer.ts`). The action carries the error as `err`, but the reducer reads `action.error`, so `errorNotes` would always be `"GENERAL ERROR"`. That outer `catch` runs only if a `dispatch` throws: each batch's fetch errors are caught and logged inside the loop. Found in T-C.
+- **The `UPSERT_NOTE_*` action types start with a space** (`state/editor/types.ts`, for example `" UPSERT_NOTE_COMPLETED"`). Harmless, since they are still unique. Found in T-C.
+- **Data from the storage API isn't checked** (`docs/typescript-plan.md`, item 5). Notes and note IDs are trusted to have the right shape. The three places where they enter typed state (`getNote`'s note in `state/editor/actions.ts`, and `fetchArticles`' index and `fetchEntireListPayload`'s list in `state/notes/actions.ts`) are marked with `@ts-expect-error`. Found in T-C.

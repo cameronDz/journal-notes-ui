@@ -1,6 +1,19 @@
+import type { Reducer } from "redux";
+import type { Note } from "../../libs/types";
 import * as types from "./types";
+import type { EditorAction } from "./types";
 
-const initialState = {
+type EditorState = {
+  errorLoadNote: unknown;
+  errorProcessIndex: unknown;
+  errorProcessNote: unknown;
+  isLoadingNote: boolean;
+  isProcessingIndex: boolean;
+  isProcessingNote: boolean;
+  note: Note | null;
+};
+
+const initialState: EditorState = {
   errorLoadNote: null,
   errorProcessIndex: null,
   errorProcessNote: null,
@@ -10,7 +23,14 @@ const initialState = {
   note: null,
 };
 
-const reducer = (state = initialState, action = null) => {
+// @ts-expect-error -- the {} fallback for a null state gives newState a partial
+// type. Redux never passes null, and the default argument covers undefined.
+const reducer: Reducer<EditorState, EditorAction> = (
+  state = initialState,
+  // @ts-expect-error -- Redux always passes an action, so the null default is
+  // never used.
+  action = null,
+) => {
   let newState;
   switch (action?.type) {
     /* fetch latest index from data storage */
