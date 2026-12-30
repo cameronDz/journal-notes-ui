@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 TypeScript plan, PR T-F (cleanup), the last PR of the plan. `src/` is all TypeScript, and the plan is complete.
 
+### Added
+
+- `docs/future-features-backlog.md`: planned work, including enabling a list field's Add button as soon as its text field has text
+
 ### Changed
 
 - F1: `tsconfig.json` turns off `allowJs`. The lint config drops the `no-restricted-syntax` block that flagged JSX in `.js` and `.mjs` files, and the `.jsx` extensions (only `src/` had `.jsx` files). espree now parses `.js` and `.mjs` without JSX, so JSX there is a parse error. `pnpm lint` is unchanged at 49 warnings and 0 errors, with the same problems in each file, and passes; `scripts/`, `smoke/` and the root config files lint clean
