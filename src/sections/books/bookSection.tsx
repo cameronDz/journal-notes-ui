@@ -163,7 +163,7 @@ const BookSection = ({
                   bookSource={meta[bookId].bookSource}
                   pageCount={meta[bookId].pageCount}
                   // @ts-expect-error -- meta never copies publishDate, so it
-                  // is always undefined (docs/known-bugs.md).
+                  // is always undefined (BACKLOG.md).
                   publishDate={meta[bookId].publishDate}
                   publisher={meta[bookId].publisher}
                   title={meta[bookId].title}
@@ -179,7 +179,7 @@ const BookSection = ({
                   }) as BookNote;
                   return data.resources?.map((res, idx) => {
                     // @ts-expect-error -- resource entries have no id, so the
-                    // key is always the index (docs/known-bugs.md).
+                    // key is always the index (BACKLOG.md).
                     return <li key={res.id || idx}>{res.resource}</li>;
                   });
                 })}

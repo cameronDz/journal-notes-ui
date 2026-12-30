@@ -48,10 +48,10 @@ const LandingSection = ({
   };
 
   // @ts-expect-error -- landingText has no noArticles key (it is
-  // textNoArticles), so this text is undefined (docs/known-bugs.md).
+  // textNoArticles), so this text is undefined (BACKLOG.md).
   const text = isLoading ? landingText.loading : landingText.noArticles;
   // @ts-expect-error -- with no notes, note is {} and an empty ArticleCard is
-  // shown (docs/known-bugs.md).
+  // shown (BACKLOG.md).
   const note: Note = latestArticle(notes) || {};
   return (
     <Fragment>
@@ -59,7 +59,7 @@ const LandingSection = ({
       <div>
         {
           // @ts-expect-error -- landingText has no overview key (it is
-          // textOverview), so nothing is shown (docs/known-bugs.md).
+          // textOverview), so nothing is shown (BACKLOG.md).
           landingText.overview
         }
       </div>

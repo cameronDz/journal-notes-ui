@@ -175,7 +175,7 @@ const NavTabs = ({
 
 const mapStateToProps = (state: RootState) => ({
   // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
-  // always undefined (docs/known-bugs.md).
+  // always undefined (BACKLOG.md).
   isLoadingEditIndex: state.editor.isLoadingIndex as boolean | undefined,
   isLoadingEditNote: state.editor.isLoadingNote,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
