@@ -6,7 +6,7 @@ import { defaultUniqueArray } from "../../libs/defaults";
 import type { Note } from "../../libs/types";
 
 // fetchArticles never passes the signal to fetch, so aborting it does nothing
-// (plan item 13).
+// (docs/known-bugs.md).
 type FetchConfig = { limit?: boolean; signal?: AbortSignal };
 type EventType =
   typeof _types.GET_NOTES_ALL_START | typeof _types.GET_NOTE_INDEX_START;

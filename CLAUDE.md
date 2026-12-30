@@ -91,12 +91,12 @@ Conventions:
 - **`import type`** for imports used only as types (`verbatimModuleSyntax` requires it), for example `import type { ReactNode } from "react"`.
 - **No `any`** without a comment that says why; prefer `unknown` and narrowing. No `@ts-ignore`; `@ts-expect-error` only with a reason.
 - **Domain types** live in `libs/types.ts`: `JournalType` and the other unions next to their `const` objects, the form schema (`FormInput`, `JournalForm`) and `Note`, a union of one type per journal type with every field optional but `id` and `journalType`. `defaults` and `handleFunction` are generic, so they keep their argument's type.
-- **JavaScript defaults that don't fit a type** (`new Date(null)`, a `""` default for an object) are marked with `@ts-expect-error` and a reason, not changed: changing them changes behaviour. `docs/typescript-plan.md` item 13 lists the bugs found this way.
+- **JavaScript defaults that don't fit a type** (`new Date(null)`, a `""` default for an object) are marked with `@ts-expect-error` and a reason, not changed: changing them changes behaviour. `docs/known-bugs.md` lists the bugs found this way.
 - **SCSS modules** are typed by `src/types/assets.d.ts`: `import styles from "./x.module.scss"` gives a `Readonly<Record<string, string>>`, so class names aren't checked.
 - `lib` is `es2023` and `dom`: Babel doesn't polyfill, and the `browserslist` (Chrome 117, Safari 17) lacks newer APIs such as `Promise.withResolvers`, `Object.groupBy` and the ES2025 `Set` methods.
 - `types` lists `jest` and `@testing-library/jest-dom`, since TypeScript 6.0 loads no `@types` package by default. Add a package there only if converted code needs its global types.
 - **Redux types** (`state/`, T-C). Each `state/*/types.ts` keeps its `export const X = "X"` action types and exports an action union (`AuthAction`, `EditorAction`, `NotesAction`); add a member when you add an action. Each reducer is a Redux `Reducer<State, Action>`, so its `switch` is checked against the union. `state/store.ts` exports `RootState`, `AppAction`, `AppDispatch` (a `ThunkDispatch`) and `AppThunk<R>` (a `ThunkAction`); a thunk creator returns `AppThunk<R>`, where `R` is what the thunk returns (`Promise<void>` for the async ones). Plain action creators declare their return type (`(): AuthAction`), or the `type` literal widens to `string`.
-- **API responses are `unknown` until checked.** `response.json()` returns `any`, so annotate the result as an envelope with `unknown` leaves (`const data: { payload?: unknown } | null = await response.json()`) and let the existing runtime checks narrow it. Where nothing checks it (a note, a list of notes or IDs), `@ts-expect-error` marks where it enters typed state (`docs/typescript-plan.md`, item 13). Don't cast it to `Note`.
+- **API responses are `unknown` until checked.** `response.json()` returns `any`, so annotate the result as an envelope with `unknown` leaves (`const data: { payload?: unknown } | null = await response.json()`) and let the existing runtime checks narrow it. Where nothing checks it (a note, a list of notes or IDs), `@ts-expect-error` marks where it enters typed state (`docs/known-bugs.md`). Don't cast it to `Note`.
 - **Typing `connect`** (T-D, T-E): `mapStateToProps = (state: RootState) => ({ ... })`, `mapDispatchToProps` stays an object of action creators, `const connector = connect(mapStateToProps, mapDispatchToProps)`, and the component's props are `ConnectedProps<typeof connector>` plus its own props. react-redux turns each thunk creator into a function that returns the thunk's result. Components need neither `AppDispatch` nor typed hooks.
 
 ### Note types and form schema
@@ -142,5 +142,6 @@ Both upgrade plans are complete: `docs/upgrade-plan.md` (React 18, MUI v5, SCSS 
 ## Known debt (README TODO)
 
 - The TypeScript conversion (see `docs/typescript-plan.md`).
+- Known bugs, each to be fixed in its own PR: `docs/known-bugs.md`. Add a bug there when you find one you aren't fixing, and remove its entry in the PR that fixes it. A conversion never fixes one.
 - The production bundle is about 595 KiB (`bundle.js` 589 KiB, up from 481 KiB with React 19 and MUI v9), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.
