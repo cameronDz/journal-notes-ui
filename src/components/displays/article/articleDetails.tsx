@@ -1,17 +1,17 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
 import { hasItems } from "../../../libs/arrays";
+import type { ListEntry } from "../../../libs/types";
 import ListBulletpoints from "../listBulletpoints";
 import SectionHeader from "../sectionHeader";
 import TagsDisplay from "../tagsDisplay";
 
-const propTypes = {
-  comments: PropType.array,
-  definitions: PropType.array,
-  quotes: PropType.array,
-  resources: PropType.array,
-  tags: PropType.array,
-  terms: PropType.array,
+type Props = {
+  comments?: ListEntry<"comment">[];
+  definitions?: ListEntry<"definition">[];
+  quotes?: ListEntry<"quote">[];
+  resources?: ListEntry<"resource">[];
+  tags?: string[];
+  terms?: ListEntry<"term">[];
 };
 const textNoContent = "No Comment or Quote content to display.";
 const ArticleDetails = ({
@@ -21,7 +21,7 @@ const ArticleDetails = ({
   resources = [],
   tags = [],
   terms = [],
-}) => {
+}: Props) => {
   return (
     <Fragment>
       <ListBulletpoints keyName="comment" points={comments} title="Comments" />
@@ -48,5 +48,5 @@ const ArticleDetails = ({
   );
 };
 
-ArticleDetails.propTypes = propTypes;
+export type { Props };
 export default ArticleDetails;

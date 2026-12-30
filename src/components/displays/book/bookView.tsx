@@ -1,19 +1,22 @@
 import { Fragment } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { getDateDisplay } from "../../../libs/date";
+import type { BookNote } from "../../../libs/types";
 import BookLists from "./bookLists";
 import BookTitleSection from "./bookTitleSection";
-import { propTypesBookV1 } from "./types";
 import styles from "./bookView.module.scss";
 
-const propTypes = {
-  isChild: PropType.bool,
-  note: PropType.shape(propTypesBookV1),
-  showFull: PropType.bool,
+type Props = {
+  isChild?: boolean;
+  note?: BookNote | null;
+  showFull?: boolean;
 };
 
-const BookView = ({ isChild = false, note = null, showFull = false }) => {
+const BookView = ({
+  isChild = false,
+  note = null,
+  showFull = false,
+}: Props) => {
   const sessionClass = !isChild && styles.bookSessionDescription;
   return (
     !!note && (
@@ -59,5 +62,5 @@ const BookView = ({ isChild = false, note = null, showFull = false }) => {
   );
 };
 
-BookView.propTypes = propTypes;
+export type { Props };
 export default BookView;

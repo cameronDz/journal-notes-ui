@@ -1,16 +1,15 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
 import styles from "./tagsDisplay.module.scss";
 
-const includeComma = (index, length) => {
+const includeComma = (index: number, length: number) => {
   return length > 1 && index !== length - 1 ? ", " : "";
 };
 
-const renderTags = (tags, length) => {
+const renderTags = (tags: readonly string[], length: number) => {
   if (length <= 0) {
     return "No associated tags.";
   }
-  const renderTag = (key, index) =>
+  const renderTag = (key: string, index: number) =>
     !!key && (
       <Fragment key={index}>
         {key}
@@ -20,8 +19,8 @@ const renderTags = (tags, length) => {
   return tags.map(renderTag);
 };
 
-const propTypes = { tags: PropType.arrayOf(PropType.string) };
-const TagsDisplay = ({ tags = [] }) => {
+type Props = { tags?: readonly string[] };
+const TagsDisplay = ({ tags = [] }: Props) => {
   const length = Array.isArray(tags) ? tags.length : -1;
   return (
     <p>
@@ -32,5 +31,5 @@ const TagsDisplay = ({ tags = [] }) => {
   );
 };
 
-TagsDisplay.propTypes = propTypes;
+export type { Props };
 export default TagsDisplay;

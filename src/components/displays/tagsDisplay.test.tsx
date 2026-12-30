@@ -9,7 +9,7 @@ describe("# TagsDisplay tests", () => {
   });
 
   it("## 02 - empty tags array, show not content", async () => {
-    const tags = [];
+    const tags: string[] = [];
     render(<TagsDisplay tags={tags} />);
     const expected = "No associated tags.";
     expect(await screen.findByText(expected)).toBeInTheDocument();
