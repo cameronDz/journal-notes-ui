@@ -23,6 +23,7 @@ describe("default lib", () => {
     it("#03 pass string, return empty object", () => {
       const value = "dog";
       const expected = {};
+      // @ts-expect-error -- a non-object, to test the runtime guard
       const actual = defaultEmptyObject(value);
       expect(actual).toEqual(expected);
     });
@@ -147,41 +148,44 @@ describe("default lib", () => {
 
   describe("defaultUniqueArray", () => {
     it("#01 pass nothing, return empty array", () => {
-      const expected = [];
+      const expected: unknown[] = [];
       const actual = defaultUniqueArray();
       expect(actual).toEqual(expected);
     });
 
     it("#02 pass null, return empty array", () => {
       const value = null;
-      const expected = [];
+      const expected: unknown[] = [];
       const actual = defaultUniqueArray(value);
       expect(actual).toEqual(expected);
     });
 
     it("#03 pass NaN, return empty array", () => {
       const value = NaN;
-      const expected = [];
+      const expected: unknown[] = [];
+      // @ts-expect-error -- a non-array, to test the runtime guard
       const actual = defaultUniqueArray(value);
       expect(actual).toEqual(expected);
     });
 
     it("#04 pass empty string, return empty array", () => {
       const value = "";
-      const expected = [];
+      const expected: unknown[] = [];
+      // @ts-expect-error -- a non-array, to test the runtime guard
       const actual = defaultUniqueArray(value);
       expect(actual).toEqual(expected);
     });
 
     it("#05 pass number, return empty array", () => {
       const value = 9873;
-      const expected = [];
+      const expected: unknown[] = [];
+      // @ts-expect-error -- a non-array, to test the runtime guard
       const actual = defaultUniqueArray(value);
       expect(actual).toEqual(expected);
     });
 
     it("#06 pass empty array, return empty array", () => {
-      const expected = [];
+      const expected: unknown[] = [];
       const actual = defaultUniqueArray(expected);
       expect(actual).toEqual(expected);
     });

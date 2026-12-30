@@ -109,6 +109,9 @@ export default [
       ...eslintReact.configs["recommended-typescript"].rules,
       ...eslintReactHooksCopiesOff,
       "import-x/named": "off",
+      // Prettier indents `case` inside `switch`, which `indent` (SwitchCase
+      // 0) rejects. prettier/prettier already checks indentation.
+      indent: "off",
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",

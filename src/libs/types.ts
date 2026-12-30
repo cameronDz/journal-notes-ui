@@ -5,7 +5,7 @@ const dateTypes = {
   MM_YYYY: "MM_YYYY",
   MMMM_YYYY: "MMMM_YYYY",
   YYYY: "YYYY",
-};
+} as const;
 
 const generationTypes = {
   NONE: "",
@@ -17,13 +17,13 @@ const generationTypes = {
   NULL: "NULL",
   PRESET: "PRESET",
   UUID: "UUID",
-};
+} as const;
 
 const generateOnTypes = {
   NONE: "",
   CREATE: "CREATE",
   UPDATE: "UPDATE",
-};
+} as const;
 
 const inputTypes = {
   NONE: "",
@@ -35,7 +35,7 @@ const inputTypes = {
   TEXT_AREA: "TEXT_AREA",
   TEXT_AREA_LIST: "TEXT_AREA_LIST",
   TIME_FIELD: "TIME_FIELD",
-};
+} as const;
 
 const journalTypes = {
   NONE: "",
@@ -47,9 +47,201 @@ const journalTypes = {
   PODCAST: "PODCAST",
   VIDEO_GAME: "VIDEO_GAME",
   ONLINE_VIDEO: "ONLINE_VIDEO",
+} as const;
+
+type ValueOf<T> = T[keyof T];
+
+type DateType = ValueOf<typeof dateTypes>;
+type GenerationType = ValueOf<typeof generationTypes>;
+type GenerateOnType = ValueOf<typeof generateOnTypes>;
+type InputType = ValueOf<typeof inputTypes>;
+type JournalType = ValueOf<typeof journalTypes>;
+type NoteJournalType = Exclude<JournalType, typeof journalTypes.NONE>;
+
+type ListOptions = {
+  isTrimmed?: boolean;
+  isUniqueSimpleList?: boolean;
+  isWhitespaceReplaced?: boolean;
 };
 
-const defaultInputs = [
+type FormInput = {
+  defaultValue?: string;
+  elementName?: string;
+  format?: DateType;
+  generateOn?: GenerateOnType;
+  generationType: GenerationType;
+  inputType: InputType;
+  isHidden?: boolean;
+  name: string;
+  options?: ListOptions;
+  title: string;
+};
+
+type JournalForm = {
+  inputs: readonly FormInput[];
+  name: string;
+};
+
+type JournalForms = { NONE: { inputs?: undefined; name?: undefined } } & Record<
+  NoteJournalType,
+  JournalForm
+>;
+
+// Notes are stored with the shape of their type's `_version` when saved, and
+// come from the API unchecked, so every field but `id` and `journalType` may
+// be missing.
+type ListEntry<K extends string> = {
+  createDate?: Date | string;
+} & Partial<Record<K, string>>;
+
+type NoteBase = {
+  _version?: string;
+  createdDate?: string;
+  createdTime?: string;
+  id: string;
+  tags?: string[];
+  updatedDate?: string;
+  updatedTime?: string;
+};
+
+type ArticleNote = NoteBase & {
+  author?: string;
+  comments?: ListEntry<"comment">[];
+  definitions?: ListEntry<"definition">[];
+  description?: string;
+  journalType: typeof journalTypes.ARTICLE;
+  publishDate?: string;
+  publisher?: string;
+  quotes?: ListEntry<"quote">[];
+  readDate?: string;
+  title?: string;
+  url?: string;
+  volumePages?: string;
+};
+
+type AudioBookNote = NoteBase & {
+  author?: string;
+  bookDescription?: string;
+  chapterCount?: string;
+  comments?: ListEntry<"comment">[];
+  endChapter?: string;
+  endTimestamp?: string;
+  journalType: typeof journalTypes.AUDIO_BOOK;
+  publishDate?: string;
+  publisher?: string;
+  quotes?: ListEntry<"quote">[];
+  readDate?: string;
+  readDescription?: string;
+  readTime?: string;
+  startChapter?: string;
+  startTimestamp?: string;
+  title?: string;
+  totalTime?: string;
+};
+
+type BookNote = NoteBase & {
+  author?: string;
+  bookDescription?: string;
+  bookId?: string;
+  bookSource?: string;
+  comments?: ListEntry<"comment">[];
+  definitions?: ListEntry<"definition">[];
+  endPage?: string;
+  journalType: typeof journalTypes.BOOK;
+  pageCount?: string;
+  publishDate?: string;
+  publisher?: string;
+  quotes?: ListEntry<"quote">[];
+  readDate?: string;
+  readDescription?: string;
+  readTime?: string;
+  resources?: ListEntry<"resource">[];
+  startPage?: string;
+  title?: string;
+};
+
+type OnlineVideoNote = NoteBase & {
+  broadcastDate?: string;
+  comments?: ListEntry<"comment">[];
+  description?: string;
+  journalType: typeof journalTypes.ONLINE_VIDEO;
+  name?: string;
+  personalSource?: string;
+  sourceName?: string;
+  sourceUrl?: string;
+  timestamps?: ListEntry<"timestamp">[];
+  watchDate?: string;
+};
+
+type PaperNote = NoteBase & {
+  author?: string;
+  comments?: ListEntry<"comment">[];
+  definitions?: ListEntry<"definition">[];
+  description?: string;
+  journalType: typeof journalTypes.PAPER;
+  publishDate?: string;
+  publisher?: string;
+  quotes?: ListEntry<"quote">[];
+  readDate?: string;
+  resource?: ListEntry<"resource">[];
+  terms?: ListEntry<"term">[];
+  title?: string;
+  url?: string;
+  volumePages?: string;
+};
+
+type PersonalInterviewNote = NoteBase & {
+  comments?: ListEntry<"comment">[];
+  context?: string;
+  interviewDate?: string;
+  interviewee?: string;
+  interviewer?: string;
+  interviewTimeframe?: string;
+  journalType: typeof journalTypes.PERSONAL_INTERVIEW;
+  quotes?: ListEntry<"quote">[];
+  suggestedResources?: ListEntry<"resources">[];
+};
+
+type PodcastNote = NoteBase & {
+  broadcastDate?: string;
+  comments?: ListEntry<"comment">[];
+  description?: string;
+  guests?: ListEntry<"guest">[];
+  host?: string;
+  journalType: typeof journalTypes.PODCAST;
+  personalSource?: string;
+  subtitle?: string;
+  timestamps?: ListEntry<"timestamp">[];
+  title?: string;
+  url?: string;
+  watchDate?: string;
+};
+
+// The VIDEO_GAME form's journalType input defaults to ARTICLE, so notes made
+// with it are saved as ARTICLE with these fields.
+type VideoGameNote = NoteBase & {
+  description?: string;
+  journalType: typeof journalTypes.VIDEO_GAME;
+  name?: string;
+  playDuration?: string;
+  playedDate?: string;
+  plotComments?: ListEntry<"comment">[];
+  plotSynopsis?: string;
+  system?: string;
+  timePlayed?: string;
+};
+
+type Note =
+  | ArticleNote
+  | AudioBookNote
+  | BookNote
+  | OnlineVideoNote
+  | PaperNote
+  | PersonalInterviewNote
+  | PodcastNote
+  | VideoGameNote;
+
+const defaultInputs: FormInput[] = [
   {
     generateOn: generateOnTypes.CREATE,
     generationType: generationTypes.UUID,
@@ -91,7 +283,7 @@ const defaultInputs = [
   },
 ];
 
-const journalForms = {
+const journalForms: JournalForms = {
   NONE: {},
   ARTICLE: {
     inputs: [
@@ -948,3 +1140,24 @@ const journalForms = {
 };
 
 export { generationTypes, inputTypes, journalForms, journalTypes };
+export type {
+  ArticleNote,
+  AudioBookNote,
+  BookNote,
+  DateType,
+  FormInput,
+  GenerateOnType,
+  GenerationType,
+  InputType,
+  JournalForm,
+  JournalType,
+  ListEntry,
+  ListOptions,
+  Note,
+  NoteJournalType,
+  OnlineVideoNote,
+  PaperNote,
+  PersonalInterviewNote,
+  PodcastNote,
+  VideoGameNote,
+};

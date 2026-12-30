@@ -19,8 +19,8 @@ The same rules as `docs/upgrade-plan-v2.md`:
 
 | PR  | Steps (one commit each)                                                      | Version | Status    |
 | --- | ---------------------------------------------------------------------------- | ------- | --------- |
-| T-A | A1 TypeScript tooling, no files converted                                    | 4.2.0   | In review |
-| T-B | B1 note types and schema (`libs/types`), B2 the rest of `libs/`              | 4.2.1   | Proposed  |
+| T-A | A1 TypeScript tooling, no files converted                                    | 4.2.0   | Done      |
+| T-B | B1 note types and schema (`libs/types`), B2 the rest of `libs/`              | 4.2.1   | In review |
 | T-C | C1 Redux state (`state/`)                                                    | 4.2.2   | Proposed  |
 | T-D | D1 display components, D2 inputs and filters, D3 nav bar, footer and barrels | 4.2.3   | Proposed  |
 | T-E | E1 `auth/` and `sections/` except the editors, E2 the editors, E3 entry      | 4.2.4   | Proposed  |
@@ -83,7 +83,14 @@ Proposed; to confirm when this plan is reviewed:
 9. **jest-dom types.** `@testing-library/jest-dom` 8 ships its own types; listing it in `types` adds the matchers to `expect`. Its `vitest` peer is optional and irrelevant here.
 10. **Bundle changes.** Type-only changes leave modules identical. Removing `propTypes` shrinks modules, and removing `prop-types` at the end shrinks the bundle (part of the 589 KiB "Known debt"). Record the size at each PR.
 11. **Lint for TypeScript.** `typescript-eslint`'s parser for `.ts` and `.tsx`, `@eslint-react`'s `recommended-typescript` config, and import-x's resolver with `.ts` and `.tsx` extensions. Type-aware lint rules (`recommended-type-checked`) are out of scope: they slow lint and add to a backlog nobody runs in CI.
-12. **The lint backlog moves with the files.** Converted files must pass lint (the rule for changed files), so each conversion also fixes the existing `indent` and `quotes` errors in the files it touches. That is mechanical (Prettier's style), not a behaviour change. The React Compiler warnings stay warnings.
+12. **The lint backlog moves with the files.** Converted files must pass lint (the rule for changed files), so each conversion also fixes the existing `indent` and `quotes` errors in the files it touches. That is mechanical (Prettier's style), not a behaviour change. The React Compiler warnings stay warnings. `indent` is off for `.ts` and `.tsx` (T-B): its `SwitchCase: 0` rejects Prettier's indented `case` lines, so no file with a `switch` could pass both, and `prettier/prettier` already checks indentation. That conflict is 143 of the 146 errors left in `pnpm lint` after T-B.
+13. **Bugs the types found (T-B).** Fixing these changes behaviour, so each is its own PR, not part of a conversion. Until then the code is marked with `@ts-expect-error` and a reason, or typed as it behaves:
+    - `isValidDate(null)` throws (`typeof null` is `"object"`), though its default argument is `null`. Every caller passes a `Date`.
+    - `latestArticle` reads `prev.createdDate` when both notes compared are falsy, which throws on `null` entries. It is typed to take notes, not `null`.
+    - `journalTypes.NONE` is `""`, but the matching form's key is `NONE`, so `journalForms[""]` is `undefined` (the editors read it with `?.`). Indexing `journalForms` with a `JournalType` is a type error until it is narrowed to a `NoteJournalType`.
+    - The VIDEO_GAME form's `journalType` input defaults to `ARTICLE`, so video game notes are saved as articles. The PERSONAL_INTERVIEW form is named "Online Video".
+    - `sortByCreatedDate`'s `""` defaults stand in for missing notes. They work (`"".createdDate` is `undefined`) but don't fit the type.
+14. **Babel 8 parses JSX in every file `preset-react` applies to.** `@babel/plugin-syntax-jsx` 8 always adds the `jsx` parser plugin (Babel 7 skipped it when `typescript` was on), and `preset-typescript` 8 dropped `isTSX`/`allExtensions`. A generic arrow function (`<T>(x: T) => x`) in a `.ts` file then fails to parse in webpack and Jest, while `tsc` accepts it. `.babelrc` applies `preset-react` to every file except `.ts` (T-B).
 
 ## PR T-A: TypeScript tooling (4.2.0)
 

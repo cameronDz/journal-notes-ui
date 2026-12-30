@@ -17,8 +17,10 @@ const getFullTimeStampString = () => {
  * @param {*} dateString string value of UTC date as "YYYY-MM-DD"
  * @returns UTC display of date as "MMMM DD, YYYY"
  */
-const getDateDisplay = (dateString = null) => {
+const getDateDisplay = (dateString: string | null = null) => {
   let display = "";
+  // @ts-expect-error -- new Date(null) is the epoch; the dateString check below
+  // discards it.
   const date = new Date(dateString);
   if (dateString && isValidDate(date)) {
     const year = date.getUTCFullYear();
@@ -29,31 +31,35 @@ const getDateDisplay = (dateString = null) => {
   return display;
 };
 
-const getYear = (date) => {
+const getYear = (date: Date) => {
   return date.getFullYear();
 };
 
-const getMonth = (date) => {
+const getMonth = (date: Date) => {
   return padNumber(date.getMonth() + 1);
 };
 
-const getDay = (date) => {
+const getDay = (date: Date) => {
   return padNumber(date.getDate());
 };
 
-const padNumber = (value) => {
-  return ("" + value).padStart(2, "0");
+const padNumber = (value: number) => {
+  return `${value}`.padStart(2, "0");
 };
 
-const isValidDate = (date = null) => {
+// isValidDate(null) throws: typeof null is "object". Every caller passes a
+// Date, and fixing it changes behaviour, so it is left for its own PR.
+const isValidDate = (date: Date | null = null) => {
   return (
     typeof date === "object" &&
+    // @ts-expect-error -- date may be null, see above
     typeof date.getTime === "function" &&
+    // @ts-expect-error -- date may be null, see above
     date.getTime() === date.getTime()
   );
 };
 
-const dateFullMonths = {
+const dateFullMonths: Record<number, string> = {
   0: "January",
   1: "February",
   2: "March",

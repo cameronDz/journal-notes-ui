@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.1 2026-12-29]
+
+TypeScript plan, PR T-B (`libs/`). Types only: no runtime value changes.
+
+### Changed
+
+- B1: `libs/types.js` to `types.ts`. The type constants are `as const` objects, each with a union type (`JournalType`, `InputType`, `GenerationType`, `GenerateOnType`, `DateType`). The form schema is typed (`FormInput`, `JournalForm`), and `Note` is a union of one type per journal type, with every field optional but `id` and `journalType`, since stored notes keep older shapes. `libs/generateFormValues.js` to `.ts`, typed by the schema
+- B2: the rest of `libs/` and its 7 tests to TypeScript. `defaultDuplicateArray`, `defaultUniqueArray`, `defaultEmptyObject` and `handleFunction` are generic. JavaScript defaults that don't fit a type (`new Date(null)`, `""` for a missing note) are marked with `@ts-expect-error` and a reason rather than changed. `generateId.test` uses jsdom's `window.crypto` instead of Node's `crypto`, which would need `@types/node`
+- The converted files are lint-clean: their `quotes`, `prefer-template` and `prefer-const` errors are fixed. `pnpm lint` goes from 254 problems (205 errors, 49 warnings) to 195 (146 errors, 49 warnings)
+- ESLint: `indent` is off for `.ts` and `.tsx`. Its `SwitchCase: 0` rejects Prettier's indented `case` lines, and `prettier/prettier` already checks indentation
+- `bundle.css` is byte-identical. B1's `bundle.js` is byte-identical. B2's is 106 bytes smaller (602,837 to 602,731): with `text.ts`'s template literals now plain strings, terser's single compress pass can hoist the text objects' properties and drop unused ones (98 bytes), and `transformer.ts`'s `let` to `const` lets it merge declarations (8 bytes). Every other module compiles to the same code apart from comments. The entry module's id changes (238 to 271) because it hashes its inner modules' paths, which now end in `.ts`; the id isn't in `bundle.js`
+
+- `pnpm audit` goes from 13 to 21 advisories with an unchanged lockfile: 8 new ones for `html-minifier-terser` 6.1.0 (through `html-webpack-plugin` and webpack's `minimizer-webpack-plugin`), with no fixed version yet. It runs at build time only, on the project's own `index.html`. The 5 Jest ones (`docs/upgrade-plan-v2.md`, item 15) are unchanged, and Jest 30.5.2 is still the latest. `pnpm peers check` still reports only Jest's Babel 7 syntax plugins. TypeScript stays at 6.0.3: `typescript-eslint` 8.79.0 is still the latest and still requires `typescript <6.1.0`, and typescript-eslint#13496 is still open
+
+### Fixed
+
+- `.babelrc` applies `@babel/preset-react` to every file except `.ts`. Babel 8's JSX syntax plugin turned on JSX parsing in `.ts` files, so a generic arrow function there failed to compile in webpack and Jest, while `tsc` accepted it
+
+### Removed
+
+- `minimumReleaseAgeExclude` (`webpack@5.114.5`) from `pnpm-workspace.yaml`. The version is more than a day old, and `pnpm install --frozen-lockfile` passes without it
+
 ## [4.2.0 2026-12-29]
 
 TypeScript plan, PR T-A (TypeScript tooling). No `src/` file is converted yet.

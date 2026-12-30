@@ -1,9 +1,9 @@
-const downloadJson = (object = "", name = "") => {
+const downloadJson = (object: unknown = "", name = "") => {
   if (!object) {
     return;
   }
   const prefix = name ? name : new Date().getTime();
-  const filename = prefix + ".json";
+  const filename = `${prefix}.json`;
   const hrefConfig = "data:application/json;charset=utf-8;,";
   const href = hrefConfig + encodeURIComponent(JSON.stringify(object));
 

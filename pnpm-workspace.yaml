@@ -7,13 +7,6 @@ engineStrict: true
 autoInstallPeers: true
 strictPeerDependencies: false
 
-# pnpm 12 refuses versions published less than a day ago (minimumReleaseAge).
-# These exact versions in the lockfile were published less than a day before
-# they were added. Once they are a day old the entries have no effect and can
-# be removed.
-minimumReleaseAgeExclude:
-  - webpack@5.114.5
-
 # Dependency build scripts. pnpm 10 skipped these silently; pnpm 12 fails the
 # install until each is allowed (true) or denied (false).
 allowBuilds:

@@ -1,9 +1,20 @@
 import { darken, lighten } from "@mui/material/styles";
+import type { Theme } from "@mui/material/styles";
 import { theme } from "./theme";
 
+// MUI types each override as optional and as any kind of style. These are
+// the style functions that theme.ts defines.
+type StyleFunction = (props: {
+  ownerState: Record<string, string>;
+  theme?: Theme;
+}) => Record<string, unknown>;
+
+const components = theme.components!;
+
 describe("# theme tests", () => {
-  const alertRoot = theme.components.MuiAlert.styleOverrides.root;
-  const outlined = theme.components.MuiButton.styleOverrides.outlined;
+  const alertRoot = components.MuiAlert!.styleOverrides!.root as StyleFunction;
+  const outlined = components.MuiButton!.styleOverrides!
+    .outlined as StyleFunction;
 
   it("## 01 - keeps the Material-UI v4 primary and secondary colors", () => {
     expect(theme.palette.primary.main).toBe("#3f51b5");
@@ -37,7 +48,7 @@ describe("# theme tests", () => {
   });
 
   it("## 05 - gives Buttons the inherit color by default", () => {
-    expect(theme.components.MuiButton.defaultProps.color).toBe("inherit");
+    expect(components.MuiButton!.defaultProps!.color).toBe("inherit");
   });
 
   it("## 06 - uses the light grey border only on inherit outlined Buttons", () => {
@@ -48,7 +59,10 @@ describe("# theme tests", () => {
   });
 
   it("## 07 - keeps the v4 line height on multiline inputs", () => {
-    const { root } = theme.components.MuiInputBase.styleOverrides;
+    const root = components.MuiInputBase!.styleOverrides!.root as Record<
+      string,
+      unknown
+    >;
     const selector = "&.MuiInputBase-multiline > .MuiInputBase-input";
     expect(root[selector]).toEqual({ lineHeight: "1.1876em" });
   });

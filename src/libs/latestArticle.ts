@@ -1,4 +1,6 @@
-const latestArticle = (articles) => {
+const latestArticle = <T extends { createdDate?: Date | string }>(
+  articles?: T[] | null,
+) => {
   return (
     Array.isArray(articles) &&
     articles.length > 0 &&
@@ -15,6 +17,8 @@ const latestArticle = (articles) => {
           isPrevGreater = false;
         } else {
           isPrevGreater =
+            // @ts-expect-error -- both dates may be missing: new Date(undefined)
+            // is an Invalid Date, and comparing two of them is false.
             new Date(prev.createdDate) > new Date(curr.createdDate);
         }
       }

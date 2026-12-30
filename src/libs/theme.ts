@@ -34,7 +34,8 @@ export const theme = createTheme({
           if (ownerState.variant !== "standard") {
             return {};
           }
-          const { main } = palette[ownerState.color || ownerState.severity];
+          // Alert sets ownerState.severity to "success" when it isn't given.
+          const { main } = palette[(ownerState.color || ownerState.severity)!];
           return {
             backgroundColor: lighten(main, 0.9),
             color: darken(main, 0.6),
