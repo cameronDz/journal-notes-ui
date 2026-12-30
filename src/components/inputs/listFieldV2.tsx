@@ -1,23 +1,32 @@
 import { Fragment, useEffect, useState } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { Button as MuiButton } from "@mui/material";
 import StandardButton from "../standardButton";
 import SimpleTextField from "./simpleTextField";
 import { defaultDuplicateArray, defaultUniqueArray } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
+import type { InputType, ListOptions } from "../../libs/types";
 import styles from "./listFieldV2.module.scss";
 
-const propTypes = {
-  elementName: PropType.string,
-  inputType: PropType.oneOf(Object.values(inputTypes)),
-  isDisabled: PropType.bool,
-  items: PropType.arrayOf(PropType.any),
-  label: PropType.string,
-  name: PropType.string,
-  onUpdate: PropType.func,
-  options: PropType.object,
+// A simple list holds strings. With an elementName, each item is an entry
+// such as { createDate, comment }.
+type ListItem =
+  | string
+  | {
+      createDate?: Date | string;
+      [elementName: string]: Date | string | undefined;
+    };
+
+type Props = {
+  elementName?: string;
+  inputType?: InputType | null;
+  isDisabled?: boolean;
+  items?: ListItem[] | null;
+  label?: string;
+  name?: string;
+  onUpdate?: ((items: ListItem[]) => void) | null;
+  options?: ListOptions;
 };
 
 const ListFieldV2 = ({
@@ -29,10 +38,10 @@ const ListFieldV2 = ({
   name = "",
   onUpdate = null,
   options = {},
-}) => {
+}: Props) => {
   const safeItems = Array.isArray(items) ? items : [];
   const [display, setDisplay] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const textInputType =
     inputType === inputTypes.TEXT_AREA_LIST
       ? inputTypes.TEXT_AREA
@@ -45,10 +54,11 @@ const ListFieldV2 = ({
     }
   }, [safeItems.length, selectedIndex]);
 
-  const getItemValue = (item) =>
+  const getItemValue = (item: ListItem): string =>
+    // @ts-expect-error -- with an elementName the items are entries, else strings
     elementName ? item?.[elementName] || "" : item;
 
-  const handleSelect = (index) => {
+  const handleSelect = (index: number) => {
     setSelectedIndex(index);
     setDisplay(getItemValue(safeItems[index]));
   };
@@ -74,7 +84,8 @@ const ListFieldV2 = ({
     }
     const clone = defaultDuplicateArray(safeItems);
     clone[selectedIndex] = elementName
-      ? { ...clone[selectedIndex], [elementName]: display }
+      ? // @ts-expect-error -- with an elementName the items are entries, else strings
+        { ...clone[selectedIndex], [elementName]: display }
       : display;
     handleFunction(onUpdate, clone);
     setDisplay("");
@@ -143,5 +154,5 @@ const ListFieldV2 = ({
   );
 };
 
-ListFieldV2.propTypes = propTypes;
+export type { ListItem, Props };
 export default ListFieldV2;

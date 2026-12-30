@@ -1,16 +1,17 @@
+import type { MouseEvent } from "react";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { Button as MuiButton } from "@mui/material";
+import type { ButtonProps } from "@mui/material";
 import { handleFunction } from "../libs/eventUtil";
 import styles from "./standardButton.module.scss";
 
-const propTypes = {
-  disabled: PropType.bool,
-  isFat: PropType.bool,
-  label: PropType.string,
-  onClick: PropType.func,
-  title: PropType.string,
-  variant: PropType.string,
+type Props = {
+  disabled?: boolean;
+  isFat?: boolean;
+  label?: string;
+  onClick?: ((event: MouseEvent<HTMLButtonElement>) => void) | null;
+  title?: string;
+  variant?: ButtonProps["variant"];
 };
 const StandardButton = ({
   disabled = false,
@@ -19,7 +20,7 @@ const StandardButton = ({
   onClick = null,
   title = "",
   variant = "outlined",
-}) => {
+}: Props) => {
   return (
     <div className={classNames(styles.stdBtnRoot)}>
       <MuiButton
@@ -35,5 +36,5 @@ const StandardButton = ({
   );
 };
 
-StandardButton.propTypes = propTypes;
+export type { Props };
 export default StandardButton;

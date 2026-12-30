@@ -1,27 +1,33 @@
 import { Fragment } from "react";
-import PropType from "prop-types";
 import ListField from "./listField";
 import SimpleTextField from "./simpleTextField";
 import { inputTypes } from "../../libs/types";
 import { handleFunction } from "../../libs/eventUtil";
+import type { InputType, ListOptions } from "../../libs/types";
+import type { ListItem } from "./listFieldV2";
 
-const propTypes = {
-  elementName: PropType.string,
-  isDisabled: PropType.bool,
-  name: PropType.string,
-  onUpdate: PropType.func,
-  options: PropType.object,
-  title: PropType.string,
-  type: PropType.oneOf(Object.values(inputTypes)),
-  value: PropType.any,
+type Props = {
+  elementName?: string;
+  isDisabled?: boolean;
+  name?: string;
+  onUpdate?: (update: string | ListItem[]) => void;
+  options?: ListOptions;
+  title?: string;
+  type?: InputType;
+  // Form values aren't checked: a string for a simple field, an array for a
+  // list field.
+  value?: unknown;
 };
-const simpleFields = [
+const simpleFields: InputType[] = [
   inputTypes.DATE_FIELD,
   inputTypes.PASSWORD_FIELD,
   inputTypes.TEXT_AREA,
   inputTypes.TEXT_FIELD,
 ];
-const listFields = [inputTypes.TEXT_AREA_LIST, inputTypes.TEXT_FIELD_LIST];
+const listFields: InputType[] = [
+  inputTypes.TEXT_AREA_LIST,
+  inputTypes.TEXT_FIELD_LIST,
+];
 const InputContainer = ({
   elementName = "",
   isDisabled = true,
@@ -31,7 +37,7 @@ const InputContainer = ({
   title = "",
   type = "",
   value = null,
-}) => {
+}: Props) => {
   return (
     <Fragment>
       {simpleFields.indexOf(type) > -1 && (
@@ -42,6 +48,7 @@ const InputContainer = ({
           name={name}
           onUpdate={(update) => handleFunction(onUpdate, update)}
           options={options}
+          // @ts-expect-error -- a simple field's value is a string
           value={value}
         />
       )}
@@ -50,6 +57,7 @@ const InputContainer = ({
           elementName={elementName}
           inputType={type}
           isDisabled={isDisabled}
+          // @ts-expect-error -- a list field's value is an array
           items={value}
           label={title}
           name={name}
@@ -61,5 +69,5 @@ const InputContainer = ({
   );
 };
 
-InputContainer.propTypes = propTypes;
+export type { Props };
 export default InputContainer;
