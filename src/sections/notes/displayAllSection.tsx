@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, Fragment } from "react";
+import type { ChangeEvent } from "react";
 import { connect } from "react-redux";
+import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
-import PropType from "prop-types";
 import { Grid } from "@mui/material";
 
 import { FilterSortOrder, FilterTagSelector } from "../../components/filters";
@@ -10,8 +11,13 @@ import { BookCard } from "../../components/displays/book";
 import RouteTitle from "../../components/routeTitle";
 import { generateTagsFromList } from "../../libs/generateTagList";
 import { journalTypes } from "../../libs/types";
+import type { Note } from "../../libs/types";
 import * as _sorts from "../../libs/sorts";
+import type { SortableNote } from "../../libs/sorts";
+import type { RootState } from "../../state/store";
 import styles from "./displayAllSection.module.scss";
+
+type SortFunction = (a: SortableNote, b: SortableNote) => number;
 
 const orderTypes = {
   createdDate: "createdDate",
@@ -19,34 +25,32 @@ const orderTypes = {
   title: "title",
 };
 
-const propTypes = {
-  isLoadingIndex: PropType.bool,
-  isLoadingNotes: PropType.bool,
-  isUserSecured: PropType.bool,
-  notes: PropType.array,
-  pageName: PropType.string,
-  title: PropType.string,
-};
+type OwnProps = { pageName?: string; title?: string };
+type Props = ConnectedProps<typeof connector> & OwnProps;
 const DisplayAllSection = ({
   isLoadingIndex = false,
   isLoadingNotes = false,
   isUserSecured = false,
+  // @ts-expect-error -- connect always passes the store's notes, so the null
+  // default is never used.
   notes = null,
   pageName = "",
   title = "",
-}) => {
+}: Props) => {
   const navigate = useNavigate();
 
   const [checkedCreatedDate, setCheckedCreatedDate] = useState(true);
   const [checkedPublishDate, setCheckedPublishDate] = useState(true);
   const [checkedTitle, setCheckedTitle] = useState(true);
-  const [filterTagAvailable, setFilterTagAvailable] = useState([]);
-  const [filterTagSelected, setFilterTagSelected] = useState([]);
+  const [filterTagAvailable, setFilterTagAvailable] = useState<string[]>([]);
+  const [filterTagSelected, setFilterTagSelected] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [orderType, setOrderType] = useState(orderTypes.createdDate);
-  const [sortFunc, setSortFunc] = useState(() => _sorts.sortByCreatedDate);
-  const [tagsAvailable, setTagsAvailable] = useState([]);
-  const [tagsFilter, setTagsFilter] = useState([]);
+  const [sortFunc, setSortFunc] = useState<SortFunction>(
+    () => _sorts.sortByCreatedDate,
+  );
+  const [tagsAvailable, setTagsAvailable] = useState<string[]>([]);
+  const [tagsFilter, setTagsFilter] = useState<string[]>([]);
 
   // Declared before the effect that lists it as a dependency: the dependency
   // array is read during render, so a later `const` throws there.
@@ -68,7 +72,7 @@ const DisplayAllSection = ({
 
   useEffect(() => {
     if (orderType) {
-      let newSort = null;
+      let newSort: SortFunction | null = null;
       if (orderType === orderTypes.title) {
         newSort = checkedTitle ? _sorts.sortByTitle : _sorts.sortByReverseTitle;
       } else if (orderType === orderTypes.createdDate) {
@@ -80,11 +84,13 @@ const DisplayAllSection = ({
           ? _sorts.sortByPublishDate
           : _sorts.sortByReversePublishDate;
       }
+      // @ts-expect-error -- newSort stays null only for an orderType none of
+      // the branches handle, and orderType is always one of orderTypes.
       setSortFunc(() => newSort);
     }
   }, [orderType, checkedCreatedDate, checkedPublishDate, checkedTitle]);
 
-  const filterFunction = (article) => {
+  const filterFunction = (article: Note) => {
     let isPassingFilter = !!article;
     if (
       !!isPassingFilter &&
@@ -109,8 +115,12 @@ const DisplayAllSection = ({
     return isPassingFilter;
   };
 
-  const handleChangeOrderType = (event = {}) => {
-    const newType = event?.target?.value || "title";
+  const handleChangeOrderType = (
+    event: Partial<ChangeEvent<HTMLInputElement>> = {},
+  ) => {
+    // FilterSortOrder's radio values are orderTypes' keys.
+    const newType = (event?.target?.value ||
+      "title") as keyof typeof orderTypes;
     setOrderType(orderTypes[newType]);
   };
 
@@ -124,11 +134,11 @@ const DisplayAllSection = ({
     }
   };
 
-  const handleChangeAvailableFilter = (value) => {
+  const handleChangeAvailableFilter = (value: string) => {
     setFilterTagAvailable([value || ""]);
   };
 
-  const handleChangeSelectFilter = (value) => {
+  const handleChangeSelectFilter = (value: string) => {
     setFilterTagSelected([value || ""]);
   };
 
@@ -140,7 +150,7 @@ const DisplayAllSection = ({
     }
   };
 
-  const handleClickBtn = (data = {}, type = "") => {
+  const handleClickBtn = (data: { id?: string } = {}, type = "") => {
     const id = data?.id || "";
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
@@ -149,7 +159,7 @@ const DisplayAllSection = ({
     }
   };
 
-  const handleClickV2Btn = (data = {}, type = "") => {
+  const handleClickV2Btn = (data: { id?: string } = {}, type = "") => {
     const id = data?.id || "";
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
@@ -167,7 +177,7 @@ const DisplayAllSection = ({
     }
   };
 
-  const handleTagButtonClick = (name) => {
+  const handleTagButtonClick = (name: string) => {
     if (name === "add") {
       handleClickAddCurrentAvailableFilter();
     } else if (name === "remove") {
@@ -175,7 +185,7 @@ const DisplayAllSection = ({
     }
   };
 
-  const handleTagSelectChange = (value, name) => {
+  const handleTagSelectChange = (value: string, name: string) => {
     if (name === "add") {
       handleChangeAvailableFilter(value);
     } else if (name === "remove") {
@@ -289,12 +299,13 @@ const DisplayAllSection = ({
   );
 };
 
-DisplayAllSection.propTypes = propTypes;
-const mapStateToProps = (state) => ({
+const mapStateToProps = (state: RootState) => ({
   notes: state.notes.notes,
   isLoadingIndex: state.notes.isLoadingIndex,
   isLoadingNotes: state.notes.isLoadingNotes,
   isUserSecured: !!state.auth.token,
 });
 const mapDispatchToProps = {};
-export default connect(mapStateToProps, mapDispatchToProps)(DisplayAllSection);
+const connector = connect(mapStateToProps, mapDispatchToProps);
+export type { Props };
+export default connector(DisplayAllSection);

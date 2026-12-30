@@ -1,23 +1,25 @@
 import { useEffect, useState, Fragment } from "react";
-import PropType from "prop-types";
 import { Grid } from "@mui/material";
 import { generateFormValues } from "../../libs/generateFormValues";
+import type { FormValues } from "../../libs/generateFormValues";
 import { handleFunction } from "../../libs/eventUtil";
 import { transformValuesToCurrentVersion } from "../../libs/transformer";
 import InputContainerV2 from "../../components/inputs/inputContainerV2";
+import type { ListItem } from "../../components/inputs/listFieldV2";
+import type { FormInput, Note } from "../../libs/types";
 
-const propTypes = {
-  editValues: PropType.object,
-  formValues: PropType.object,
-  inputs: PropType.array,
-  isDisabled: PropType.bool,
-  name: PropType.string,
-  onDirtiedForm: PropType.func,
-  reloadInputs: PropType.bool,
-  reloadValues: PropType.bool,
-  setReloadInputs: PropType.func,
-  setReloadValues: PropType.func,
-  updateValues: PropType.func,
+type Props = {
+  editValues?: Note | null;
+  formValues?: FormValues | null;
+  inputs?: readonly FormInput[] | null;
+  isDisabled?: boolean;
+  name?: string;
+  onDirtiedForm?: ((isDirty: boolean) => void) | null;
+  reloadInputs?: boolean;
+  reloadValues?: boolean;
+  setReloadInputs?: ((reload: boolean) => void) | null;
+  setReloadValues?: ((reload: boolean) => void) | null;
+  updateValues?: ((values: FormValues | null) => void) | null;
 };
 const JournalFormV2 = ({
   editValues = null,
@@ -31,9 +33,9 @@ const JournalFormV2 = ({
   setReloadInputs = null,
   setReloadValues = null,
   updateValues = null,
-}) => {
+}: Props) => {
   const [hasSetValues, setHasSetValues] = useState(false);
-  const [values, setValues] = useState(null);
+  const [values, setValues] = useState<FormValues | null>(null);
 
   useEffect(() => {
     handleFunction(updateValues, values);
@@ -67,7 +69,10 @@ const JournalFormV2 = ({
     }
   }, [formValues, hasSetValues, inputs]);
 
-  const handleUpdate = (updateValue, updateName) => {
+  const handleUpdate = (
+    updateValue: string | ListItem[],
+    updateName: string,
+  ) => {
     if (values?.[updateName] !== undefined) {
       setValues((prev) => {
         return { ...(prev ? prev : {}), [updateName]: updateValue };
@@ -80,10 +85,14 @@ const JournalFormV2 = ({
     <Grid container spacing={0}>
       {!!name && <h3>{name}</h3>}
       {Array.isArray(inputs) &&
-        inputs.map((input, index) => {
+        // Array.isArray narrows a readonly array to any[], so input is typed
+        // here.
+        inputs.map((input: FormInput, index) => {
           return (
             !!input &&
             !input.isHidden && (
+              // @ts-expect-error -- form inputs have no id, so the key is
+              // always the index (docs/known-bugs.md).
               <Fragment key={input.id || index}>
                 <Grid
                   size={{
@@ -111,5 +120,5 @@ const JournalFormV2 = ({
   );
 };
 
-JournalFormV2.propTypes = propTypes;
+export type { Props };
 export default JournalFormV2;

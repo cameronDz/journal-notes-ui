@@ -7,7 +7,7 @@ type Props = {
   articleData?: Note;
   isEditable?: boolean;
   isEditableV2?: boolean;
-  minHeight?: string;
+  minHeight?: string | null;
   onClickEdit?: () => void;
   onClickEditV2?: () => void;
   show?: boolean;

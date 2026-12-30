@@ -1,9 +1,10 @@
 import { useEffect, useState, Fragment } from "react";
 import { connect } from "react-redux";
+import type { ConnectedProps } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { fetchArticles } from "../state/notes/actions";
+import type { RootState } from "../state/store";
 import { AppFooter } from "../components/footer";
 import { LeftNavBar } from "../components/navbar";
 import { NavTabs } from "./tabs";
@@ -11,19 +12,16 @@ import { handleFunction } from "../libs/eventUtil";
 import { RequestTokenDialog } from "../auth";
 import styles from "./appContainer.module.scss";
 
-let abortCtrlFetchAll = null;
-const propTypes = {
-  getAllNotes: PropType.func,
-  isLoadedAll: PropType.bool,
-  isLoadingNoteIndex: PropType.bool,
-  isLoadingNoteNotes: PropType.bool,
-};
+let abortCtrlFetchAll: AbortController | null = null;
+type Props = ConnectedProps<typeof connector>;
 const AppContainer = ({
+  // @ts-expect-error -- connect always passes getAllNotes, so the null default
+  // is never used.
   getAllNotes = null,
   isLoadedAll = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
-}) => {
+}: Props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -47,7 +45,7 @@ const AppContainer = ({
     handleFunction(getAllNotes, config);
   };
 
-  const handleIconClick = (name) => {
+  const handleIconClick = (name: string) => {
     const path = `/${name}`;
     if (name === "load-all") {
       handleLoadAll();
@@ -81,11 +79,12 @@ const AppContainer = ({
   );
 };
 
-AppContainer.propTypes = propTypes;
-const mapStateToProps = (state) => ({
+const mapStateToProps = (state: RootState) => ({
   isLoadedAll: state.notes.isLoadedAll,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,
 });
 const mapDispatchToProps = { getAllNotes: fetchArticles };
-export default connect(mapStateToProps, mapDispatchToProps)(AppContainer);
+const connector = connect(mapStateToProps, mapDispatchToProps);
+export type { Props };
+export default connector(AppContainer);

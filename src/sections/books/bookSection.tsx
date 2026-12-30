@@ -1,42 +1,52 @@
 import { Fragment, useEffect, useState } from "react";
 import { connect } from "react-redux";
+import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
 import classNames from "classnames";
-import PropType from "prop-types";
 import { FormControlLabel, Switch } from "@mui/material";
 import RouteTitle from "../../components/routeTitle";
 import { BookCard, BookTitleSection } from "../../components/displays/book";
 import { NavIcon } from "../../components/navbar";
 import { sortByCreatedDate as sortFunc } from "../../libs/sorts";
+import type { BookNote, Note } from "../../libs/types";
+import type { RootState } from "../../state/store";
 import {
   ArrowDropDown as DownArrow,
   ArrowDropUp as UpArrow,
 } from "@mui/icons-material";
 import styles from "./bookSection.module.scss";
 
-const propTypes = {
-  isLoading: PropType.bool,
-  isUserSecured: PropType.bool,
-  notes: PropType.array,
-  pageTitle: PropType.string,
-};
+type BookMeta = Pick<
+  BookNote,
+  | "author"
+  | "bookDescription"
+  | "bookId"
+  | "bookSource"
+  | "pageCount"
+  | "publisher"
+  | "title"
+> & { entryIds: string[]; id: string };
+type OwnProps = { pageTitle?: string };
+type Props = ConnectedProps<typeof connector> & OwnProps;
 const BookSection = ({
   isLoading = false,
   isUserSecured = false,
   notes = [],
   pageTitle = "",
-}) => {
+}: Props) => {
   const navigate = useNavigate();
-  const [expandEntry, setExpandEntry] = useState({});
-  const [meta, setMeta] = useState({});
+  const [expandEntry, setExpandEntry] = useState<Record<string, boolean>>({});
+  const [meta, setMeta] = useState<Record<string, BookMeta>>({});
   const [showEntry, setShowEntry] = useState(true);
   const [showResources, setShowResources] = useState(false);
-  const updatedNotesKeys = {};
+  const updatedNotesKeys: Record<string, boolean> = {};
 
   useEffect(() => {
-    const clonedNotes = JSON.parse(JSON.stringify(notes || [])).sort(sortFunc);
-    const metaData = {};
-    const open = {};
+    const clonedNotes: Note[] = JSON.parse(JSON.stringify(notes || [])).sort(
+      sortFunc,
+    );
+    const metaData: Record<string, BookMeta> = {};
+    const open: Record<string, boolean> = {};
     const length = clonedNotes?.length || 0;
     for (let idx = 0; idx < length; idx++) {
       if (clonedNotes[idx].journalType === "BOOK") {
@@ -49,7 +59,9 @@ const BookSection = ({
           pageCount,
           publisher,
           title,
-        } = clonedNotes[idx];
+          // A BOOK note, checked above: tsc doesn't narrow clonedNotes[idx]
+          // by a `let` index.
+        } = clonedNotes[idx] as BookNote;
         if (bookId) {
           if (!metaData[bookId]) {
             metaData[bookId] = {
@@ -73,7 +85,7 @@ const BookSection = ({
     setExpandEntry(open);
   }, [notes]);
 
-  const handleClickCardBtn = (id, type = "") => {
+  const handleClickCardBtn = (id: string, type = "") => {
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = `/${type}`;
@@ -81,7 +93,7 @@ const BookSection = ({
     }
   };
 
-  const handleClickCardBtnV2 = (id, type = "") => {
+  const handleClickCardBtnV2 = (id: string, type = "") => {
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = type === "clone" ? "/create-v2" : "/edit-v2";
@@ -89,7 +101,7 @@ const BookSection = ({
     }
   };
 
-  const handleClickShowEntries = (id) => {
+  const handleClickShowEntries = (id: string) => {
     const open = { ...expandEntry };
     open[id] = !open[id];
     setExpandEntry(open);
@@ -150,6 +162,8 @@ const BookSection = ({
                   bookDescription={meta[bookId].bookDescription}
                   bookSource={meta[bookId].bookSource}
                   pageCount={meta[bookId].pageCount}
+                  // @ts-expect-error -- meta never copies publishDate, so it
+                  // is always undefined (docs/known-bugs.md).
                   publishDate={meta[bookId].publishDate}
                   publisher={meta[bookId].publisher}
                   title={meta[bookId].title}
@@ -159,10 +173,13 @@ const BookSection = ({
             {expandEntry[bookId] && showResources && (
               <ul>
                 {meta[bookId].entryIds.map((id) => {
+                  // entryIds holds the ids of BOOK notes in notes.
                   const data = notes.find((note) => {
                     return note.id === id;
-                  });
+                  }) as BookNote;
                   return data.resources?.map((res, idx) => {
+                    // @ts-expect-error -- resource entries have no id, so the
+                    // key is always the index (docs/known-bugs.md).
                     return <li key={res.id || idx}>{res.resource}</li>;
                   });
                 })}
@@ -173,7 +190,7 @@ const BookSection = ({
               meta[bookId].entryIds.map((id) => {
                 const data = notes.find((note) => {
                   return note.id === id;
-                });
+                }) as BookNote;
                 return (
                   <Fragment key={id}>
                     <BookCard
@@ -204,11 +221,12 @@ const BookSection = ({
   );
 };
 
-BookSection.propTypes = propTypes;
-const mapStateToProps = (state) => ({
+const mapStateToProps = (state: RootState) => ({
   isLoading: !!state.notes.isLoadingIndex || !!state.notes.isLoadingNotes,
   isUserSecured: !!state.auth.token,
   notes: state.notes.notes,
 });
 const mapDispatchToProps = {};
-export default connect(mapStateToProps, mapDispatchToProps)(BookSection);
+const connector = connect(mapStateToProps, mapDispatchToProps);
+export type { Props };
+export default connector(BookSection);

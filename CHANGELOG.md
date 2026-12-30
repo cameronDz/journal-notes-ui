@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.4 2026-12-30]
+
+TypeScript plan, PR T-E (`auth/`, `sections/` and the entry). Types only: no runtime value changes. No JavaScript is left in `src/`.
+
+### Changed
+
+- E1: `auth/` and `sections/` except the editors to `.tsx` (the barrels to `.ts`), with each component's `Props` type, exported with `export type { Props }`, in place of its `propTypes`. The 6 connected components there follow CLAUDE.md's "Typing connect": `const connector = connect(...)`, props `ConnectedProps<typeof connector>` plus own props. `ArticleCard`'s `minHeight` accepts `null`, as `displayAllSection` passes it and `NoteCard` takes it
+- E2: `sections/editor/` to `.tsx`, the V2 editor and `journalFormRadioSelect` first, then V1's `editorSection` and `journalForm` mechanically. The `reloadValues` handshake and the `abortCtrl...` module variables are unchanged. With the editors' `propTypes` gone, no file imports `prop-types`, so the package's code leaves the bundle (it stays in `devDependencies` until T-F)
+- E3: `app.jsx` and `index.js` to `app.tsx` and `index.tsx`, which is the webpack entry (`webpack/common.mjs`)
+- `auth/`'s test moves to `.test.tsx`. CLAUDE.md records the conventions for connected components and the `Array.isArray` narrowing of `readonly` arrays
+- The types found more bugs, each for its own PR (`docs/known-bugs.md`): the landing page's overview and "no articles" texts read the wrong keys, it shows an empty card when there are no notes, book titles never get a publish date, `bookSection`'s misc button never shows, the sign-in alert starts with no severity, and the editor forms key inputs by an `id` they never have. Form values aren't checked where the editors use them as a `Note`. The existing `isLoadingIndex`, `journalForms[journalTypes.NONE]` and dead-key bugs are marked where these files hit them
+- The converted files are lint-clean. `pnpm lint` goes from 52 problems (3 errors, 49 warnings) to 49 warnings and passes: `src/index.js`'s `no-restricted-syntax` error is gone, and V1 `journalForm`'s two `no-unused-vars` errors (the rest pattern that drops `journalType` and `_version`) have a reasoned `eslint-disable-next-line`. The converted files keep 38 warnings that only a behaviour change would remove: 33 React Compiler (27 `set-state-in-effect`, 4 `globals` on the `abortCtrl...` variables, 2 `immutability`), 4 array-index keys and `app`'s uncleared `setInterval`
+- `bundle.css` and `bundle.js.LICENSE.txt` are byte-identical. `bundle.js` is 3,203 bytes smaller (596,017 to 592,814: E1 1,063, E2 2,140, E3 0): 2,407 from removed `propTypes` and 796 from the `prop-types` package. Every converted module compiles to the same code as before once comments and `propTypes` are dropped, apart from `const connector = connect(...)`, which terser inlines (the bundle is byte-identical with it inlined)
+- `pnpm audit` is unchanged at 21 advisories (same IDs), and `pnpm peers check` still reports only Jest's Babel 7 syntax plugins. TypeScript stays at 6.0.3 (`typescript-eslint` 8.79.0 still requires `<6.1.0`, typescript-eslint#13496 still open), and Jest 30.5.2 is still the latest
+
 ## [4.2.3 2026-12-30]
 
 TypeScript plan, PR T-D (`components/`). Types only: no runtime value changes.
