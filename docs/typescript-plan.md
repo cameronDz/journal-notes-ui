@@ -22,8 +22,8 @@ The same rules as `docs/upgrade-plan-v2.md`:
 | T-A | A1 TypeScript tooling, no files converted                                    | 4.2.0   | Done      |
 | T-B | B1 note types and schema (`libs/types`), B2 the rest of `libs/`              | 4.2.1   | Done      |
 | T-C | C1 Redux state (`state/`)                                                    | 4.2.2   | Done      |
-| T-D | D1 display components, D2 inputs and filters, D3 nav bar, footer and barrels | 4.2.3   | In review |
-| T-E | E1 `auth/` and `sections/` except the editors, E2 the editors, E3 entry      | 4.2.4   | Proposed  |
+| T-D | D1 display components, D2 inputs and filters, D3 nav bar, footer and barrels | 4.2.3   | Done      |
+| T-E | E1 `auth/` and `sections/` except the editors, E2 the editors, E3 entry      | 4.2.4   | In review |
 | T-F | F1 `allowJs` off, `prop-types` removed, lint and docs cleanup                | 4.3.0   | Proposed  |
 
 T-A adds a language, so it is a minor version. The conversions change no behaviour, so they are patches. T-F removes `prop-types` and JavaScript support from `src/`, so it is a minor.
@@ -72,14 +72,14 @@ Proposed; to confirm when this plan is reviewed:
 
 ## Things to watch
 
-1. **TypeScript 7.** Recheck at every PR whether `typescript-eslint` works with TypeScript 7 alone (typescript-eslint#13496) and its native backends are no longer experimental. Then moving is a separate PR after this plan: TypeScript 7 removes every option TypeScript 6.0 deprecates (none is used here, see item 2). Rechecked at T-B, T-C and T-D (2026-12-30): `typescript-eslint` 8.79.0 is still the latest and requires `typescript >=4.8.4 <6.1.0`, and #13496 is still open.
+1. **TypeScript 7.** Recheck at every PR whether `typescript-eslint` works with TypeScript 7 alone (typescript-eslint#13496) and its native backends are no longer experimental. Then moving is a separate PR after this plan: TypeScript 7 removes every option TypeScript 6.0 deprecates (none is used here, see item 2). Rechecked at T-B, T-C, T-D and T-E (2026-12-30): `typescript-eslint` 8.79.0 is still the latest and requires `typescript >=4.8.4 <6.1.0`, and #13496 is still open. Its parser (`@typescript-eslint/typescript-estree` 8.79.0) lists TypeScript 7.1 only as optional peers for the native backends (`tsrs` and `@typescript/native`), still beside `typescript <6.1.0`.
 2. **TypeScript 6.0 defaults** (from its release notes): `strict` is true, `module` is `esnext`, `target` is the latest (`es2025`), `types` is `[]` (no automatic `@types` loading, so `tsconfig.json` lists `jest` and `@testing-library/jest-dom`), `rootDir` is the config's directory, `noUncheckedSideEffectImports` is true. Deprecated: `moduleResolution` `node`/`node10` (use `bundler`), `baseUrl`, `target: es5`, `downlevelIteration`, and `esModuleInterop: false`. `dom.iterable` is now part of `dom`.
 3. **Side-effect and asset imports.** `noUncheckedSideEffectImports` checks `import "./x.scss"` style imports. The SCSS modules are imported for their class map (`import styles from "./x.module.scss"`), which needs a declaration: `declare module "*.module.scss" { const classes: Readonly<Record<string, string>>; export default classes; }` in `src/types/assets.d.ts`. Typed class names (`typed-css-modules`) are out of scope.
 4. **`package.json` import.** `appFooter` imports `package.json` whole, which bundles every field. It needs `resolveJsonModule`. Typing it is a chance to import only `version` and `author` (smaller bundle, no email), but that changes the bundle, so it is its own small PR, not part of a conversion.
 5. **Notes from the API are untrusted.** Stored notes keep old shapes (each type's `_version`), and display code tolerates missing fields. The `Note` types must make old fields optional rather than assert the current schema. Fetch results are `unknown` until narrowed, not cast to `Note`.
 6. **`connect` typing.** Use `ConnectedProps<typeof connector>` (react-redux 9) so a component's props come from `mapStateToProps` and `mapDispatchToProps` instead of being written twice. The convention (`connect`, not hooks) stays. Decided in T-C: `mapStateToProps` takes `state: RootState` (from `state/store.ts`), `mapDispatchToProps` stays an object of action creators, and react-redux resolves each thunk creator to a function that returns the thunk's result (`fetchArticles` becomes `(config?) => Promise<void>`). Components need neither `AppDispatch` nor typed hooks.
 7. **Thunk types.** redux-thunk 3 exports `ThunkAction` and `ThunkDispatch`. The `*_START`, `*_SUCCESS`, `*_ERROR`, `*_COMPLETED` action types become string-literal unions, so reducers' `switch` statements are checked. Done in T-C: each `state/*/types.ts` exports an action union, each reducer is a Redux `Reducer<State, Action>`, and each thunk creator returns `AppThunk<R>` (a `ThunkAction` over `RootState` and `AppAction`). Redux 5's `combineReducers` infers a preloaded state only from reducers that accept any action (`UnknownAction`), so for reducers typed by their own unions it gives `never`, and `createStore` rejects the result. `store.ts` passes the root reducer to `createStore` as `Reducer<RootState, AppAction>`, through `unknown`, since no preloaded state is used.
-8. **`handleFunction(fn, ...args)` and the `default*` helpers** (`libs/eventUtil.js`, `libs/defaults.js`) are untyped guards. Typed as generics, many of their calls become unnecessary; removing those calls changes code, so leave them in place in the conversion and note candidates for later. Candidates found in T-D: `defaultEventEmptyString(event)` in `simpleTextField` (a text field's `event.target.value` is a string), `defaultDuplicateArray(safeItems)` in `listFieldV2` and `defaultUniqueArray(clone)` in both list fields (always arrays), `?.` on module constants (`genericText` and `overviewText` in `articleOverview`, the `package.json` import in `appFooter`), and `Array.isArray(icons)` and `icon &&` on `leftNavBar`'s constant list. Every `handleFunction` call in `components/` takes an optional or nullable prop, so all of them stay needed. The `Array.isArray` checks on array props stay until their JavaScript callers are typed (T-E), which can still pass `null`.
+8. **`handleFunction(fn, ...args)` and the `default*` helpers** (`libs/eventUtil.js`, `libs/defaults.js`) are untyped guards. Typed as generics, many of their calls become unnecessary; removing those calls changes code, so leave them in place in the conversion and note candidates for later. Candidates found in T-D: `defaultEventEmptyString(event)` in `simpleTextField` (a text field's `event.target.value` is a string), `defaultDuplicateArray(safeItems)` in `listFieldV2` and `defaultUniqueArray(clone)` in both list fields (always arrays), `?.` on module constants (`genericText` and `overviewText` in `articleOverview`, the `package.json` import in `appFooter`), and `Array.isArray(icons)` and `icon &&` on `leftNavBar`'s constant list. Every `handleFunction` call in `components/` takes an optional or nullable prop, so all of them stay needed. The `Array.isArray` checks on array props stay until their JavaScript callers are typed (T-E), which can still pass `null`. Candidates found in T-E: `handleFunction(getAllNotes, ...)` in `appContainer` (connect always passes it); `availableTypes?.length` in `journalFormRadioSelect` (a required prop); `?.` on `event` in the sign-in dialog's handlers and `displayAllSection`'s `handleChangeOrderType`, and on `data` in the pages' `handleClickBtn` and `handleClickV2Btn` (always given); `notes || []`, `clonedNotes?.length || 0` and `entryIds.length || 0` in `bookSection`, and `Array.isArray(tagsFilter)` and `!!filterTagAvailable` in `displayAllSection` (always arrays); and in both editors, `?.` on `location`, `parsedHash` and `journalForms` (always defined) and `defaultEventEmptyString(event)` (a radio button's value is a string). The editors' `default*` calls on `editNote`'s fields stay: the note comes from the API unchecked (item 5).
 9. **jest-dom types.** `@testing-library/jest-dom` 8 ships its own types; listing it in `types` adds the matchers to `expect`. Its `vitest` peer is optional and irrelevant here.
 10. **Bundle changes.** Type-only changes leave modules identical. Removing `propTypes` shrinks modules, and removing `prop-types` at the end shrinks the bundle (part of the 589 KiB "Known debt"). Record the size at each PR.
 11. **Lint for TypeScript.** `typescript-eslint`'s parser for `.ts` and `.tsx`, `@eslint-react`'s `recommended-typescript` config, and import-x's resolver with `.ts` and `.tsx` extensions. Type-aware lint rules (`recommended-type-checked`) are out of scope: they slow lint and add to a backlog nobody runs in CI.
@@ -134,20 +134,24 @@ Each component: `.jsx` to `.tsx`, a `Props` type (exported when a parent passes 
 
 ### E1: `auth/`, `sections/` except `sections/editor/`
 
+- The 6 connected components there take `ConnectedProps<typeof connector>` plus their own props. `ArticleCard`'s `minHeight` (D1) is widened to `string | null`: `displayAllSection` passes `null`, which `NoteCard` takes.
+- `const connector = connect(...)` changes each connected module's code, but terser inlines it: the bundle is byte-identical with it inlined by a Babel plugin.
+
 ### E2: `sections/editor/` (V2, then V1 mechanically)
 
 - The `reloadValues` handshake and `abortCtrl` module variables keep their behaviour exactly. Recheck the Edit and Clone smoke flows.
+- With the editors' `propTypes` gone, no file in `src/` imports `prop-types`, so webpack drops the package's code from the bundle (796 bytes).
 
 ### E3: `app.jsx` and `index.js`
 
-- `index.tsx` becomes the webpack entry.
+- `index.tsx` becomes the webpack entry. The entry module's name and id change in webpack's stats, but `bundle.js` is byte-identical.
 
 ## PR T-F: cleanup (4.3.0)
 
 ### F1: no JavaScript left in `src/`
 
 - Turn off `allowJs`. Remove `prop-types` from `devDependencies`, and the JavaScript-only lint blocks that `src/` no longer needs.
-- Confirm no `propTypes` and no `prop-types` import remain. Record the bundle size against "Known debt".
+- Confirm no `propTypes` and no `prop-types` import remain (none since E2, when the package's code left the bundle). Record the bundle size against "Known debt".
 - Update `CLAUDE.md`: drop the `propTypes` rule, the `.jsx` extension rule becomes `.tsx`, and "Known debt" drops the TypeScript conversion.
 
 ## Not in this plan

@@ -25,7 +25,7 @@ const scssRule = (firstLoader) => ({
 });
 
 const common = {
-  entry: "./src/index.js",
+  entry: "./src/index.tsx",
   module: {
     rules: [
       {

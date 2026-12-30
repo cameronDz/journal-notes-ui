@@ -6,12 +6,12 @@ Guidance for Claude Code when working in this repository.
 
 A single-page React app for writing and browsing notes on articles, books, podcasts, and other media ("journals"). It is deployed to GitHub Pages at https://cameronDz.github.io/journal-notes-ui/.
 
-There is no backend in this repo. The app talks to two external Heroku services, configured in `src/libs/apiConfig.js`:
+There is no backend in this repo. The app talks to two external Heroku services, configured in `src/libs/apiConfig.ts`:
 
-- **Auth API** (`jwt-auth-access-api`): `POST /token` returns a JWT. The token is refreshed every 5 minutes while signed in (`state/auth/actions.js`).
+- **Auth API** (`jwt-auth-access-api`): `POST /token` returns a JWT. The token is refreshed every 5 minutes while signed in (`state/auth/actions.ts`).
 - **Storage API** (`journal-notes-storage-api/json`): an index of note IDs (`GET /object/index`, `PUT /update/index`), batch fetching of notes (`POST /objects`, sent in chunks of 100 IDs), single notes (`GET /object/:id`), and writes (`POST /upload/:id`, `PUT /update/:id`). Writes need `Authorization: Bearer <token>`.
 
-On startup the app loads only the newest 25 notes (`partialLoadCount`). The "load-all" nav icon fetches the rest. `app.jsx` pings both APIs' liveness endpoints every 4 minutes to keep the Heroku dynos awake.
+On startup the app loads only the newest 25 notes (`partialLoadCount`). The "load-all" nav icon fetches the rest. `app.tsx` pings both APIs' liveness endpoints every 4 minutes to keep the Heroku dynos awake.
 
 ## Toolchain
 
@@ -41,30 +41,30 @@ Webpack resolves `.js`, `.jsx`, `.ts` and `.tsx`, and Babel compiles all four (`
 
 ## Lint and formatting
 
-Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js`, `.jsx` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` currently fails with 52 existing problems (3 errors and 49 warnings) across 20 files. The `indent` errors are on `switch` bodies, where the rule (`SwitchCase: 0`) disagrees with Prettier; `indent` is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
+Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js`, `.jsx` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` passes with 49 existing warnings across 19 files (no errors since T-E). `indent` (`SwitchCase: 0`) disagrees with Prettier on `switch` bodies, so it is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
 - Globals come from the `globals` package in `eslint.config.mjs`: browser globals in `src/`, Jest globals in tests, and Node globals in `webpack/`, `scripts/`, `smoke/` and the root config files. Don't add per-file `/* global ... */` comments.
-- JavaScript components declare `propTypes`. Neither React 19 nor lint checks them any more (`@eslint-react` has no `prop-types` rule), so a wrong or missing prop goes unreported, but they document props. Keep them until the TypeScript conversion (`docs/typescript-plan.md`) replaces them with types; a converted `.tsx` component has a `Props` type instead (see TypeScript below). Don't apply the React 19 codemod step that deletes them.
+- Components have a `Props` type (see TypeScript below), not `propTypes`: since T-E no file in `src/` declares them or imports `prop-types`, which stays in `devDependencies` until T-F removes it. Don't add `propTypes` back.
 - JSX belongs in `.jsx` or `.tsx` files: a `no-restricted-syntax` rule flags JSX in `.js` and `.mjs` files, and in a `.ts` file JSX is a parse error.
 - JSX uses the automatic runtime (`.babelrc`), so it needs no `import React`. Import only the hooks and components you use (`import { useState } from "react"`).
 - Babel compiles for the `browserslist` in `package.json` (MUI v9's browsers), so `const` and `let` stay as they are and reading one before its declaration throws. Declare a `useCallback` before any effect that lists it in its dependencies.
 
 ## Architecture
 
-Stack: TypeScript 6 alongside JavaScript (see TypeScript below), React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: TypeScript 6 (see TypeScript below), React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
-  index.js, app.jsx       entry; Redux Provider, HashRouter, MUI StyledEngineProvider and ThemeProvider
+  index.tsx, app.tsx      entry; Redux Provider, HashRouter, MUI StyledEngineProvider and ThemeProvider
   sections/               page-level views
-    appContainer.jsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
-    tabs/navTabs.jsx      route table (pages[] + <Routes>)
+    appContainer.tsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
+    tabs/navTabs.tsx      route table (pages[] + <Routes>)
     editor/               create/edit forms (V1 and V2, see below)
     notes/, books/, landing/
   components/             reusable UI (displays/, filters/, inputs/, navbar/, footer/)
-  state/                  Redux: auth/, editor/, notes/ (each has actions.js, reducer.js, types.js)
+  state/                  Redux: auth/, editor/, notes/ (each has actions.ts, reducer.ts, types.ts)
   libs/                   pure helpers (dates, sorts, defaults, form generation, API config, MUI theme)
   styles/                 shared SCSS (`_variables.scss`: colors, nav bar size)
   auth/                   sign-in dialog
@@ -74,18 +74,18 @@ Conventions:
 
 - **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. MUI injects its styles first (`StyledEngineProvider injectFirst`), so module rules win at equal specificity. Style with SCSS modules, not `styled()` or `sx`. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
 - **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names.
-- **MUI theme** (`libs/theme.js`): overrides that keep the Material-UI v4 look under MUI v5 and later (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; MUI defaults to `outlined`. Pass input and label props through `slotProps` (`slotProps={{ inputLabel: ... }}`): the `InputLabelProps`-style props are deprecated, and v9 removes some of them along with classes such as `inputMultiline`.
+- **MUI theme** (`libs/theme.ts`): overrides that keep the Material-UI v4 look under MUI v5 and later (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; MUI defaults to `outlined`. Pass input and label props through `slotProps` (`slotProps={{ inputLabel: ... }}`): the `InputLabelProps`-style props are deprecated, and v9 removes some of them along with classes such as `inputMultiline`.
 - **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render; clear or reset state from an effect once the consumer has seen it (see the `reloadValues` handshake in the editors).
 - **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. The store is built with `legacy_createStore` and `{ thunk }` (`state/store.ts`; Redux Toolkit is out of scope). Action types are strings, which Redux 5 requires. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
-- **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.js`) and `handleFunction(fn, ...args)` (`libs/eventUtil.js`) instead of inline null checks.
-- **Barrel files:** most folders have an index file that re-exports their components (`index.ts` in `components/`, `index.js` elsewhere until converted).
+- **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.ts`) and `handleFunction(fn, ...args)` (`libs/eventUtil.ts`) instead of inline null checks.
+- **Barrel files:** most folders have an index file that re-exports their components (`index.ts`).
 
 ### TypeScript
 
-`docs/typescript-plan.md` converts `src/` file by file. Until it is done, JavaScript and TypeScript files sit side by side.
+`docs/typescript-plan.md` converts `src/` file by file. Since T-E every file in `src/` is TypeScript; T-F turns off `allowJs`.
 
-- **Babel compiles, `tsc` checks.** `tsconfig.json` has `noEmit`; `pnpm typecheck` runs `tsc --noEmit`, in CI too. `allowJs` is on without `checkJs`, so only `.ts` and `.tsx` files are type-checked.
+- **Babel compiles, `tsc` checks.** `tsconfig.json` has `noEmit`; `pnpm typecheck` runs `tsc --noEmit`, in CI too. `allowJs` is on without `checkJs` until T-F, so only `.ts` and `.tsx` files are type-checked.
 - **Strict** (TypeScript 6.0's default), from a file's first commit as TypeScript.
 - **Erasable syntax only** (`erasableSyntaxOnly`): no `enum`, `namespace` or constructor parameter properties, because Babel compiles each file alone and only strips types. Use a `const` object and a union type instead of an `enum`.
 - **`import type`** for imports used only as types (`verbatimModuleSyntax` requires it), for example `import type { ReactNode } from "react"`.
@@ -94,35 +94,36 @@ Conventions:
 - **JavaScript defaults that don't fit a type** (`new Date(null)`, a `""` default for an object) are marked with `@ts-expect-error` and a reason, not changed: changing them changes behaviour. `docs/known-bugs.md` lists the bugs found this way.
 - **SCSS modules** are typed by `src/types/assets.d.ts`: `import styles from "./x.module.scss"` gives a `Readonly<Record<string, string>>`, so class names aren't checked.
 - `lib` is `es2023` and `dom`: Babel doesn't polyfill, and the `browserslist` (Chrome 117, Safari 17) lacks newer APIs such as `Promise.withResolvers`, `Object.groupBy` and the ES2025 `Set` methods.
+- **`Array.isArray` narrows a `readonly` array to `any[]`** (`readonly FormInput[]` becomes `any[]`), so a callback over it gets `any` without an error. Annotate the callback's parameter (`inputs.map((input: FormInput, index) => ...)`), which Babel erases.
 - `types` lists `jest` and `@testing-library/jest-dom`, since TypeScript 6.0 loads no `@types` package by default. Add a package there only if converted code needs its global types.
 - **Redux types** (`state/`, T-C). Each `state/*/types.ts` keeps its `export const X = "X"` action types and exports an action union (`AuthAction`, `EditorAction`, `NotesAction`); add a member when you add an action. Each reducer is a Redux `Reducer<State, Action>`, so its `switch` is checked against the union. `state/store.ts` exports `RootState`, `AppAction`, `AppDispatch` (a `ThunkDispatch`) and `AppThunk<R>` (a `ThunkAction`); a thunk creator returns `AppThunk<R>`, where `R` is what the thunk returns (`Promise<void>` for the async ones). Plain action creators declare their return type (`(): AuthAction`), or the `type` literal widens to `string`.
 - **API responses are `unknown` until checked.** `response.json()` returns `any`, so annotate the result as an envelope with `unknown` leaves (`const data: { payload?: unknown } | null = await response.json()`) and let the existing runtime checks narrow it. Where nothing checks it (a note, a list of notes or IDs), `@ts-expect-error` marks where it enters typed state (`docs/known-bugs.md`). Don't cast it to `Note`.
-- **Component props** (T-D): each `.tsx` component has a `type Props`, exported with `export type { Props }`, and destructures it (`({ a = 1 }: Props) =>`). An optional callback is `((x: T) => void) | null` where the component defaults it to `null`. Type events from React (`ChangeEvent<HTMLInputElement>`, `MouseEvent<HTMLButtonElement>`) and MUI (`SelectChangeEvent<T>`, `ButtonProps["variant"]`, `SvgIconProps["fontSize"]`) with `import type`. Props that hold notes are `Note`, or `BookNote` where only BOOK notes are passed. A list field's items are `ListItem` (`inputs/listFieldV2.tsx`): strings in a simple list, entries such as `{ createDate, comment }` with an `elementName`; the places that read one or the other carry `@ts-expect-error`. A `.tsx` component can't import an unconverted `.jsx` one with a `null` default prop: without `checkJs`, tsc infers that prop as `null`.
-- **Typing `connect`** (T-E; no component in `components/` uses it): `mapStateToProps = (state: RootState) => ({ ... })`, `mapDispatchToProps` stays an object of action creators, `const connector = connect(mapStateToProps, mapDispatchToProps)`, and the component's props are `ConnectedProps<typeof connector>` plus its own props. react-redux turns each thunk creator into a function that returns the thunk's result. Components need neither `AppDispatch` nor typed hooks.
+- **Component props** (T-D): each `.tsx` component has a `type Props`, exported with `export type { Props }`, and destructures it (`({ a = 1 }: Props) =>`). An optional callback is `((x: T) => void) | null` where the component defaults it to `null`. Type events from React (`ChangeEvent<HTMLInputElement>`, `MouseEvent<HTMLButtonElement>`) and MUI (`SelectChangeEvent<T>`, `ButtonProps["variant"]`, `SvgIconProps["fontSize"]`) with `import type`. Props that hold notes are `Note`, or `BookNote` where only BOOK notes are passed. A list field's items are `ListItem` (`inputs/listFieldV2.tsx`): strings in a simple list, entries such as `{ createDate, comment }` with an `elementName`; the places that read one or the other carry `@ts-expect-error`. Where a prop type is narrower than what the component accepts (`ArticleCard`'s `minHeight`, which `NoteCard` takes as `string | null`), widen the type to how it behaves rather than change the caller.
+- **Typing `connect`** (T-E; the 8 connected components are in `auth/` and `sections/`): `mapStateToProps = (state: RootState) => ({ ... })`, `mapDispatchToProps` stays an object of action creators, `const connector = connect(mapStateToProps, mapDispatchToProps)`, then `export default connector(Component)`, and the component's props are `type Props = ConnectedProps<typeof connector> & OwnProps` (exported). react-redux turns each thunk creator into a function that returns the thunk's result. Components need neither `AppDispatch` nor typed hooks. A destructuring default that doesn't fit a connected prop (`getAllNotes = null`, `notes = null`) is never used, and is marked with `@ts-expect-error`. Terser inlines `connector`, so it doesn't change the bundle.
 
 ### Note types and form schema
 
-`src/libs/types.js` defines every journal type (ARTICLE, BOOK, PODCAST, …). `journalForms` describes each type's form as a list of inputs (`inputType`, `generationType`, `generateOn`, `name`, `title`). `libs/generateFormValues.js` builds form values from that schema. Each type has a hidden `_version` field (for example BOOK `1.2.0`) that is saved with every note. **Bump a type's `_version` when you change its fields.** Notes already stored keep their old shape, so display code must tolerate missing fields.
+`src/libs/types.ts` defines every journal type (ARTICLE, BOOK, PODCAST, …). `journalForms` describes each type's form as a list of inputs (`inputType`, `generationType`, `generateOn`, `name`, `title`). `libs/generateFormValues.ts` builds form values (`FormValues`, a `Record<string, unknown>` that isn't checked) from that schema. Each type has a hidden `_version` field (for example BOOK `1.2.0`) that is saved with every note. **Bump a type's `_version` when you change its fields.** Notes already stored keep their old shape, so display code must tolerate missing fields.
 
 ### Routing
 
-Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.jsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.jsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.js`.
+Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.tsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.tsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.ts`.
 
 ### Editor V1 vs V2
 
-- **V2 is the future; V1 is frozen.** Put new editor work in `editorSectionV2.jsx`, `journalFormV2.jsx`, `inputContainerV2.jsx`, and `listFieldV2.jsx` (routes `/create-v2`, `/edit-v2`).
-- Change the V1 files (`editorSection.jsx`, `journalForm.jsx`, `inputContainer.jsx`, `listField.jsx`; routes `/create`, `/edit`, `/clone`) only to fix bugs, until V1 is removed.
+- **V2 is the future; V1 is frozen.** Put new editor work in `editorSectionV2.tsx`, `journalFormV2.tsx`, `inputContainerV2.tsx`, and `listFieldV2.tsx` (routes `/create-v2`, `/edit-v2`).
+- Change the V1 files (`editorSection.tsx`, `journalForm.tsx`, `inputContainer.tsx`, `listField.tsx`; routes `/create`, `/edit`, `/clone`) only to fix bugs, until V1 is removed.
 - V2 still reads the legacy `/clone?id=` link so old links keep working.
-- Saving a note downloads a JSON copy of it (`libs/download.js`), uploads it, and adds its ID to the index when it is new.
+- Saving a note downloads a JSON copy of it (`libs/download.ts`), uploads it, and adds its ID to the index when it is new.
 
 ## Testing
 
-- Tests sit next to their source as `*.test.js` or `*.test.jsx`. Jest's `rootDir` is `src`.
+- Tests sit next to their source as `*.test.ts` or `*.test.tsx`. Jest's `rootDir` is `src`.
 - `jest.config.js` sets `transform` to `require.resolve("babel-jest")`, so tests compile with the project's Babel 8. Leave it: Jest's default, and the bare name `"babel-jest"`, load the copy under `jest-config`, which runs Babel 7.
 - `testEnvironment: "jsdom"` comes from the `jest-environment-jsdom` dev dependency, which Jest no longer bundles. Keep it on the same version as `jest`. `@testing-library/jest-dom` (in `setupFilesAfterEnv`) adds the DOM matchers.
 - Use `toHaveBeenCalledTimes` and `toHaveBeenCalledWith`: Jest 30 removed the `toBeCalled*` aliases.
 - On Windows, Jest 30 needs the Microsoft Visual C++ 2015+ Redistributable (`winget install --id Microsoft.VCRedist.2015+.x64 -e`) for its native resolver. Without it every run fails with a misleading "Module … in the setupFilesAfterEnv option was not found".
-- Mock HTTP with `window.fetch = jest.fn()` and `jest.mocked(window.fetch).mockResolvedValueOnce({ ok, status, json })`. MSW was removed.
+- Mock HTTP with `window.fetch = jest.fn()` and `jest.mocked(window.fetch).mockResolvedValueOnce({ ok, status, json } as Response)`: the fake has only the fields the code reads. MSW was removed.
 - Wrap connected components in `<Provider store={configureStore()}>`.
 - Test names follow `describe("# Thing tests")` / `it("## 01 - ...")`.
 - Coverage is light (mainly `libs/` and a few components). Add tests for new helpers and logic.
@@ -144,5 +145,5 @@ Both upgrade plans are complete: `docs/upgrade-plan.md` (React 18, MUI v5, SCSS 
 
 - The TypeScript conversion (see `docs/typescript-plan.md`).
 - Known bugs, each to be fixed in its own PR: `docs/known-bugs.md`. Add a bug there when you find one you aren't fixing, and remove its entry in the PR that fixes it. A conversion never fixes one.
-- The production bundle is about 595 KiB (`bundle.js` 589 KiB, up from 481 KiB with React 19 and MUI v9), which triggers webpack's size warnings.
+- The production bundle is about 583 KiB (`bundle.js` 579 KiB, up from 481 KiB with React 19 and MUI v9), which triggers webpack's size warnings.
 - Sort options don't work properly on mobile and tablet.
