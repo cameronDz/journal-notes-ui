@@ -17,7 +17,6 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 ### Redux state (`src/state/`)
 
 - **An index update that fails after leaving the editor isn't reported** (`libs/saveNote.ts`, `sections/editor/editorSectionV2.tsx`). Leaving during the upload cancels it, but once a new note is stored its index update continues in the background. If that fails, the note is stored but not listed, and nothing says so. The downloaded JSON copy has its ID. Found 2026-12-31.
-- **Aborting the notes fetch does nothing** (`state/notes/actions.ts`, `fetchArticles`). It never passes its `signal` to `fetch`, nor to `fetchEntireListPayload`, so `appContainer`'s `abortCtrlFetchAll.abort()` cancels nothing. Found in T-C.
 - **Data from the storage API isn't checked.** Notes and note IDs are trusted to have the right shape, though stored notes keep the shape of the `_version` they were saved with. The three places where they enter typed state (`getNote`'s note in `state/editor/actions.ts`, and `fetchArticles`' index and `fetchEntireListPayload`'s list in `state/notes/actions.ts`) are marked with `@ts-expect-error`. Found in T-C.
 
 ### Components (`src/components/`)

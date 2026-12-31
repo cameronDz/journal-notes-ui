@@ -5,8 +5,6 @@ import { baseApiUrl as baseUrl, partialLoadCount } from "../../libs/apiConfig";
 import { defaultUniqueArray } from "../../libs/defaults";
 import type { Note } from "../../libs/types";
 
-// fetchArticles never passes the signal to fetch, so aborting it does nothing
-// (BACKLOG.md).
 type FetchConfig = { limit?: boolean; signal?: AbortSignal };
 type EventType =
   typeof _types.GET_NOTES_ALL_START | typeof _types.GET_NOTE_INDEX_START;
@@ -29,6 +27,7 @@ const fetchEntireListPayload = async (
   index: string[],
   apiConfig: FetchConfig = {},
 ) => {
+  const { signal } = apiConfig;
   const url = `${baseUrl}/objects`;
   const idLists = splitListIntoHundreds(index);
   dispatch(shipEvent(_types.GET_NOTES_ALL_START));
@@ -40,6 +39,7 @@ const fetchEntireListPayload = async (
           body: JSON.stringify(ids),
           headers: { "Content-Type": "application/json" },
           method: "POST",
+          signal,
         });
         if (!response.ok) {
           throw new Error();
@@ -50,9 +50,11 @@ const fetchEntireListPayload = async (
         // item 5). If it isn't iterable, the spread throws and the catch logs it.
         notes.push(...(data?.payload?.list || []));
       } catch (error) {
+        // The finally below still ends the loading state.
+        if (signal?.aborted) {
+          return;
+        }
         console.error("Error fetching notes:", { ids, error });
-      } finally {
-        // do nothing
       }
     }
     dispatch({
@@ -71,6 +73,7 @@ const fetchArticles = (
   apiConfig: FetchConfig = {},
 ): AppThunk<Promise<void>> => {
   return (dispatch) => {
+    const { signal } = apiConfig;
     const url = `${baseUrl}/object/index`;
     dispatch(shipEvent(_types.GET_NOTE_INDEX_START));
     return (async () => {
@@ -78,6 +81,7 @@ const fetchArticles = (
         const response = await window.fetch(url, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
+          signal,
         });
         if (!response.ok) {
           throw new Error();
@@ -94,10 +98,14 @@ const fetchArticles = (
         fetchEntireListPayload(dispatch, payload, apiConfig);
         dispatch({ index, type: _types.GET_NOTE_INDEX_SUCCESS });
       } catch (error) {
+        // A load is aborted only to start another, which has already set
+        // isLoadingIndex, so leave the state to that one.
+        if (signal?.aborted) {
+          return;
+        }
         dispatch({ error, type: _types.GET_NOTE_INDEX_ERROR });
-      } finally {
-        dispatch({ type: _types.GET_NOTE_INDEX_COMPLETED });
       }
+      dispatch({ type: _types.GET_NOTE_INDEX_COMPLETED });
     })();
   };
 };
