@@ -10,7 +10,7 @@ import {
   titleField,
   typeTitle,
   writePaths,
-  writes,
+  writeRequests,
 } from "../../testUtils/editorApp";
 
 describe("# Editor: updating the index", () => {
@@ -24,7 +24,7 @@ describe("# Editor: updating the index", () => {
 
     expect(await screen.findByText(indexError)).toBeVisible();
     expect(titleField()).toHaveValue("New title");
-    const { id } = writes()[0].body;
+    const { id } = writeRequests()[0].body;
 
     await save();
     await waitFor(() => expect(titleField()).toHaveValue(""));
@@ -44,7 +44,7 @@ describe("# Editor: updating the index", () => {
     typeTitle("New title");
     await save();
     await screen.findByText(indexError);
-    const { id } = writes()[0].body;
+    const { id } = writeRequests()[0].body;
 
     // The update may have reached storage although it failed, so going back to
     // the uploaded text must still send the note.
@@ -63,8 +63,8 @@ describe("# Editor: updating the index", () => {
       `PUT /update/${id}`,
       "PUT /update/index",
     ]);
-    expect(writes()[2].body.title).toBe("Newer title");
-    expect(writes()[3].body.title).toBe("New title");
+    expect(writeRequests()[2].body.title).toBe("Newer title");
+    expect(writeRequests()[3].body.title).toBe("New title");
     expect(api.downloads).toHaveLength(3);
   });
 
@@ -79,7 +79,7 @@ describe("# Editor: updating the index", () => {
     await save();
 
     expect(await screen.findByText(indexError)).toBeVisible();
-    const { id } = writes()[0].body;
+    const { id } = writeRequests()[0].body;
     expect(writePaths()).toEqual([`POST /upload/${id}`]);
     expect(api.storedIndex).toEqual(["old-note"]);
 
@@ -96,7 +96,7 @@ describe("# Editor: updating the index", () => {
     await save();
 
     await waitFor(() => expect(titleField()).toHaveValue(""));
-    const { id } = writes()[0].body;
+    const { id } = writeRequests()[0].body;
     expect(api.storedIndex).toEqual([
       "old-note",
       "added-on-another-device",

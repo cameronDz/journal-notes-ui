@@ -13,7 +13,7 @@ import {
   titleField,
   typeTitle,
   writePaths,
-  writes,
+  writeRequests,
 } from "../../testUtils/editorApp";
 
 describe("# Editor: saving a new note", () => {
@@ -26,8 +26,8 @@ describe("# Editor: saving a new note", () => {
     typeTitle("New title");
     await save();
 
-    await waitFor(() => expect(writes()).toHaveLength(1));
-    const { body, path } = writes()[0];
+    await waitFor(() => expect(writeRequests()).toHaveLength(1));
+    const { body, path } = writeRequests()[0];
     expect(path).toBe(`/upload/${body.id}`);
     expect(body.title).toBe("New title");
     expect(api.downloads).toEqual([{ content: body, name: `${body.id}.json` }]);
@@ -63,11 +63,11 @@ describe("# Editor: saving a new note", () => {
     expect(await screen.findByText(noteError)).toBeVisible();
     expect(titleField()).toHaveValue("New title");
     await waitFor(() => expect(saveButton()).toBeEnabled());
-    const upload = `POST /upload/${writes()[0].body.id}`;
+    const upload = `POST /upload/${writeRequests()[0].body.id}`;
     expect(writePaths()).toEqual([upload]);
 
     await save();
-    await waitFor(() => expect(writes()).toHaveLength(2));
+    await waitFor(() => expect(writeRequests()).toHaveLength(2));
     expect(screen.queryByText(noteError)).toBeNull();
     retry.release();
     await waitFor(() => expect(titleField()).toHaveValue(""));
@@ -90,9 +90,9 @@ describe("# Editor: saving a new note", () => {
     typeTitle("Another title");
     await save();
     await waitFor(() => expect(titleField()).toHaveValue(""));
-    const { body, path } = writes()[2];
+    const { body, path } = writeRequests()[2];
     expect(path).toBe(`/upload/${body.id}`);
-    expect(body.id).not.toBe(writes()[0].body.id);
+    expect(body.id).not.toBe(writeRequests()[0].body.id);
   });
 
   it("## 04 - leaving during the upload is not a failed save", async () => {
@@ -100,13 +100,13 @@ describe("# Editor: saving a new note", () => {
     await openEditor("#/create-v2");
     typeTitle("New title");
     await save();
-    await waitFor(() => expect(writes()).toHaveLength(1));
+    await waitFor(() => expect(writeRequests()).toHaveLength(1));
 
     clickNav("view");
     await screen.findByText(/Old title/);
     clickNav("create-v2");
     await waitFor(() => expect(saveButton()).toBeEnabled());
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(writes()).toHaveLength(1);
+    expect(writeRequests()).toHaveLength(1);
   });
 });
