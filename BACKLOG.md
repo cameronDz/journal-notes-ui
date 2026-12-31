@@ -51,10 +51,7 @@ The details are in the sections below.
 Recheck these in every PR that changes dependencies.
 
 - **TypeScript 7.** Held at 6.0 (`typescript ~6.0.3`) because `typescript-eslint` supports 7 only through experimental native backends, still with 6 installed beside it (typescript-eslint#13496). At 2026-12-31, `typescript-eslint` 8.79.0 requires `typescript >=4.8.4 <6.1.0`. When it supports 7 alone, moving is its own PR: 7 removes every option 6.0 deprecates, and none is used here.
-- **Dev-only audit advisories, none in the bundle.** `pnpm audit` reports 23 (2026-12-31); GitHub's Dependabot shows 16 open alerts.
-  - `html-minifier-terser` 6.1.0 (8 advisories, 2 high), through `html-webpack-plugin` and webpack's minimizer: no patched version (8.0.0 is the latest). It runs at build time, on the project's own `index.html`.
-  - `glob` and `minimatch` through Jest (`babel-plugin-istanbul`, `jest-runtime`, `@jest/reporters`), and `parse5` through jsdom 26: fixed only in ESM-only majors, so overriding them could break Jest. Jest 30.5.2 is still the latest.
-  - `domutils` 2.8.0 (5 advisories, 2 high) and `css-what` 6.2.2 (3, moderate), through `html-webpack-plugin` → `pretty-error` → `renderkid`, which only formats build errors: fixed in `domutils` 4.1.0 and `css-what` 8.1.0, two majors up. Try overrides, or accept them as above.
+- **Overrides for audit advisories** (`pnpm-workspace.yaml`). `glob` 15, `minimatch` 11 and `parse5` 8 replace the older versions that Jest 30.5.2 and jsdom 26 ask for, which have advisories. They are ESM-only, and work because Node 24 can `require()` ES modules. Remove each one when Jest and jsdom ask for a patched version themselves. With them, `pnpm audit` reports nothing (2026-12-31).
 - **Jest keeps its own Babel 7.** `jest-config` and `jest-snapshot` depend on `@babel/core` 7. `jest.config.js` loads the project's `babel-jest` (Babel 8) instead, and `pnpm peers check` reports Babel 7 syntax plugins (through `babel-preset-jest`) as unmet peers; they are harmless. Drop this when Jest moves to Babel 8.
 
 ## Considered, not planned
