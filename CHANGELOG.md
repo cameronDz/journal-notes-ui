@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.9 2026-12-31]
+
+### Added
+
+- The smoke test compares screenshots of five pages at two widths. They are created and compared only in CI, on Linux
+- `BACKLOG.md`: separate files for large packages (React, React DOM, MUI), and notes without a type open as an empty form
+
+### Changed
+
+- `pnpm test` runs plain `jest`: Babel converts `react-router` and its ESM-only dependencies for the tests, so Node's experimental VM modules flag is gone
+- The state of the note being loaded moves from the editor's context to the editor page (`useLoadNote`), with no change in behaviour
+- Guards that the types made unnecessary are removed, and so are all `@ts-expect-error` comments outside the tests
+
+### Fixed
+
+- Notes and IDs from the storage API are checked before use. Invalid notes are skipped and logged, and opening one shows the error with a "Retry" button
+- The editor checks that its values make a valid note before saving or previewing it
+
+`bundle.js` goes from 639,137 to 639,466 bytes
+
 ## [4.5.8 2026-12-31]
 
 ### Added
