@@ -51,8 +51,11 @@ const useEditorActions = () => {
         if (signal?.aborted) {
           return;
         }
+        if (!data?.payload || typeof data.payload !== "object") {
+          throw new Error("The reply has no note");
+        }
         // @ts-expect-error -- the payload isn't checked to be a note (BACKLOG.md).
-        setNote(data?.payload || null);
+        setNote(data.payload);
       } catch (error) {
         if (!signal?.aborted) {
           setNote(null);

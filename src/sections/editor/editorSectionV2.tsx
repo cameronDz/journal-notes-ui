@@ -6,6 +6,7 @@ import { parseHash } from "../../libs/parseHash";
 import { Alert, Grid } from "@mui/material";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
+import RetryAlert from "../../components/retryAlert";
 import RouteTitle from "../../components/routeTitle";
 import StandardButton from "../../components/standardButton";
 import UnsavedChangesDialog from "../../components/unsavedChangesDialog";
@@ -71,7 +72,12 @@ const saveErrorText: Record<SaveError, string> = {
 
 const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   const isUserSecured = !!useAuth().token;
-  const { isLoadingNote, isSaving, note: editNote } = useEditor();
+  const {
+    errorLoadNote,
+    isLoadingNote,
+    isSaving,
+    note: editNote,
+  } = useEditor();
   const { clearNote, getNote, saveNote } = useEditorActions();
   const navigate = useNavigate();
   // Read once: navTabs gives each address its own editor.
@@ -141,16 +147,23 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
     }
   }, [clearNote, editNote]);
 
-  useEffect(() => {
-    const id = editId || cloneId;
-    if (isUserSecured && !!id && !hasLoadedNote) {
-      abortCtrlNoteGetRef.current?.abort();
-      abortCtrlNoteGetRef.current = new AbortController();
-      getNote(id, { signal: abortCtrlNoteGetRef.current.signal });
-    }
-  }, [cloneId, editId, getNote, hasLoadedNote, isUserSecured]);
+  const isNoteMissing = (!!editId || !!cloneId) && !hasLoadedNote;
 
-  const isDisabled = isLoadingNote || isSaving || !isUserSecured;
+  const loadNote = useCallback(() => {
+    abortCtrlNoteGetRef.current?.abort();
+    abortCtrlNoteGetRef.current = new AbortController();
+    const { signal } = abortCtrlNoteGetRef.current;
+    getNote(editId || cloneId, { signal });
+  }, [cloneId, editId, getNote]);
+
+  useEffect(() => {
+    if (isUserSecured && isNoteMissing) {
+      loadNote();
+    }
+  }, [isNoteMissing, isUserSecured, loadNote]);
+
+  const isDisabled =
+    isLoadingNote || isNoteMissing || isSaving || !isUserSecured;
 
   const clearForm = () => {
     setValues(generateFormValues(getInputs(type)));
@@ -242,6 +255,9 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         <Alert severity="error">
           Must log in with user credentials in order to create journal notes.
         </Alert>
+      )}
+      {isUserSecured && isNoteMissing && !!errorLoadNote && (
+        <RetryAlert onRetry={loadNote}>Couldn't load the note.</RetryAlert>
       )}
       <JournalFormV2
         key={formKey}
