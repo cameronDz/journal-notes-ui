@@ -10,6 +10,7 @@ import {
 import { handleFunction } from "../../libs/eventUtil";
 import { sortText } from "../../libs/text";
 import FilterTitle from "./filterTitle";
+import styles from "./filterSortOrder.module.scss";
 
 type Props = {
   checkedCreatedDate?: boolean;
@@ -49,6 +50,9 @@ const FilterSortOrder = ({
     );
   };
 
+  const getSwitchClass = (type: string) =>
+    orderType === type ? undefined : styles.inactiveSwitch;
+
   return (
     <Fragment>
       <FilterTitle title={sortText.title} />
@@ -84,6 +88,7 @@ const FilterSortOrder = ({
         <FormControlLabel
           // @ts-expect-error -- getSwitch returns false only for an empty name
           control={getSwitch("title", "checkedTitle", checkedTitle)}
+          className={getSwitchClass("title")}
           disabled={isLoading || orderType !== "title"}
           label={getDisplayLabel("title", checkedTitle)}
           style={{ padding: "2px" }}
@@ -95,6 +100,7 @@ const FilterSortOrder = ({
             "checkedCreatedDate",
             checkedCreatedDate,
           )}
+          className={getSwitchClass("createdDate")}
           disabled={isLoading || orderType !== "createdDate"}
           label={getDisplayLabel("createdDate", checkedCreatedDate)}
           style={{ padding: "2px" }}
@@ -106,6 +112,7 @@ const FilterSortOrder = ({
             "checkedPublishDate",
             checkedPublishDate,
           )}
+          className={getSwitchClass("publishedDate")}
           disabled={isLoading || orderType !== "publishedDate"}
           label={getDisplayLabel("publishedDate", checkedPublishDate)}
           style={{ padding: "2px" }}

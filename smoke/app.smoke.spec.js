@@ -245,6 +245,27 @@ test.describe("# Production bundle smoke tests", () => {
     await expect(page.getByText(smokeNote.title).first()).toBeVisible();
   });
 
+  for (const width of [320, 768]) {
+    test(`## the pages fit a ${width}px wide screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const name of pages) {
+        await page.goto(`#/${name}`);
+        await page.waitForLoadState("networkidle");
+        const pageWidth = await page.evaluate(
+          () => document.documentElement.scrollWidth,
+        );
+        expect(pageWidth, `the width of ${name}`).toBe(width);
+      }
+
+      // The created date's switch: the book was created first.
+      await page.goto("#/search");
+      const titles = page.locator(".MuiCard-root");
+      await expect(titles.first()).toContainText(smokeNote.title);
+      await page.locator('input[value="checkedCreatedDate"]').click();
+      await expect(titles.first()).toContainText(smokeBook.title);
+    });
+  }
+
   // The card buttons navigate with a pathname and a search, and the editor
   // then reads the id back out of the URL hash.
   const cardButtons = [

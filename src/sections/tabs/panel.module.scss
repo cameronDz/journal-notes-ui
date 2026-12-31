@@ -1,3 +1,7 @@
 .box {
   padding: 6px 24px 24px;
+
+  @media (max-width: 599px) {
+    padding: 6px 8px 24px;
+  }
 }

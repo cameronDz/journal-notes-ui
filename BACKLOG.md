@@ -30,7 +30,7 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 - **`bookSection`'s misc button never shows** (`sections/books/bookSection.tsx`). `isButtonMisc` needs `data.bookId !== meta[bookId].bookId`, but every entry under a book has that `bookId`, and `updatedNotesKeys` is never filled. Found in E1, by reading, not by tsc.
 - **Form values aren't checked** (`libs/generateFormValues.ts`, `sections/editor/`). The editor's values are a `Record<string, unknown>` built from the form schema, and are trusted to make a `Note`. The places where they are used as one are marked with `@ts-expect-error`: the clone's values, the saved note (`handleUploadClick`) and the card previews; and the values `inputContainerV2` passes to its fields (D2). Found in E2.
 - **The sign-in dialog's first render has no alert severity** (`auth/requestTokenDialog.tsx`). `dialogSeverity` starts as `""`, which isn't an MUI `Alert` severity, until the first effect sets it. The dialog is closed on the first render in the app, so it isn't seen. Harmless. Found in E1.
-- **Sort options don't work properly on mobile and tablet.** From the README's TODO list.
+- **The sort switch's labels are wrong** (`libs/text.ts`, `components/filters/filterSortOrder.tsx`). For the two dates, "Ascending" shows the newest note first, which is descending. "Desending" is misspelled. Found 2026-12-31.
 
 ### Type checking
 
