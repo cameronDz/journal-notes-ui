@@ -18,6 +18,8 @@ test.describe("Screenshots", () => {
         await page.waitForLoadState("networkidle");
         await expect(page).toHaveScreenshot(`${name}-${width}.png`, {
           fullPage: true,
+          // The footer shows the version, which changes with every release.
+          mask: [page.locator('[class*="appFooterWrapper"]')],
         });
       });
     }
