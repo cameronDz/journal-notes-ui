@@ -32,9 +32,11 @@ const overviewText = {
 };
 
 const sortText = {
-  ascend: "Ascending",
-  descend: "Desending",
+  aToZ: "A to Z",
+  newestFirst: "Newest first",
+  oldestFirst: "Oldest first",
   title: "Sort Order",
+  zToA: "Z to A",
 };
 
 export {

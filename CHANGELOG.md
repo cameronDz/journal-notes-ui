@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.2 2026-12-31]
+
+### Added
+
+- `BACKLOG.md`: a "Next up" list with the order of the next changes. Moving from Redux to React context comes after three small fixes, and exploring the UI with Playwright comes after that
+
+### Fixed
+
+- The sort switch on the search page says what it shows: "Newest first" or "Oldest first" for the dates, "A to Z" or "Z to A" for the title. It said "Ascending" when the newest note was first, and "Desending" was misspelled. `bundle.js` goes from 643,402 to 643,452 bytes
+
 ## [4.5.1 2026-12-31]
 
 ### Changed
