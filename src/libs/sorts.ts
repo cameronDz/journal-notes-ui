@@ -28,8 +28,7 @@ const sortByDate = (a: Date | string = "", b: Date | string = "") => {
   return sortValue;
 };
 
-// @ts-expect-error -- "" stands in for a missing note: "".createdDate is undefined
-const sortByCreatedDate = (a: SortableNote = "", b: SortableNote = "") => {
+const sortByCreatedDate = (a: SortableNote = {}, b: SortableNote = {}) => {
   const aValue = a?.createdDate || "";
   const bValue = b?.createdDate || "";
   let val = sortByDate(aValue, bValue);

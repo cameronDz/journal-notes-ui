@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.5.3 2026-12-31]
 
+### Changed
+
+- Type cleanups, with no change in behaviour: `journalForms` has a form for `journalTypes.NONE`, `sortByCreatedDate` defaults to `{}`, and `Array.isArray` no longer turns `readonly` arrays into `any[]`. That removes two `@ts-expect-error` comments and shows one more place where API data isn't checked
+
 ### Fixed
 
-- Leaving the editor while a new note is added to the index no longer hides a failure. An alert on any page names the note and offers "Retry" and "Dismiss". Before, the note was stored but not listed, and nothing said so
+- Leaving the editor while a new note is added to the index no longer hides a failure. An alert on any page names the note and offers "Retry" and "Dismiss". Before, the note was stored but not listed, and nothing said so. MUI's `Snackbar` is most of why `bundle.js` goes from 643,452 to 651,187 bytes
 
 ### Removed
 

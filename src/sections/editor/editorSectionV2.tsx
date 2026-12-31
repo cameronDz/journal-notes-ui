@@ -43,10 +43,7 @@ const buttonTitleUpload = "Save note";
 const cloneKey = "/create-v2?id";
 const editKey = "/edit-v2?id";
 
-const getInputs = (type: JournalType) =>
-  // @ts-expect-error -- journalForms has no "" key for journalTypes.NONE
-  // (BACKLOG.md).
-  journalForms?.[type]?.inputs;
+const getInputs = (type: JournalType) => journalForms?.[type]?.inputs;
 
 // Only BookCard offers Clone, so the note cloned is a BOOK note.
 const generateCloneValues = (note: BookNote) => {

@@ -52,6 +52,7 @@ const addToIndex = async (ids: string[], token: string) => {
   if (!Array.isArray(list)) {
     throw new Error("The index has no list");
   }
+  // @ts-expect-error -- the list's items aren't checked (BACKLOG.md).
   const index: string[] = [...new Set([...list, ...ids])];
   const body = JSON.stringify({ list: index });
   await send("/update/index", { body, method: "PUT" }, token);

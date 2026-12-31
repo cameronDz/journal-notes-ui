@@ -26,9 +26,7 @@ const JournalFormV2 = ({
     <Grid container spacing={0}>
       {!!name && <h3>{name}</h3>}
       {Array.isArray(inputs) &&
-        // Array.isArray narrows a readonly array to any[], so input is typed
-        // here.
-        inputs.map((input: FormInput) => {
+        inputs.map((input) => {
           return (
             !!input &&
             !input.isHidden && (
