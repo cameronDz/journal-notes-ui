@@ -1,8 +1,7 @@
-import HtmlWebPackPlugin from "html-webpack-plugin";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import TerserPlugin from "terser-webpack-plugin";
 import { merge } from "webpack-merge";
-import common, { scssRule } from "./common.mjs";
+import common, { htmlPlugin, scssRule } from "./common.mjs";
 
 process.env.NODE_ENV = "production";
 
@@ -15,11 +14,9 @@ const prod = {
   output: { publicPath: "/journal-notes-ui/" },
   plugins: [
     new MiniCssExtractPlugin({ filename: "bundle.css" }),
-    new HtmlWebPackPlugin({
-      filename: "./index.html",
-      inject: "body",
+    htmlPlugin({
       publicPath: "/journal-notes-ui/",
-      template: "./src/index.html",
+      stylesheet: '<link href="bundle.css" rel="stylesheet" />',
     }),
   ],
 };

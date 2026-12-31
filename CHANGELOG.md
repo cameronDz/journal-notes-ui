@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.7 2026-12-31]
+
+### Changed
+
+- `copy-webpack-plugin` copies `index.html` into the build. The page names `bundle.js` and `bundle.css` itself, and is no longer minified. `bundle.js` stays at 638,078 bytes
+
+### Fixed
+
+- All 23 `pnpm audit` advisories, which were only in build and test tools. Removing `html-webpack-plugin` clears 16, and overriding `glob`, `minimatch` and `parse5` with patched versions clears 7
+
+### Removed
+
+- `html-webpack-plugin`
+
 ## [4.5.6 2026-12-31]
 
 ### Added

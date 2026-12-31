@@ -20,6 +20,21 @@ const scssRule = (firstLoader) => ({
   ],
 });
 
+const htmlPlugin = ({ publicPath, stylesheet = "" }) =>
+  new CopyWebpackPlugin({
+    patterns: [
+      {
+        from: resolve(import.meta.dirname, "..", "src/index.html"),
+        to: "index.html",
+        transform: (content) =>
+          content
+            .toString()
+            .replace("%PUBLIC_PATH%", publicPath)
+            .replace("%STYLESHEET%", stylesheet),
+      },
+    ],
+  });
+
 const common = {
   entry: "./src/index.tsx",
   module: {
@@ -53,5 +68,5 @@ const common = {
   },
 };
 
-export { scssRule };
+export { htmlPlugin, scssRule };
 export default common;

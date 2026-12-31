@@ -6,3 +6,8 @@ allowBuilds:
   # sass's optional file watcher. Only `sass --watch` uses it, and it ships
   # prebuilt binaries, so its install script isn't needed.
   "@parcel/watcher": false
+
+overrides:
+  glob: ^15.0.14
+  minimatch: ^11.0.8
+  parse5: ^8.1.1
