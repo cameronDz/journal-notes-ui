@@ -71,7 +71,15 @@ describe("# Editor: saving a new note", () => {
     expect(screen.queryByText(noteError)).toBeNull();
     retry.release();
     await waitFor(() => expect(titleField()).toHaveValue(""));
-    expect(writePaths()).toEqual([upload, upload, "PUT /update/index"]);
+    // The first upload may have been stored, and storage refuses to upload an
+    // ID it already has, so the retry is an update.
+    const { id } = writeRequests()[0].body;
+    expect(writePaths()).toEqual([
+      upload,
+      `PUT /update/${id}`,
+      "PUT /update/index",
+    ]);
+    expect(lastWrite().body).toEqual({ list: ["old-note", id] });
   });
 
   it("## 03 - resetting the form clears the error and starts a new note", async () => {

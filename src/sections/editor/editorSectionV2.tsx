@@ -193,11 +193,10 @@ const EditorSectionV2 = ({
       clearForm();
     } else {
       setSaveError(status);
-      // A failed update may still have reached storage, so its content is
-      // unknown.
-      setStoredNote(
-        status === "indexFailed" ? note : storedNote && { id: storedNote.id },
-      );
+      // A failed request may still have reached storage, so what it holds is
+      // unknown. Knowing the ID makes a retry an update, which works either way:
+      // storage refuses to upload an ID it already has.
+      setStoredNote(status === "indexFailed" ? note : { id: note.id });
     }
   };
 
