@@ -12,7 +12,7 @@ import { timing } from "../../libs/time";
 type Credentials = { password: string; username: string };
 
 // Shared by every component that calls useAuthActions.
-let hydrateTimer = -1;
+let stopRefresh = () => {};
 const hydrateIntervalAmount = timing.FIVE_MINUTES;
 
 const requestToken = async (credentials: Credentials, config: RequestInit) => {
@@ -27,7 +27,11 @@ const requestToken = async (credentials: Credentials, config: RequestInit) => {
     throw new Error();
   }
   const data: { token?: unknown } | null = await response.json();
-  return defaultEmptyString(data?.token);
+  const token = defaultEmptyString(data?.token);
+  if (!token) {
+    throw new Error("The reply has no token");
+  }
+  return token;
 };
 
 const useAuthActions = () => {
@@ -36,25 +40,34 @@ const useAuthActions = () => {
   const clearError = useCallback(() => setError(null), [setError]);
 
   const clearToken = useCallback(() => {
-    clearInterval(hydrateTimer);
+    stopRefresh();
     setToken(null);
   }, [setToken]);
 
   const hydrateToken = useCallback(
     (credentials: Credentials, config: RequestInit) => {
-      hydrateTimer = setInterval(async () => {
+      let isStopped = false;
+      const timer = setInterval(async () => {
         try {
-          setToken(await requestToken(credentials, config));
+          const token = await requestToken(credentials, config);
+          if (!isStopped) {
+            setToken(token);
+          }
         } catch (error) {
           console.error("unable to hydrate token", error);
         }
       }, hydrateIntervalAmount);
+      stopRefresh = () => {
+        isStopped = true;
+        clearInterval(timer);
+      };
     },
     [setToken],
   );
 
   const fetchToken = useCallback(
     async (credentials: Credentials, config: RequestInit = {}) => {
+      stopRefresh();
       setIsFetching(true);
       setToken(null);
       try {

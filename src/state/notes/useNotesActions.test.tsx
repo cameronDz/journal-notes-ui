@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { NotesProvider, useNotes } from "./notesContext";
 import { useNotesActions } from "./useNotesActions";
+import type { Note } from "../../libs/types";
 
 type Reply = (value: Response) => void;
 type Call = { fail: () => void; reply: Reply; signal?: AbortSignal | null };
@@ -10,6 +11,11 @@ const json = (list: unknown[]) =>
 const flush = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 const loadError = new Error("failed to load");
+const oldNote = (id: string): Note => ({
+  id,
+  journalType: "ARTICLE",
+  title: "Old",
+});
 
 const renderNotes = () => {
   const { result } = renderHook(
@@ -92,19 +98,34 @@ describe("useNotesActions: fetchArticles", () => {
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it("a failed batch is skipped, and the others are kept", async () => {
+  it("a failed batch is reported, and the other notes are kept", async () => {
     const { load, result } = renderNotes();
+    act(() => result.current.setNotes([oldNote("note-1"), oldNote("gone")]));
     load();
     const ids = Array.from({ length: 150 }, (_, idx) => `note-${idx}`);
     calls[0].reply(json(ids));
     await flush();
-    calls[1].reply({ ok: false } as Response);
+    calls[1].fail();
     await flush();
     calls[2].reply(json([{ id: "note-100" }]));
     await flush();
-    expect(result.current.notes).toEqual([{ id: "note-100" }]);
-    expect(result.current.isLoadedAll).toBe(true);
+    expect(result.current.notes).toEqual([
+      { id: "note-100" },
+      oldNote("note-1"),
+    ]);
+    expect(result.current.errorNotes).toBe(loadError);
+    expect(result.current.isLoadedAll).toBe(false);
     expect(errorSpy).toHaveBeenCalledTimes(1);
+
+    load();
+    expect(result.current.isLoadingIndex).toBe(true);
+    calls[3].reply(json(["note-1"]));
+    await flush();
+    calls[4].reply(json([{ id: "note-1" }]));
+    await flush();
+    expect(result.current.notes).toEqual([{ id: "note-1" }]);
+    expect(result.current.errorNotes).toBeNull();
+    expect(result.current.isLoadedAll).toBe(true);
   });
 
   it.each([
@@ -123,6 +144,30 @@ describe("useNotesActions: fetchArticles", () => {
     await flush();
     expect(result.current.errorNotes).toBe(expected);
     expect(result.current.isLoadingNotes).toBe(false);
+  });
+
+  it("notes saved during a load replace what it fetched", async () => {
+    const { load, result } = renderNotes();
+    load();
+    act(() => result.current.storeNote(oldNote("during-index")));
+    calls[0].reply(json(["edited"]));
+    await flush();
+    act(() => result.current.storeNote(oldNote("edited")));
+    act(() => result.current.storeNote(oldNote("new")));
+    calls[1].reply(json([{ id: "edited", title: "Fetched" }]));
+    await flush();
+    expect(result.current.notes).toEqual([
+      oldNote("edited"),
+      oldNote("during-index"),
+      oldNote("new"),
+    ]);
+
+    load();
+    calls[2].reply(json(["edited"]));
+    await flush();
+    calls[3].reply(json([{ id: "edited", title: "Fetched" }]));
+    await flush();
+    expect(result.current.notes).toEqual([{ id: "edited", title: "Fetched" }]);
   });
 
   it("loading the index clears an earlier error", async () => {

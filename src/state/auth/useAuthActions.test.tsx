@@ -82,6 +82,7 @@ describe("useAuthActions", () => {
 
   it.each([
     ["is refused", () => Promise.resolve(refused), expect.any(Error)],
+    ["has no token", () => Promise.resolve(reply("")), expect.any(Error)],
     ["fails", () => Promise.reject(loadError), loadError],
     ["fails without an error", () => Promise.reject(), "GENERAL ERROR"],
   ])("a sign-in that %s sets the error", async (_name, request, expected) => {
@@ -120,6 +121,26 @@ describe("useAuthActions", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
+  it("a refresh without a token keeps the current one", async () => {
+    const { result, signIn } = renderAuth();
+    fetchMock.mockResolvedValueOnce(reply("first"));
+    await signIn();
+    fetchMock.mockResolvedValueOnce(reply(undefined));
+    await waitForRefresh();
+    expect(result.current.token).toBe("first");
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("signing in again leaves one refresh timer", async () => {
+    fetchMock.mockImplementation(async () => reply("any"));
+    const { signIn } = renderAuth();
+    await signIn();
+    await signIn();
+    fetchMock.mockClear();
+    await waitForRefresh();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("clearToken stops the refresh, from any component", async () => {
     const { result, signIn } = renderAuth();
     fetchMock.mockResolvedValueOnce(reply("first"));
@@ -129,6 +150,22 @@ describe("useAuthActions", () => {
     expect(result.current.token).toBeNull();
     await waitForRefresh();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("clearToken ignores the reply of a refresh already sent", async () => {
+    const { result, signIn } = renderAuth();
+    fetchMock.mockResolvedValueOnce(reply("first"));
+    await signIn();
+    let answer: (response: Response) => void = () => {};
+    fetchMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await waitForRefresh();
+    act(() => result.current.clearToken());
+    await act(async () => answer(reply("second")));
+    expect(result.current.token).toBeNull();
   });
 
   it("a failed liveness check is only logged", async () => {

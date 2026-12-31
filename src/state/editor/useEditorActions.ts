@@ -2,17 +2,14 @@ import { useCallback } from "react";
 import { useEditor } from "./editorContext";
 import { useAuth } from "../auth/authContext";
 import { useNotes } from "../notes/notesContext";
+import { useNotesActions } from "../notes/useNotesActions";
 import { baseApiConfig, baseApiUrl } from "../../libs/apiConfig";
 import { defaultEmptyObject, defaultUniqueArray } from "../../libs/defaults";
 import { addToIndex, saveNote as sendNote } from "../../libs/saveNote";
 import type { SaveRequest, SaveResult } from "../../libs/saveNote";
-import type { Note } from "../../libs/types";
 
-const replaceNote = (notes: Note[], note: Note) => {
-  return notes.some(({ id }) => id === note.id)
-    ? notes.map((item) => (item.id === note.id ? note : item))
-    : [...notes, note];
-};
+// Shared by every component that calls useEditorActions.
+let lastNoteRequest = 0;
 
 const useEditorActions = () => {
   const {
@@ -23,13 +20,17 @@ const useEditorActions = () => {
     setUnlistedNotes,
     unlistedNotes,
   } = useEditor();
-  const { setIndex, setNotes } = useNotes();
+  const { setIndex } = useNotes();
+  const { storeNote } = useNotesActions();
   const { token } = useAuth();
 
   const clearNote = useCallback(() => setNote(null), [setNote]);
 
   const getNote = useCallback(
     async (id: string, config: RequestInit = {}) => {
+      const request = ++lastNoteRequest;
+      const { signal } = config;
+      setErrorLoadNote(null);
       setIsLoadingNote(true);
       try {
         const response = await window.fetch(`${baseApiUrl}/object/${id}`, {
@@ -42,14 +43,23 @@ const useEditorActions = () => {
           throw new Error();
         }
         const data: { payload?: unknown } | null = await response.json();
+        if (signal?.aborted) {
+          return;
+        }
+        if (!data?.payload || typeof data.payload !== "object") {
+          throw new Error("The reply has no note");
+        }
         // @ts-expect-error -- the payload isn't checked to be a note (BACKLOG.md).
-        setNote(data?.payload || null);
-        setErrorLoadNote(null);
+        setNote(data.payload);
       } catch (error) {
-        setNote(null);
-        setErrorLoadNote(error || "GENERAL ERROR");
+        if (!signal?.aborted) {
+          setNote(null);
+          setErrorLoadNote(error || "GENERAL ERROR");
+        }
       } finally {
-        setIsLoadingNote(false);
+        if (request === lastNoteRequest) {
+          setIsLoadingNote(false);
+        }
       }
     },
     [setErrorLoadNote, setIsLoadingNote, setNote],
@@ -61,9 +71,7 @@ const useEditorActions = () => {
       try {
         const result = await sendNote({ ...request, token: token || "" });
         if (result.status === "saved" || result.status === "indexFailed") {
-          setNotes((prev) =>
-            defaultUniqueArray(replaceNote(prev, request.note)),
-          );
+          storeNote(request.note);
         }
         if (result.status === "saved" && result.index) {
           setIndex(defaultUniqueArray(result.index));
@@ -77,7 +85,7 @@ const useEditorActions = () => {
         setIsSaving(false);
       }
     },
-    [setIndex, setIsSaving, setNotes, setUnlistedNotes, token],
+    [setIndex, setIsSaving, setUnlistedNotes, storeNote, token],
   );
 
   const clearUnlistedNotes = useCallback(

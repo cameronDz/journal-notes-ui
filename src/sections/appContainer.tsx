@@ -1,4 +1,4 @@
-import { useEffect, useState, Fragment } from "react";
+import { useCallback, useEffect, useState, Fragment } from "react";
 import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";
 import { useAuth } from "../state/auth/authContext";
@@ -8,6 +8,7 @@ import { useNotes } from "../state/notes/notesContext";
 import { useNotesActions } from "../state/notes/useNotesActions";
 import { AppFooter } from "../components/footer";
 import { LeftNavBar } from "../components/navbar";
+import RetryAlert from "../components/retryAlert";
 import UnlistedNotesAlert from "../components/unlistedNotesAlert";
 import { NavTabs } from "./tabs";
 import { RequestTokenDialog } from "../auth";
@@ -18,25 +19,36 @@ const AppContainer = () => {
   const isUserSecured = !!useAuth().token;
   const { isSaving, unlistedNotes } = useEditor();
   const { clearUnlistedNotes, listUnlistedNotes } = useEditorActions();
-  const { isLoadedAll, isLoadingIndex, isLoadingNotes } = useNotes();
+  const {
+    errorIndex,
+    errorNotes,
+    isLoadedAll,
+    isLoadingIndex,
+    isLoadingNotes,
+  } = useNotes();
   const { fetchArticles } = useNotesActions();
   const location = useLocation();
   const navigate = useNavigate();
+  const [isLimited, setIsLimited] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
-  const isLoading = isLoadedAll || isLoadingIndex || isLoadingNotes;
+  const isLoading = isLoadingIndex || isLoadingNotes;
+
+  const loadNotes = useCallback(
+    (limit: boolean) => {
+      abortCtrlFetchAll?.abort();
+      abortCtrlFetchAll = new AbortController();
+      fetchArticles({ limit, signal: abortCtrlFetchAll.signal });
+    },
+    [fetchArticles],
+  );
 
   useEffect(() => {
-    abortCtrlFetchAll?.abort();
-    abortCtrlFetchAll = new AbortController();
-    const config = { limit: true, signal: abortCtrlFetchAll.signal };
-    fetchArticles(config);
-  }, [fetchArticles]);
+    loadNotes(true);
+  }, [loadNotes]);
 
   const handleLoadAll = () => {
-    abortCtrlFetchAll?.abort();
-    abortCtrlFetchAll = new AbortController();
-    const config = { signal: abortCtrlFetchAll.signal };
-    fetchArticles(config);
+    setIsLimited(false);
+    loadNotes(false);
   };
 
   const handleIconClick = (name: string) => {
@@ -56,11 +68,21 @@ const AppContainer = () => {
     <Fragment>
       <div className={classNames(styles.appWrapper)}>
         <div className={classNames(styles.appNavBarWrapper)}>
-          <LeftNavBar onClick={handleIconClick} isDisabled={isLoading} />
+          <LeftNavBar
+            onClick={handleIconClick}
+            isDisabled={isLoadedAll || isLoading}
+          />
         </div>
         <div className={classNames(styles.appContentOuterWrapper)}>
           <div className={classNames(styles.appContentInnerWrapper)}>
             <div className={classNames(styles.appHeaderBarWrapper)}></div>
+            {!isLoading && !!(errorIndex || errorNotes) && (
+              <RetryAlert onRetry={() => loadNotes(isLimited)}>
+                {errorIndex
+                  ? "Couldn't load the list of notes."
+                  : "Some notes couldn't be loaded, so they may be missing here."}
+              </RetryAlert>
+            )}
             <NavTabs />
           </div>
         </div>

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.8 2026-12-31]
+
+### Added
+
+- `BACKLOG.md`: a note saved from the edit page without an ID is never listed
+
+### Fixed
+
+- A note that fails to load into the editor shows an error with a "Retry" button, and the form stays disabled until the note arrives. Before, the empty form could be saved as a new note that was never listed
+- Opening another note while one is loading no longer ends the loading state early
+- Notes that fail to load show an error with a "Retry" button on every page, and "load-all" stays available. Notes that were already loaded are kept. Before, the home page said there were no articles, and only a reload could load the rest
+- A note saved while the notes are loading stays on the pages when the load ends
+- Signing in again no longer leaves the old refresh timer running, and a sign-in reply without a token shows an error
+- Clearing the credentials during a token refresh no longer signs the user in again
+
+`bundle.js` goes from 638,078 to 639,137 bytes
+
 ## [4.5.7 2026-12-31]
 
 ### Changed
