@@ -89,4 +89,12 @@ describe("# Editor: unsaved changes", () => {
     await screen.findByText(/New title/);
     expectNoDialog();
   });
+
+  it("## 06 - resetting also clears a list entry that isn't added yet", async () => {
+    await openEditor("#/create-v2");
+    const comment = () => screen.getByLabelText("Comment");
+    fireEvent.change(comment(), { target: { value: "A long comment" } });
+    fireEvent.click(screen.getByTitle("Clear note inputs"));
+    await waitFor(() => expect(comment()).toHaveValue(""));
+  });
 });

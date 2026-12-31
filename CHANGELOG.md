@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A list field's Add and Update buttons work while typing, not only after leaving the text field. Text fields now report each change instead of keeping their own copy until they lose focus
 - The app fits phones and tablets. Every page was at least 864 px wide, so on a small screen the sort options were partly out of view, and on a narrow phone the sort switch couldn't be tapped. Phones show only the switch of the selected order
 - Starting a new load of the notes cancels the previous one. The abort signal was never passed to `fetch`
+- Resetting or saving a note also clears a list entry that was typed but not added
 
 ## [4.4.2 2026-12-31]
 

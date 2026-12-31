@@ -92,6 +92,7 @@ const EditorSectionV2 = ({
     const editId = parsedHash?.[editKey] || "";
     return { cloneId: editId ? "" : parsedHash?.[cloneKey] || "", editId };
   });
+  const [formKey, setFormKey] = useState(0);
   const [hasLoadedNote, setHasLoadedNote] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [saveError, setSaveError] = useState<SaveError | null>(null);
@@ -167,6 +168,8 @@ const EditorSectionV2 = ({
 
   const clearForm = () => {
     setValues(generateFormValues(getInputs(type)));
+    // A new form also drops list entries that were typed but not added.
+    setFormKey((prev) => prev + 1);
     setIsDirty(false);
     setSaveError(null);
     setStoredNote(null);
@@ -258,6 +261,7 @@ const EditorSectionV2 = ({
         </Alert>
       )}
       <JournalFormV2
+        key={formKey}
         formValues={values}
         inputs={getInputs(type)}
         isDisabled={isDisabled}
