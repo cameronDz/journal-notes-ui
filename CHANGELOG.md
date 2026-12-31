@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Going from the edit page to the create page kept the old note and its ID in the form, so saving failed. Each editor address now gets its own form, also when going from a clone to a blank note or from one note to another
 - Saving again after a failed upload sends the note as an update (`PUT /update/:id`). If the first upload was stored but its response was lost, a second upload was refused and the note never reached the index
 - Text typed into a field that the edited note was stored without, such as one added to the form later, was dropped when saving
+- A list field's Add and Update buttons work while typing, not only after leaving the text field. Text fields now report each change instead of keeping their own copy until they lose focus
 
 ## [4.4.2 2026-12-31]
 

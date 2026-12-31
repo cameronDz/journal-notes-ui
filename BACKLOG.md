@@ -24,7 +24,6 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 ### Components (`src/components/`)
 
 - **`ListBulletpoints` keys entries by an `id` they never have** (`components/displays/listBulletpoints.tsx`, and `bookSection`'s resource list in `sections/books/bookSection.tsx`). The list fields save entries as `{ createDate, [elementName] }`, so `point.id || index` (`res.id || idx` in `bookSection`) is always the index. The editor form (`journalFormV2`) keys its inputs the same way, by `input.id || index`, and form inputs have no `id` either. Harmless. Found in D1 (`bookSection` in E1, the form in E2).
-- **A list field's Add button stays disabled while typing** (`components/inputs/listFieldV2.tsx`). `SimpleTextField` reports its value (`onUpdate`) only on blur, so Add is enabled only after the text field loses focus.
 
 ### Pages (`src/auth/`, `src/sections/`)
 
