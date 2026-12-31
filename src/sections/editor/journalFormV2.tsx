@@ -73,12 +73,11 @@ const JournalFormV2 = ({
     updateValue: string | ListItem[],
     updateName: string,
   ) => {
-    if (values?.[updateName] !== undefined) {
-      setValues((prev) => {
-        return { ...(prev ? prev : {}), [updateName]: updateValue };
-      });
-      handleFunction(onDirtiedForm, true);
-    }
+    // Notes saved before a field existed don't have it, so it can be new here.
+    setValues((prev) => {
+      return { ...(prev ? prev : {}), [updateName]: updateValue };
+    });
+    handleFunction(onDirtiedForm, true);
   };
 
   return (
