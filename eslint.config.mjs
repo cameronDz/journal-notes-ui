@@ -61,12 +61,6 @@ export default [
       "@eslint-react/dom-no-unknown-property": "error",
       "@eslint-react/dom-no-unsafe-target-blank": "error",
       ...reactHooks.configs.recommended.rules,
-      // New in react-hooks 7 and @eslint/js 10. The existing code breaks
-      // them, so they warn until that code is refactored.
-      "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/globals": "warn",
-      "react-hooks/immutability": "warn",
-      "no-useless-assignment": "warn",
       "import-x/no-unresolved": "error",
       "import-x/named": "error",
       "import-x/default": "error",

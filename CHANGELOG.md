@@ -12,14 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A warning before leaving the editor with unsaved changes, with "Keep editing" and "Discard changes". It covers the nav bar and the browser's Back and Forward buttons. Reloading or closing the page shows the browser's own message. List entries that are typed but not added yet count as changes
+- CI runs `pnpm lint` and `prettier --check .`
 
 ### Changed
 
-- The app uses `createHashRouter` instead of `HashRouter`, because react-router's `useBlocker` needs a data router. Addresses stay the same. This adds about 61 KB to `bundle.js`
+- The app uses `createHashRouter` instead of `HashRouter`, because react-router's `useBlocker` needs a data router. Addresses stay the same. This is most of why `bundle.js` goes from 583,508 to 643,402 bytes
 - State that can be computed from props or the store no longer goes through an effect, and the editor holds the form's values instead of copying them to and from the form
+- `pnpm lint` fails on warnings. All 33 are fixed, and the rules that were turned down to warnings are errors again
 
 ### Removed
 
+- `BACKLOG.md`: splitting the bundle, which isn't needed
 - `isLoadingIndex` of the editor state, which was read but never existed, and the unused `GET_INDEX_*` action types
 
 ### Fixed
