@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import classNames from "classnames";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Grid, LinearProgress } from "@mui/material";
 import { BookSection } from "../books";
-import { EditorSection } from "../editor";
-import EditorSectionV2 from "../editor/editorSectionV2";
+import { EditorSectionV2 } from "../editor";
 import { LandingSection } from "../landing";
 import { DisplayAllSection } from "../notes";
 import Panel from "./panel";
@@ -30,36 +29,33 @@ const pages = [
     index: 2,
   },
   {
-    name: "create",
-    title: "Note Review Creator",
-    index: 3,
-  },
-  {
-    name: "edit",
-    title: "Note Review Editor",
-    index: 4,
-  },
-  {
-    name: "clone",
-    title: "Note Review Creator",
-    index: 5,
-  },
-  {
     name: "books",
     title: "Note Review - Books",
-    index: 6,
+    index: 3,
   },
   {
     name: "create-v2",
     title: "Note Review Creator (V2)",
-    index: 7,
+    index: 4,
   },
   {
     name: "edit-v2",
     title: "Note Review Editor (V2)",
-    index: 8,
+    index: 5,
   },
 ];
+
+// Paths of the removed V1 editor, so that saved links keep working.
+const legacyPaths = {
+  "/clone": "/create-v2",
+  "/create": "/create-v2",
+  "/edit": "/edit-v2",
+};
+
+const Redirect = ({ to }: { to: string }) => {
+  const { search } = useLocation();
+  return <Navigate replace to={{ pathname: to, search }} />;
+};
 
 type Props = ConnectedProps<typeof connector>;
 const NavTabs = ({
@@ -133,38 +129,23 @@ const NavTabs = ({
               />
               <Route
                 path={`/${pages[3].name}`}
-                element={
-                  <EditorSection isNew={true} pageTitle={pages[3].title} />
-                }
+                element={<BookSection pageTitle={pages[3].title} />}
               />
               <Route
                 path={`/${pages[4].name}`}
                 element={
-                  <EditorSection isNew={false} pageTitle={pages[4].title} />
+                  <EditorSectionV2 isNew={true} pageTitle={pages[4].title} />
                 }
               />
               <Route
                 path={`/${pages[5].name}`}
                 element={
-                  <EditorSection isNew={true} pageTitle={pages[5].title} />
+                  <EditorSectionV2 isNew={false} pageTitle={pages[5].title} />
                 }
               />
-              <Route
-                path={`/${pages[6].name}`}
-                element={<BookSection pageTitle={pages[6].title} />}
-              />
-              <Route
-                path={`/${pages[7].name}`}
-                element={
-                  <EditorSectionV2 isNew={true} pageTitle={pages[7].title} />
-                }
-              />
-              <Route
-                path={`/${pages[8].name}`}
-                element={
-                  <EditorSectionV2 isNew={false} pageTitle={pages[8].title} />
-                }
-              />
+              {Object.entries(legacyPaths).map(([path, to]) => (
+                <Route key={path} path={path} element={<Redirect to={to} />} />
+              ))}
             </Routes>
           </Panel>
         </Grid>

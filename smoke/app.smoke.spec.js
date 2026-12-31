@@ -153,7 +153,7 @@ test.describe("# Production bundle smoke tests", () => {
     }
   });
 
-  // The V1 and V2 editors read the note id from the URL hash, and fetch the
+  // The editor reads the note id from the URL hash, and fetches the
   // note only once signed in. The token endpoint is stubbed.
   const signIn = async (page) => {
     await page.getByRole("button", { name: "sign-in" }).click();
@@ -173,21 +173,37 @@ test.describe("# Production bundle smoke tests", () => {
     await expectTitleInEditor(page, smokeNote.title);
   };
 
-  for (const route of ["edit-v2", "create-v2", "edit", "clone"]) {
+  for (const route of ["edit-v2", "create-v2"]) {
     const name = `## loads the note from /#/${route}?id= into the editor`;
     test(name, async ({ page }) => expectNoteInEditor(page, route));
   }
 
+  // Links to the removed V1 editor.
+  const legacyRoutes = [
+    ["edit", "edit-v2"],
+    ["clone", "create-v2"],
+  ];
+
+  for (const [from, to] of legacyRoutes) {
+    const name = `## /#/${from}?id= redirects to /#/${to}?id= with the note`;
+    test(name, async ({ page }) => {
+      await expectNoteInEditor(page, from);
+      await expect(page).toHaveURL(new RegExp(`#/${to}\\?id=${smokeNote.id}$`));
+    });
+  }
+
+  test("## /#/create redirects to /#/create-v2", async ({ page }) => {
+    await page.goto("#/create");
+    await expect(page).toHaveURL(/#\/create-v2$/);
+    await expect(page.getByText("Note Review Creator (V2)")).toBeVisible();
+  });
+
   // The card buttons navigate with a pathname and a search, and the editor
   // then reads the id back out of the URL hash.
   const cardButtons = [
-    ["home", "Edit Note", "edit", smokeNote],
     ["home", "Edit Note V2", "edit-v2", smokeNote],
-    ["view", "Edit Note", "edit", smokeNote],
     ["view", "Edit Note V2", "edit-v2", smokeNote],
-    ["books", "Edit Note", "edit", smokeBook],
     ["books", "Edit Note V2", "edit-v2", smokeBook],
-    ["books", "Clone Note", "clone", smokeBook],
     ["books", "Clone Note V2", "create-v2", smokeBook],
   ];
 

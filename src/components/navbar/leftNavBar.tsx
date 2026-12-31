@@ -5,7 +5,6 @@ import {
   Cached,
   DescriptionTwoTone,
   PostAdd,
-  Edit,
   EditOutlined,
   HomeTwoTone,
   SearchTwoTone,
@@ -31,10 +30,6 @@ const icons = [
   {
     icon: <BookOutlined />,
     name: "books",
-  },
-  {
-    icon: <Edit />,
-    name: "create",
   },
   {
     icon: <PostAdd />,

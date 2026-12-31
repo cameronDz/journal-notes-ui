@@ -7,9 +7,7 @@ import {
 } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 
-const CLONE = "Clone Note";
 const CLONE_V2 = "Clone Note V2";
-const EDIT = "Edit Note";
 const EDIT_V2 = "Edit Note V2";
 const EXPAND = "Expand to see More";
 const RETRACT = "Show less";
@@ -17,18 +15,14 @@ const RETRACT = "Show less";
 type Props = {
   children?: ReactNode;
   isButtonMisc?: boolean;
-  isClonable?: boolean;
   isClonableV2?: boolean;
-  isEditable?: boolean;
   isEditableV2?: boolean;
   isFullView?: boolean;
   hasBorder?: boolean;
   maxHeight?: string | null;
   minHeight?: string | null;
   onClickButtonMisc?: (() => void) | null;
-  onClickClone?: (() => void) | null;
   onClickCloneV2?: (() => void) | null;
-  onClickEdit?: (() => void) | null;
   onClickEditV2?: (() => void) | null;
   onClickFull?: (() => void) | null;
   textButtonMisc?: string;
@@ -36,18 +30,14 @@ type Props = {
 const NoteCard = ({
   children = null,
   isButtonMisc = false,
-  isClonable = false,
   isClonableV2 = false,
-  isEditable = false,
   isEditableV2 = false,
   isFullView = false,
   hasBorder = false,
   maxHeight = null,
   minHeight = null,
-  onClickClone = null,
   onClickCloneV2 = null,
   onClickButtonMisc = null,
-  onClickEdit = null,
   onClickEditV2 = null,
   onClickFull = null,
   textButtonMisc = "",
@@ -75,15 +65,6 @@ const NoteCard = ({
         <Button onClick={() => handleFunction(onClickFull)} size="small">
           {cardActionText}
         </Button>
-        {isEditable && (
-          <Button
-            onClick={() => handleFunction(onClickEdit)}
-            size="small"
-            variant="outlined"
-          >
-            {EDIT}
-          </Button>
-        )}
         {isEditableV2 && (
           <Button
             onClick={() => handleFunction(onClickEditV2)}
@@ -91,15 +72,6 @@ const NoteCard = ({
             variant="outlined"
           >
             {EDIT_V2}
-          </Button>
-        )}
-        {isClonable && (
-          <Button
-            onClick={() => handleFunction(onClickClone)}
-            size="small"
-            variant="outlined"
-          >
-            {CLONE}
           </Button>
         )}
         {isClonableV2 && (

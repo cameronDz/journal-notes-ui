@@ -1,3 +1,3 @@
-import EditorSection from "./editorSection";
+import EditorSectionV2 from "./editorSectionV2";
 
-export { EditorSection };
+export { EditorSectionV2 };
