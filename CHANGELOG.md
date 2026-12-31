@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.5 2026-12-31]
+
+### Added
+
+- `BACKLOG.md`: two bugs in loading the notes
+
+### Changed
+
+- The notes' state moves from Redux to a React context (`NotesProvider`, `useNotes`, `useNotesActions`), with no change in behaviour. Only `auth` is still in Redux. `bundle.js` goes from 651,193 to 650,355 bytes
+
 ## [4.5.4 2026-12-31]
 
 ### Added

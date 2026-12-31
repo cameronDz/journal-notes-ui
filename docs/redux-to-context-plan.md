@@ -6,8 +6,8 @@ Move the three Redux slices (`src/state/`) to React context, one slice per PR, t
 
 | PR  | Step                               | Version | Status    |
 | --- | ---------------------------------- | ------- | --------- |
-| 1   | `editor` slice, and this plan      | 4.5.4   | In review |
-| 2   | `notes` slice                      |         | To do     |
+| 1   | `editor` slice, and this plan      | 4.5.4   | Merged    |
+| 2   | `notes` slice                      | 4.5.5   | In review |
 | 3   | `auth` slice, and Redux is removed |         | To do     |
 
 Each PR starts after the one before it is merged. The PR that finishes a step updates this table.

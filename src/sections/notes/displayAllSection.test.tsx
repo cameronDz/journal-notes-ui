@@ -1,9 +1,10 @@
+import { useEffect } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import type { Note } from "../../libs/types";
+import { NotesProvider, useNotes } from "../../state/notes/notesContext";
 import { configureStore } from "../../state/store";
-import { GET_NOTES_ALL_SUCCESS } from "../../state/notes/types";
 import DisplayAllSection from "./displayAllSection";
 
 const notes: Note[] = [
@@ -23,6 +24,12 @@ const notes: Note[] = [
   },
 ];
 
+const LoadNotes = () => {
+  const { setNotes } = useNotes();
+  useEffect(() => setNotes(notes), [setNotes]);
+  return null;
+};
+
 const shownTitles = () =>
   screen.getAllByText(/^Note [AB]$/).map(({ textContent }) => textContent);
 
@@ -32,13 +39,14 @@ describe("the sort order on the search page", () => {
     ["Publish Date", "Newest first", "Oldest first", ["Note B", "Note A"]],
     ["Title", "A to Z", "Z to A", ["Note A", "Note B"]],
   ])("%s: the label matches the order", (type, on, off, titles) => {
-    const store = configureStore();
-    store.dispatch({ type: GET_NOTES_ALL_SUCCESS, isLoadedAll: true, notes });
     render(
-      <Provider store={store}>
-        <MemoryRouter>
-          <DisplayAllSection pageName="search" />
-        </MemoryRouter>
+      <Provider store={configureStore()}>
+        <NotesProvider>
+          <LoadNotes />
+          <MemoryRouter>
+            <DisplayAllSection pageName="search" />
+          </MemoryRouter>
+        </NotesProvider>
       </Provider>,
     );
 

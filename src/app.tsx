@@ -4,6 +4,7 @@ import { createHashRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { EditorProvider } from "./state/editor/editorContext";
+import { NotesProvider } from "./state/notes/notesContext";
 import { configureStore } from "./state/store";
 import {
   authApiBaseUrl,
@@ -37,13 +38,15 @@ const App = () => {
   }, []);
   return (
     <Provider store={configureStore()}>
-      <EditorProvider>
-        <StyledEngineProvider injectFirst>
-          <ThemeProvider theme={theme}>
-            <RouterProvider router={router} />
-          </ThemeProvider>
-        </StyledEngineProvider>
-      </EditorProvider>
+      <NotesProvider>
+        <EditorProvider>
+          <StyledEngineProvider injectFirst>
+            <ThemeProvider theme={theme}>
+              <RouterProvider router={router} />
+            </ThemeProvider>
+          </StyledEngineProvider>
+        </EditorProvider>
+      </NotesProvider>
     </Provider>
   );
 };

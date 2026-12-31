@@ -1,6 +1,4 @@
 import classNames from "classnames";
-import { connect } from "react-redux";
-import type { ConnectedProps } from "react-redux";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Grid, LinearProgress } from "@mui/material";
 import { BookSection } from "../books";
@@ -9,7 +7,7 @@ import { LandingSection } from "../landing";
 import { DisplayAllSection } from "../notes";
 import Panel from "./panel";
 import { useEditor } from "../../state/editor/editorContext";
-import type { RootState } from "../../state/store";
+import { useNotes } from "../../state/notes/notesContext";
 import styles from "./navTabs.module.scss";
 
 const pages = [
@@ -57,15 +55,12 @@ const Redirect = ({ to }: { to: string }) => {
   return <Navigate replace to={{ pathname: to, search }} />;
 };
 
-type Props = ConnectedProps<typeof connector>;
-const NavTabs = ({
-  isLoadingNoteIndex = false,
-  isLoadingNoteNotes = false,
-}: Props) => {
+const NavTabs = () => {
   const { isLoadingNote, isSaving } = useEditor();
+  const { isLoadingIndex, isLoadingNotes } = useNotes();
   const { pathname, search } = useLocation();
   const isLoading =
-    isLoadingNote || isLoadingNoteIndex || isLoadingNoteNotes || isSaving;
+    isLoadingNote || isLoadingIndex || isLoadingNotes || isSaving;
   // The editor reads the note's ID only when it mounts, so a new address needs a
   // new editor. Without the key, React would keep the previous note in the form.
   const editorKey = `${pathname}${search}`;
@@ -150,10 +145,4 @@ const NavTabs = ({
   );
 };
 
-const mapStateToProps = (state: RootState) => ({
-  isLoadingNoteIndex: state.notes.isLoadingIndex,
-  isLoadingNoteNotes: state.notes.isLoadingNotes,
-});
-const connector = connect(mapStateToProps);
-export type { Props };
-export default connector(NavTabs);
+export default NavTabs;

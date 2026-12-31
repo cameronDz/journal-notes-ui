@@ -9,6 +9,7 @@ import { BookCard, BookTitleSection } from "../../components/displays/book";
 import { NavIcon } from "../../components/navbar";
 import { sortByCreatedDate as sortFunc } from "../../libs/sorts";
 import type { BookNote, Note } from "../../libs/types";
+import { useNotes } from "../../state/notes/notesContext";
 import type { RootState } from "../../state/store";
 import DownArrow from "@mui/icons-material/ArrowDropDown";
 import UpArrow from "@mui/icons-material/ArrowDropUp";
@@ -27,17 +28,14 @@ type BookMeta = Pick<
 > & { entryIds: string[]; id: string };
 type OwnProps = { pageTitle?: string };
 type Props = ConnectedProps<typeof connector> & OwnProps;
-const BookSection = ({
-  isLoading = false,
-  isUserSecured = false,
-  notes = [],
-  pageTitle = "",
-}: Props) => {
+const BookSection = ({ isUserSecured = false, pageTitle = "" }: Props) => {
+  const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
   const [expandEntry, setExpandEntry] = useState<Record<string, boolean>>({});
   const [prevNotes, setPrevNotes] = useState(notes);
   const [showEntry, setShowEntry] = useState(true);
   const [showResources, setShowResources] = useState(false);
+  const isLoading = isLoadingIndex || isLoadingNotes;
 
   if (notes !== prevNotes) {
     setPrevNotes(notes);
@@ -203,9 +201,7 @@ const BookSection = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  isLoading: !!state.notes.isLoadingIndex || !!state.notes.isLoadingNotes,
   isUserSecured: !!state.auth.token,
-  notes: state.notes.notes,
 });
 const mapDispatchToProps = {};
 const connector = connect(mapStateToProps, mapDispatchToProps);

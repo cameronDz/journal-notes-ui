@@ -9,18 +9,14 @@ import RouteTitle from "../../components/routeTitle";
 import { latestArticle } from "../../libs/latestArticle";
 import { landingText } from "../../libs/text";
 import { journalTypes } from "../../libs/types";
+import { useNotes } from "../../state/notes/notesContext";
 import type { RootState } from "../../state/store";
 import styles from "./landingSection.module.scss";
 
 type OwnProps = { title?: string };
 type Props = ConnectedProps<typeof connector> & OwnProps;
-const LandingSection = ({
-  isLoadingIndex = false,
-  isLoadingNotes = false,
-  isUserSecured = false,
-  notes = [],
-  title = "",
-}: Props) => {
+const LandingSection = ({ isUserSecured = false, title = "" }: Props) => {
+  const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
   const isLoading = isLoadingIndex || isLoadingNotes;
 
@@ -69,10 +65,7 @@ const LandingSection = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  isLoadingIndex: state.notes.isLoadingIndex,
-  isLoadingNotes: state.notes.isLoadingNotes,
   isUserSecured: !!state.auth.token,
-  notes: state.notes.notes,
 });
 const connector = connect(mapStateToProps, {});
 export type { Props };

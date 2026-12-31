@@ -1,10 +1,10 @@
 import { useCallback } from "react";
-import { useDispatch, useStore } from "react-redux";
+import { useStore } from "react-redux";
 import { useEditor } from "./editorContext";
-import { refreshIndex, refreshNotes } from "../notes/actions";
-import type { AppDispatch, RootState } from "../store";
+import { useNotes } from "../notes/notesContext";
+import type { RootState } from "../store";
 import { baseApiConfig, baseApiUrl } from "../../libs/apiConfig";
-import { defaultEmptyObject } from "../../libs/defaults";
+import { defaultEmptyObject, defaultUniqueArray } from "../../libs/defaults";
 import { addToIndex, saveNote as sendNote } from "../../libs/saveNote";
 import type { SaveRequest, SaveResult } from "../../libs/saveNote";
 import type { Note } from "../../libs/types";
@@ -24,7 +24,7 @@ const useEditorActions = () => {
     setUnlistedNotes,
     unlistedNotes,
   } = useEditor();
-  const dispatch = useDispatch<AppDispatch>();
+  const { setIndex, setNotes } = useNotes();
   const store = useStore<RootState>();
 
   const clearNote = useCallback(() => setNote(null), [setNote]);
@@ -63,11 +63,12 @@ const useEditorActions = () => {
         const { token } = store.getState().auth;
         const result = await sendNote({ ...request, token: token || "" });
         if (result.status === "saved" || result.status === "indexFailed") {
-          const { notes } = store.getState().notes;
-          refreshNotes(dispatch, replaceNote(notes, request.note));
+          setNotes((prev) =>
+            defaultUniqueArray(replaceNote(prev, request.note)),
+          );
         }
         if (result.status === "saved" && result.index) {
-          refreshIndex(dispatch, result.index);
+          setIndex(defaultUniqueArray(result.index));
         }
         // The editor aborts the signal when it closes, so it can't show the error.
         if (result.status === "indexFailed" && request.signal?.aborted) {
@@ -78,7 +79,7 @@ const useEditorActions = () => {
         setIsSaving(false);
       }
     },
-    [dispatch, setIsSaving, setUnlistedNotes, store],
+    [setIndex, setIsSaving, setNotes, setUnlistedNotes, store],
   );
 
   const clearUnlistedNotes = useCallback(
@@ -92,14 +93,14 @@ const useEditorActions = () => {
     try {
       const { token } = store.getState().auth;
       const ids = unlistedNotes.map(({ id }) => id);
-      refreshIndex(dispatch, await addToIndex(ids, token || ""));
+      setIndex(defaultUniqueArray(await addToIndex(ids, token || "")));
       clearUnlistedNotes();
     } catch (error) {
       console.error("Error adding notes to the index:", error);
     } finally {
       setIsSaving(false);
     }
-  }, [clearUnlistedNotes, dispatch, setIsSaving, store, unlistedNotes]);
+  }, [clearUnlistedNotes, setIndex, setIsSaving, store, unlistedNotes]);
 
   return {
     clearNote,

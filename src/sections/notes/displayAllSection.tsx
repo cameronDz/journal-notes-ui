@@ -14,6 +14,7 @@ import { journalTypes } from "../../libs/types";
 import type { Note } from "../../libs/types";
 import * as _sorts from "../../libs/sorts";
 import type { SortableNote } from "../../libs/sorts";
+import { useNotes } from "../../state/notes/notesContext";
 import type { RootState } from "../../state/store";
 import styles from "./displayAllSection.module.scss";
 
@@ -28,15 +29,11 @@ const orderTypes = {
 type OwnProps = { pageName?: string; title?: string };
 type Props = ConnectedProps<typeof connector> & OwnProps;
 const DisplayAllSection = ({
-  isLoadingIndex = false,
-  isLoadingNotes = false,
   isUserSecured = false,
-  // @ts-expect-error -- connect always passes the store's notes, so the null
-  // default is never used.
-  notes = null,
   pageName = "",
   title = "",
 }: Props) => {
+  const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
 
   const [checkedCreatedDate, setCheckedCreatedDate] = useState(true);
@@ -264,9 +261,6 @@ const DisplayAllSection = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  notes: state.notes.notes,
-  isLoadingIndex: state.notes.isLoadingIndex,
-  isLoadingNotes: state.notes.isLoadingNotes,
   isUserSecured: !!state.auth.token,
 });
 const mapDispatchToProps = {};

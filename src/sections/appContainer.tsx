@@ -5,46 +5,40 @@ import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";
 import { useEditor } from "../state/editor/editorContext";
 import { useEditorActions } from "../state/editor/useEditorActions";
-import { fetchArticles } from "../state/notes/actions";
+import { useNotes } from "../state/notes/notesContext";
+import { useNotesActions } from "../state/notes/useNotesActions";
 import type { RootState } from "../state/store";
 import { AppFooter } from "../components/footer";
 import { LeftNavBar } from "../components/navbar";
 import UnlistedNotesAlert from "../components/unlistedNotesAlert";
 import { NavTabs } from "./tabs";
-import { handleFunction } from "../libs/eventUtil";
 import { RequestTokenDialog } from "../auth";
 import styles from "./appContainer.module.scss";
 
 let abortCtrlFetchAll: AbortController | null = null;
 type Props = ConnectedProps<typeof connector>;
-const AppContainer = ({
-  // @ts-expect-error -- connect always passes getAllNotes, so the null default
-  // is never used.
-  getAllNotes = null,
-  isLoadedAll = false,
-  isLoadingNoteIndex = false,
-  isLoadingNoteNotes = false,
-  isUserSecured,
-}: Props) => {
+const AppContainer = ({ isUserSecured }: Props) => {
   const { isSaving, unlistedNotes } = useEditor();
   const { clearUnlistedNotes, listUnlistedNotes } = useEditorActions();
+  const { isLoadedAll, isLoadingIndex, isLoadingNotes } = useNotes();
+  const { fetchArticles } = useNotesActions();
   const location = useLocation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const isLoading = isLoadedAll || isLoadingNoteIndex || isLoadingNoteNotes;
+  const isLoading = isLoadedAll || isLoadingIndex || isLoadingNotes;
 
   useEffect(() => {
     abortCtrlFetchAll?.abort();
     abortCtrlFetchAll = new AbortController();
     const config = { limit: true, signal: abortCtrlFetchAll.signal };
-    handleFunction(getAllNotes, config);
-  }, [getAllNotes]);
+    fetchArticles(config);
+  }, [fetchArticles]);
 
   const handleLoadAll = () => {
     abortCtrlFetchAll?.abort();
     abortCtrlFetchAll = new AbortController();
     const config = { signal: abortCtrlFetchAll.signal };
-    handleFunction(getAllNotes, config);
+    fetchArticles(config);
   };
 
   const handleIconClick = (name: string) => {
@@ -89,14 +83,8 @@ const AppContainer = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  isLoadedAll: state.notes.isLoadedAll,
-  isLoadingNoteIndex: state.notes.isLoadingIndex,
-  isLoadingNoteNotes: state.notes.isLoadingNotes,
   isUserSecured: !!state.auth.token,
 });
-const mapDispatchToProps = {
-  getAllNotes: fetchArticles,
-};
-const connector = connect(mapStateToProps, mapDispatchToProps);
+const connector = connect(mapStateToProps, {});
 export type { Props };
 export default connector(AppContainer);
