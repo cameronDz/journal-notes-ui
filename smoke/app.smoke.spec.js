@@ -116,6 +116,35 @@ test.describe("# Production bundle smoke tests", () => {
     await expect(page.getByText(smokeNote.title).first()).toBeVisible();
   });
 
+  test("## the landing page without notes shows text, not a card", async ({
+    page,
+  }) => {
+    const fulfillEmpty = (route) =>
+      route.fulfill(json({ payload: { list: [] } }));
+    await page.route(/\/(object\/index|objects)$/, fulfillEmpty);
+    await page.goto("#/home");
+    await expect(page.getByText("No articles found to display.")).toBeVisible();
+    await expect(page.locator(".MuiCard-root")).toHaveCount(0);
+  });
+
+  test("## a book title shows its publish date, if it has one", async ({
+    page,
+  }) => {
+    // JSON.stringify drops the undefined publishDate, as in notes saved before
+    // the field existed.
+    const oldBook = { ...smokeBook, publishDate: undefined };
+    const list = [
+      { ...smokeBook, publishDate: "02/03/2020" },
+      { ...oldBook, id: "old-book", bookId: "old-book-id", title: "Old Book" },
+    ];
+    await page.route(/\/objects$/, (route) =>
+      route.fulfill(json({ payload: { list } })),
+    );
+    await page.goto("#/books");
+    await expect(page.getByText("February 3, 2020")).toHaveCount(1);
+    await expect(page.getByText("Old Book")).toBeVisible();
+  });
+
   test("## the nav icons route to their pages", async ({ page }) => {
     await page.goto("#/home");
     for (const name of ["view", "search", "books", "create-v2", "home"]) {

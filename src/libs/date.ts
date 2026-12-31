@@ -47,16 +47,8 @@ const padNumber = (value: number) => {
   return `${value}`.padStart(2, "0");
 };
 
-// isValidDate(null) throws: typeof null is "object". Every caller passes a
-// Date, and fixing it changes behaviour, so it is left for its own PR.
 const isValidDate = (date: Date | null = null) => {
-  return (
-    typeof date === "object" &&
-    // @ts-expect-error -- date may be null, see above
-    typeof date.getTime === "function" &&
-    // @ts-expect-error -- date may be null, see above
-    date.getTime() === date.getTime()
-  );
+  return date instanceof Date && !Number.isNaN(date.getTime());
 };
 
 const dateFullMonths: Record<number, string> = {

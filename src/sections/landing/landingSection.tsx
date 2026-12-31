@@ -9,7 +9,6 @@ import RouteTitle from "../../components/routeTitle";
 import { latestArticle } from "../../libs/latestArticle";
 import { landingText } from "../../libs/text";
 import { journalTypes } from "../../libs/types";
-import type { Note } from "../../libs/types";
 import type { RootState } from "../../state/store";
 import styles from "./landingSection.module.scss";
 
@@ -47,27 +46,17 @@ const LandingSection = ({
     }
   };
 
-  // @ts-expect-error -- landingText has no noArticles key (it is
-  // textNoArticles), so this text is undefined (BACKLOG.md).
-  const text = isLoading ? landingText.loading : landingText.noArticles;
-  // @ts-expect-error -- with no notes, note is {} and an empty ArticleCard is
-  // shown (BACKLOG.md).
-  const note: Note = latestArticle(notes) || {};
+  const text = isLoading ? landingText.loading : landingText.textNoArticles;
+  const note = latestArticle(notes);
   return (
     <Fragment>
       <RouteTitle title={title} />
+      <div>{landingText.textOverview}</div>
       <div>
-        {
-          // @ts-expect-error -- landingText has no overview key (it is
-          // textOverview), so nothing is shown (BACKLOG.md).
-          landingText.overview
-        }
-      </div>
-      <div>
-        {(isLoading || !notes) && (
+        {(isLoading || !note) && (
           <span className={classNames(styles.simpleLandingText)}>{text}</span>
         )}
-        {!isLoading && !!notes && (
+        {!isLoading && !!note && (
           <Fragment>
             {note.journalType === journalTypes.BOOK && (
               <BookCard

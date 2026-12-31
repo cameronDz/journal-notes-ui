@@ -17,7 +17,14 @@ const eslintReactHooksCopiesOff = Object.fromEntries(
 export default [
   {
     // Global ignores (replaces .eslintignore). node_modules is ignored by default.
-    ignores: ["dist/", "src/assets/", "**/*.html"],
+    ignores: [
+      "coverage/",
+      "dist/",
+      "playwright-report/",
+      "src/assets/",
+      "test-results/",
+      "**/*.html",
+    ],
   },
   {
     files: ["**/*.{js,mjs,ts,tsx}"],
