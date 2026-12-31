@@ -13,10 +13,10 @@ import {
   writeRequests,
 } from "../../testUtils/editorApp";
 
-describe("# Editor: updating the index", () => {
+describe("Editor: updating the index", () => {
   setUpEditorTests();
 
-  it("## 01 - after a failed index update, only the index is retried", async () => {
+  it("after a failed index update, only the index is retried", async () => {
     api.overrides["PUT /update/index"] = [{ status: 500 }];
     await openEditor("#/create-v2");
     typeTitle("New title");
@@ -38,7 +38,7 @@ describe("# Editor: updating the index", () => {
     expect(api.downloads).toHaveLength(1);
   });
 
-  it("## 02 - a note changed after a failed index update is updated, not uploaded again", async () => {
+  it("a note changed after a failed index update is updated, not uploaded again", async () => {
     api.overrides["PUT /update/index"] = [{ status: 500 }];
     await openEditor("#/create-v2");
     typeTitle("New title");
@@ -71,7 +71,7 @@ describe("# Editor: updating the index", () => {
   it.each([
     ["failed to load", { status: 500 }],
     ["has no list", { body: { payload: null } }],
-  ])("## 03 - an index that %s is never written", async (_, reply) => {
+  ])("an index that %s is never written", async (_, reply) => {
     // The first reply is for the app's start, the second for the save.
     api.overrides["GET /object/index"] = [reply, reply];
     await openEditor("#/create-v2");
@@ -88,7 +88,7 @@ describe("# Editor: updating the index", () => {
     expect(api.storedIndex).toEqual(["old-note", id]);
   });
 
-  it("## 04 - the index is not written from a list that is still loading or out of date", async () => {
+  it("the index is not written from a list that is still loading or out of date", async () => {
     api.overrides["GET /object/index"] = [hold().reply];
     await openEditor("#/create-v2");
     api.storedIndex = ["old-note", "added-on-another-device"];

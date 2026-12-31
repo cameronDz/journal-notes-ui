@@ -15,8 +15,6 @@ type Props = {
   options?: ListOptions;
   title?: string;
   type?: InputType;
-  // Form values aren't checked: a string for a simple field, an array for a
-  // list field.
   value?: unknown;
 };
 const simpleFields: InputType[] = [

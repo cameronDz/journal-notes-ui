@@ -15,14 +15,14 @@ const livenessResponse = {
   json: async () => undefined,
 } as Response;
 
-describe("# RequestTokenDialog tests", () => {
-  it("## 01 - show request dialog, sign in button is disabled", async () => {
+describe("RequestTokenDialog tests", () => {
+  it("show request dialog, sign in button is disabled", async () => {
     jest.mocked(window.fetch).mockResolvedValueOnce(livenessResponse);
     render(<RequestTokenDialog isOpen={true} />, { wrapper });
     expect(await screen.findByTitle("sign in")).toBeDisabled();
   });
 
-  it("## 02 - show request dialog, cancel button calls close callback", async () => {
+  it("show request dialog, cancel button calls close callback", async () => {
     jest.mocked(window.fetch).mockResolvedValueOnce(livenessResponse);
     const mockCb = jest.fn();
     const opts = { wrapper };
@@ -32,7 +32,7 @@ describe("# RequestTokenDialog tests", () => {
     expect(mockCb).toHaveBeenCalledTimes(1);
   });
 
-  it("## 03 - enter username and password, signin enabled", async () => {
+  it("enter username and password, signin enabled", async () => {
     jest.mocked(window.fetch).mockResolvedValueOnce(livenessResponse);
     render(<RequestTokenDialog isOpen={true} />, { wrapper });
 
@@ -45,7 +45,7 @@ describe("# RequestTokenDialog tests", () => {
     expect(await screen.findByTitle("sign in")).toBeEnabled();
   });
 
-  it("## 04 - enter valid username and password and press enter, see success message", async () => {
+  it("enter valid username and password and press enter, see success message", async () => {
     const response = {
       ok: true,
       status: 201,
@@ -70,7 +70,7 @@ describe("# RequestTokenDialog tests", () => {
     expect(await screen.findByText(successDisplay)).toBeInTheDocument();
   });
 
-  it("## 05 - enter valid username and password and press enter, see success message", async () => {
+  it("enter valid username and password, clear removes the success message", async () => {
     const response = {
       ok: true,
       status: 201,
@@ -100,7 +100,7 @@ describe("# RequestTokenDialog tests", () => {
     expect(await screen.queryByText(successDisplay)).not.toBeInTheDocument();
   });
 
-  it("## 06 - enter invalid username and password and press enter, see error message", async () => {
+  it("enter invalid username and password and press enter, see error message", async () => {
     const response = {
       ok: false,
       status: 401,

@@ -9,8 +9,6 @@ import { inputTypes } from "../../libs/types";
 import type { InputType, ListOptions } from "../../libs/types";
 import styles from "./listFieldV2.module.scss";
 
-// A simple list holds strings. With an elementName, each item is an entry
-// such as { createDate, comment }.
 type ListItem =
   | string
   | {
@@ -25,7 +23,6 @@ type Props = {
   items?: ListItem[] | null;
   label?: string;
   name?: string;
-  // Called while an entry that isn't added yet is typed.
   onDraftChange?: (() => void) | null;
   onUpdate?: ((items: ListItem[]) => void) | null;
   options?: ListOptions;
@@ -50,7 +47,6 @@ const ListFieldV2 = ({
       ? inputTypes.TEXT_AREA
       : inputTypes.TEXT_FIELD;
 
-  // The list got shorter, for example because the form was reset.
   if (selectedIndex !== null && selectedIndex >= safeItems.length) {
     setSelectedIndex(null);
     setDisplay("");

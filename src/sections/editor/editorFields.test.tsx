@@ -11,10 +11,10 @@ import {
   writeRequests,
 } from "../../testUtils/editorApp";
 
-describe("# Editor: fields", () => {
+describe("Editor: fields", () => {
   setUpEditorTests();
 
-  it("## 01 - a field the stored note lacks can be filled in", async () => {
+  it("a field the stored note lacks can be filled in", async () => {
     await openEditorOfOldNote();
     const author = screen.getByLabelText("Author");
     fireEvent.change(author, { target: { value: "New author" } });
@@ -24,7 +24,7 @@ describe("# Editor: fields", () => {
     expect(lastWrite().body.author).toBe("New author");
   });
 
-  it("## 02 - another type keeps the fields both forms have", async () => {
+  it("another type keeps the fields both forms have", async () => {
     await openEditor("#/create-v2");
     fireEvent.click(screen.getByLabelText("BOOK"));
     await waitFor(() => expect(screen.getByLabelText("Pages")).toBeVisible());
@@ -40,7 +40,7 @@ describe("# Editor: fields", () => {
     expect(body).not.toHaveProperty("volumePages");
   });
 
-  it("## 03 - changing an edited note's type keeps its title and ID", async () => {
+  it("changing an edited note's type keeps its title and ID", async () => {
     await openEditorOfOldNote();
     typeTitle("Edited title");
     fireEvent.click(screen.getByLabelText("PAPER"));
@@ -54,7 +54,7 @@ describe("# Editor: fields", () => {
     });
   });
 
-  it("## 04 - a clone keeps the book, with a new ID and no entries", async () => {
+  it("a clone keeps the book, with a new ID and no entries", async () => {
     const book = {
       id: "old-book",
       bookId: "book-id",

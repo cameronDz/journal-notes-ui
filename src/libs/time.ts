@@ -7,11 +7,6 @@ const timing = {
   TWENTY_FIVE_MINUTES: 1_500_000,
 };
 
-/**
- * formatted date into time stamp
- * @param {string} dateString date object string representation
- * @returns UTC time stirng in format hh:mm:ss
- */
 const generateTimeString = (dateString: string | null = null) => {
   const date = getValidDate(dateString);
   return date.toISOString().split("T")[1].split(".")[0];

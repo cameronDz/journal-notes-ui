@@ -17,10 +17,10 @@ import {
   writeRequests,
 } from "../../testUtils/editorApp";
 
-describe("# Editor: saving a new note", () => {
+describe("Editor: saving a new note", () => {
   setUpEditorTests();
 
-  it("## 01 - a new note is uploaded, then added to the index", async () => {
+  it("a new note is uploaded, then added to the index", async () => {
     const upload = hold();
     api.overrides["POST /upload/"] = [upload.reply];
     await openEditor("#/create-v2");
@@ -54,7 +54,7 @@ describe("# Editor: saving a new note", () => {
     expect(await screen.findAllByText(/New title/)).toHaveLength(1);
   });
 
-  it("## 02 - a failed upload shows an error, and can be retried", async () => {
+  it("a failed upload shows an error, and can be retried", async () => {
     const retry = hold();
     api.overrides["POST /upload/"] = [{ status: 500 }, retry.reply];
     await openEditor("#/create-v2");
@@ -83,7 +83,7 @@ describe("# Editor: saving a new note", () => {
     expect(lastWrite().body).toEqual({ list: ["old-note", id] });
   });
 
-  it("## 03 - resetting the form clears the error and starts a new note", async () => {
+  it("resetting the form clears the error and starts a new note", async () => {
     api.overrides["PUT /update/index"] = [{ status: 500 }];
     await openEditor("#/create-v2");
     typeTitle("New title");
@@ -104,7 +104,7 @@ describe("# Editor: saving a new note", () => {
     expect(body.id).not.toBe(writeRequests()[0].body.id);
   });
 
-  it("## 04 - leaving during the upload is not a failed save", async () => {
+  it("leaving during the upload is not a failed save", async () => {
     api.overrides["POST /upload/"] = [hold().reply];
     await openEditor("#/create-v2");
     typeTitle("New title");

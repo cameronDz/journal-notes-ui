@@ -15,8 +15,7 @@ import AppContainer from "./sections/appContainer";
 
 const FOUR_MINUTES = 240_000;
 
-// useBlocker, which the editor uses to warn about unsaved changes, needs a data
-// router. The pages are still the <Routes> in navTabs.
+// The editor's useBlocker needs a data router.
 const createRouter = () =>
   createHashRouter([{ path: "*", element: <AppContainer /> }]);
 

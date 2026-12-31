@@ -16,7 +16,6 @@ const eslintReactHooksCopiesOff = Object.fromEntries(
 
 export default [
   {
-    // Global ignores (replaces .eslintignore). node_modules is ignored by default.
     ignores: [
       "coverage/",
       "dist/",
@@ -31,8 +30,6 @@ export default [
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      // JSX belongs in .tsx files: espree parses .js and .mjs without it, so
-      // JSX there is a parse error. typescript-eslint parses .tsx with JSX.
       globals: {
         ...globals.browser,
       },

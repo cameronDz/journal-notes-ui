@@ -18,10 +18,10 @@ import {
   writeRequests,
 } from "../../testUtils/editorApp";
 
-describe("# Editor: saving an edited note, and leaving", () => {
+describe("Editor: saving an edited note, and leaving", () => {
   setUpEditorTests();
 
-  it("## 01 - an edited note replaces the old copy", async () => {
+  it("an edited note replaces the old copy", async () => {
     const update = hold();
     api.overrides["PUT /update/old-note"] = [update.reply];
     await openEditorOfOldNote();
@@ -43,7 +43,7 @@ describe("# Editor: saving an edited note, and leaving", () => {
     expect(screen.queryByText(/Old title/)).toBeNull();
   });
 
-  it("## 02 - a failed edit keeps the text, also after signing in again", async () => {
+  it("a failed edit keeps the text, also after signing in again", async () => {
     api.overrides["PUT /update/old-note"] = [{ status: 401 }];
     await openEditorOfOldNote();
     typeTitle("Edited title");
@@ -65,7 +65,7 @@ describe("# Editor: saving an edited note, and leaving", () => {
     expect(lastWrite().body.title).toBe("Edited title");
   });
 
-  it("## 03 - leaving after the upload still adds the note to the index", async () => {
+  it("leaving after the upload still adds the note to the index", async () => {
     const indexUpdate = hold();
     api.overrides["PUT /update/index"] = [indexUpdate.reply];
     await openEditor("#/create-v2");

@@ -1,10 +1,6 @@
 import CopyWebpackPlugin from "copy-webpack-plugin";
 import { resolve } from "node:path";
 
-// `*.module.scss` files are CSS modules with locally scoped class names,
-// imported as `import styles from "./x.module.scss"`. Dev passes
-// "style-loader" (injects <style> tags); prod passes
-// MiniCssExtractPlugin.loader (writes bundle.css).
 const scssRule = (firstLoader) => ({
   test: /\.scss$/,
   use: [

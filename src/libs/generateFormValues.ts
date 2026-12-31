@@ -14,7 +14,6 @@ const generateFormValues = (
   const values: FormValues = {};
   const length = Array.isArray(inputs) ? inputs.length : 0;
   for (let idx = 0; idx < length; idx++) {
-    // idx < length, which is 0 unless inputs is an array.
     const name = inputs![idx]?.name;
     const value = defaultValues?.[name];
     if (name) {

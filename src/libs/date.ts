@@ -2,11 +2,6 @@ const generateDateString = () => {
   return new Date().toISOString().split("T")[0];
 };
 
-/**
- * formatted date
- * @param {*} dateString string value of UTC date as "YYYY-MM-DD"
- * @returns UTC display of date as "MMMM DD, YYYY"
- */
 const getDateDisplay = (dateString: string | null = null) => {
   let display = "";
   // @ts-expect-error -- new Date(null) is the epoch; the dateString check below

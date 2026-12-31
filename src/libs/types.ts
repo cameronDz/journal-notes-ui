@@ -87,9 +87,8 @@ type JournalForms = { NONE: { inputs?: undefined; name?: undefined } } & Record<
   JournalForm
 >;
 
-// Notes are stored with the shape of their type's `_version` when saved, and
-// come from the API unchecked, so every field but `id` and `journalType` may
-// be missing.
+// Notes come from the API unchecked, in the shape of the `_version` they were
+// saved with, so any field but `id` and `journalType` may be missing.
 type ListEntry<K extends string> = {
   createDate?: Date | string;
 } & Partial<Record<K, string>>;

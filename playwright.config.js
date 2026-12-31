@@ -1,4 +1,3 @@
-// Smoke test of the production bundle. Run `pnpm run build:prod` first.
 const { defineConfig } = require("@playwright/test");
 
 const port = Number(process.env.PORT) || 4173;
@@ -10,8 +9,7 @@ module.exports = defineConfig({
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: {
     baseURL: `http://localhost:${port}/journal-notes-ui/`,
-    // Uses the installed Google Chrome (preinstalled on GitHub's Ubuntu
-    // runners), so no Playwright browser download is needed.
+    // The installed Chrome, so Playwright doesn't download a browser.
     channel: "chrome",
     headless: true,
   },
