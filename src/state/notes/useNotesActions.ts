@@ -15,6 +15,15 @@ const splitListIntoHundreds = (list: string[] = []) => {
   return chunkList;
 };
 
+const replaceNote = (notes: Note[], note: Note) => {
+  return notes.some(({ id }) => id === note.id)
+    ? notes.map((item) => (item.id === note.id ? note : item))
+    : [...notes, note];
+};
+
+// The notes saved since the last load started: its replies may lack them.
+let savedNotes: Note[] = [];
+
 const useNotesActions = () => {
   const {
     setErrorIndex,
@@ -64,12 +73,13 @@ const useNotesActions = () => {
         }
         setErrorNotes(failure);
         setIsLoadedAll(!apiConfig.limit && !failure);
-        setNotes((prev) =>
-          defaultUniqueArray([
-            ...notes,
-            ...prev.filter(({ id }) => failedIds.includes(id)),
-          ]),
-        );
+        const saved = savedNotes;
+        setNotes((prev) => {
+          const kept = prev.filter(({ id }) => failedIds.includes(id));
+          return defaultUniqueArray(
+            saved.reduce(replaceNote, [...notes, ...kept]),
+          );
+        });
       } catch (error) {
         setErrorNotes(error || "GENERAL ERROR");
       } finally {
@@ -83,6 +93,7 @@ const useNotesActions = () => {
     async (apiConfig: FetchConfig = {}) => {
       const { signal } = apiConfig;
       const url = `${baseUrl}/object/index`;
+      savedNotes = [];
       setIsLoadingIndex(true);
       try {
         const response = await window.fetch(url, {
@@ -118,7 +129,15 @@ const useNotesActions = () => {
     [fetchEntireListPayload, setErrorIndex, setIndex, setIsLoadingIndex],
   );
 
-  return { fetchArticles };
+  const storeNote = useCallback(
+    (note: Note) => {
+      savedNotes = [...savedNotes, note];
+      setNotes((prev) => defaultUniqueArray(replaceNote(prev, note)));
+    },
+    [setNotes],
+  );
+
+  return { fetchArticles, storeNote };
 };
 
 export { useNotesActions };

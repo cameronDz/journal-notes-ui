@@ -146,6 +146,30 @@ describe("useNotesActions: fetchArticles", () => {
     expect(result.current.isLoadingNotes).toBe(false);
   });
 
+  it("notes saved during a load replace what it fetched", async () => {
+    const { load, result } = renderNotes();
+    load();
+    act(() => result.current.storeNote(oldNote("during-index")));
+    calls[0].reply(json(["edited"]));
+    await flush();
+    act(() => result.current.storeNote(oldNote("edited")));
+    act(() => result.current.storeNote(oldNote("new")));
+    calls[1].reply(json([{ id: "edited", title: "Fetched" }]));
+    await flush();
+    expect(result.current.notes).toEqual([
+      oldNote("edited"),
+      oldNote("during-index"),
+      oldNote("new"),
+    ]);
+
+    load();
+    calls[2].reply(json(["edited"]));
+    await flush();
+    calls[3].reply(json([{ id: "edited", title: "Fetched" }]));
+    await flush();
+    expect(result.current.notes).toEqual([{ id: "edited", title: "Fetched" }]);
+  });
+
   it("loading the index clears an earlier error", async () => {
     const { load, result } = renderNotes();
     load();

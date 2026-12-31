@@ -2,17 +2,11 @@ import { useCallback } from "react";
 import { useEditor } from "./editorContext";
 import { useAuth } from "../auth/authContext";
 import { useNotes } from "../notes/notesContext";
+import { useNotesActions } from "../notes/useNotesActions";
 import { baseApiConfig, baseApiUrl } from "../../libs/apiConfig";
 import { defaultEmptyObject, defaultUniqueArray } from "../../libs/defaults";
 import { addToIndex, saveNote as sendNote } from "../../libs/saveNote";
 import type { SaveRequest, SaveResult } from "../../libs/saveNote";
-import type { Note } from "../../libs/types";
-
-const replaceNote = (notes: Note[], note: Note) => {
-  return notes.some(({ id }) => id === note.id)
-    ? notes.map((item) => (item.id === note.id ? note : item))
-    : [...notes, note];
-};
 
 // Shared by every component that calls useEditorActions.
 let lastNoteRequest = 0;
@@ -26,7 +20,8 @@ const useEditorActions = () => {
     setUnlistedNotes,
     unlistedNotes,
   } = useEditor();
-  const { setIndex, setNotes } = useNotes();
+  const { setIndex } = useNotes();
+  const { storeNote } = useNotesActions();
   const { token } = useAuth();
 
   const clearNote = useCallback(() => setNote(null), [setNote]);
@@ -76,9 +71,7 @@ const useEditorActions = () => {
       try {
         const result = await sendNote({ ...request, token: token || "" });
         if (result.status === "saved" || result.status === "indexFailed") {
-          setNotes((prev) =>
-            defaultUniqueArray(replaceNote(prev, request.note)),
-          );
+          storeNote(request.note);
         }
         if (result.status === "saved" && result.index) {
           setIndex(defaultUniqueArray(result.index));
@@ -92,7 +85,7 @@ const useEditorActions = () => {
         setIsSaving(false);
       }
     },
-    [setIndex, setIsSaving, setNotes, setUnlistedNotes, token],
+    [setIndex, setIsSaving, setUnlistedNotes, storeNote, token],
   );
 
   const clearUnlistedNotes = useCallback(
