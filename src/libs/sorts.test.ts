@@ -7,7 +7,7 @@ import {
 
 describe("sort lib", () => {
   describe("sortByPublishDate", () => {
-    it("#01 - all valid dates, sort expectedly", () => {
+    it("all valid dates, sort expectedly", () => {
       const actual = [
         { entry: "#0", expected: "2", publishDate: new Date(1) },
         { entry: "#1", expected: "0", publishDate: new Date(3) },
@@ -24,7 +24,7 @@ describe("sort lib", () => {
       expect(actual).toEqual(expected);
     });
 
-    it("#02 - missing date, sorted to back", () => {
+    it("missing date, sorted to back", () => {
       const actual = [
         { entry: "#0", expected: "1", publishDate: new Date(1) },
         { entry: "#1", expected: "0", publishDate: new Date(3) },
@@ -43,7 +43,7 @@ describe("sort lib", () => {
   });
 
   describe("sortByReverseCreatedDate", () => {
-    it("#01 - some missing dates, sort expectedly", () => {
+    it("some missing dates, sort expectedly", () => {
       const actual = [
         { entry: "#0", expected: "2", createdDate: new Date(1) },
         { entry: "#1", expected: "3", createdDate: new Date(3) },
@@ -62,7 +62,7 @@ describe("sort lib", () => {
   });
 
   describe("sortByReverseTitle", () => {
-    it("#01 - all valid titles, sort in reverse", () => {
+    it("all valid titles, sort in reverse", () => {
       const actual = [
         { entry: "#0", expected: "3" },
         { entry: "#1", expected: "2", title: "apple" },
@@ -81,7 +81,7 @@ describe("sort lib", () => {
   });
 
   describe("sortByTitle", () => {
-    it("#01 - some missing titles, sort expectedly", () => {
+    it("some missing titles, sort expectedly", () => {
       const actual = [
         { entry: "#0", expected: "3" },
         { entry: "#1", expected: "2", title: "apple" },

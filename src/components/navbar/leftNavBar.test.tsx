@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import LeftNavBar from "./leftNavBar";
 
-describe("# LeftNavBar tests", () => {
-  it("## 01 - find icons by role, eight total", async () => {
+describe("LeftNavBar tests", () => {
+  it("find icons by role, eight total", async () => {
     render(<LeftNavBar />);
     expect(await screen.findAllByRole("button")).toHaveLength(8);
   });
 
-  it("## 02 - find icon by title and click, callback sends back name", async () => {
+  it("find icon by title and click, callback sends back name", async () => {
     const mockFunc = jest.fn();
     const title = "sign-in";
     render(<LeftNavBar onClick={mockFunc} />);

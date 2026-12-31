@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import ListFieldV2 from "./listFieldV2";
 
-describe("# ListFieldV2 tests", () => {
+describe("ListFieldV2 tests", () => {
   const field = () => screen.getByLabelText("Tags");
   const button = (name: string) => screen.getByRole("button", { name });
   const type = (value: string) =>
     fireEvent.change(field(), { target: { value } });
 
-  it("## 01 - Add is enabled while typing, and adds the text", () => {
+  it("Add is enabled while typing, and adds the text", () => {
     const onUpdate = jest.fn();
     render(<ListFieldV2 items={["one"]} label="Tags" onUpdate={onUpdate} />);
     expect(button("Add New Tags")).toBeDisabled();
@@ -20,7 +20,7 @@ describe("# ListFieldV2 tests", () => {
     expect(button("Add New Tags")).toBeDisabled();
   });
 
-  it("## 02 - Update replaces the selected item's text", () => {
+  it("Update replaces the selected item's text", () => {
     const onUpdate = jest.fn();
     render(<ListFieldV2 items={["one"]} label="Tags" onUpdate={onUpdate} />);
     fireEvent.click(button("1. one"));
@@ -30,7 +30,7 @@ describe("# ListFieldV2 tests", () => {
     expect(onUpdate).toHaveBeenCalledWith(["changed"]);
   });
 
-  it("## 03 - the field's options apply while typing", () => {
+  it("the field's options apply while typing", () => {
     const options = { isTrimmed: true, isWhitespaceReplaced: true };
     render(<ListFieldV2 label="Tags" options={options} />);
     type(" two words ");

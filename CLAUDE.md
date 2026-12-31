@@ -132,7 +132,6 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a dat
 - On Windows, Jest 30 needs the Microsoft Visual C++ 2015+ Redistributable (`winget install --id Microsoft.VCRedist.2015+.x64 -e`) for its native resolver. Without it every run fails with a misleading "Module … in the setupFilesAfterEnv option was not found".
 - Mock HTTP with `window.fetch = jest.fn()` and `jest.mocked(window.fetch).mockResolvedValueOnce({ ok, status, json } as Response)`: the fake has only the fields the code reads. MSW was removed.
 - Wrap connected components in `<Provider store={configureStore()}>`.
-- Test names follow `describe("# Thing tests")` / `it("## 01 - ...")`.
 - Coverage is light (mainly `libs/` and a few components). Add tests for new helpers and logic.
 - **Smoke test** (`smoke/app.smoke.spec.js`, `playwright.config.js`): Jest never runs the minified bundle, so Playwright loads `dist/` (served at `/journal-notes-ui/` by `scripts/serve-dist.js`) in the installed Chrome (`channel: "chrome"`, no browser download), stubs all non-localhost requests, and fails on any uncaught or console error. MUI icons have a `data-testid` only in development builds, so locate them by their button's role and title instead. Add a page's route to its `pages` list when you add a page.
 

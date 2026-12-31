@@ -19,10 +19,10 @@ const unload = () => {
   return event;
 };
 
-describe("# Editor: unsaved changes", () => {
+describe("Editor: unsaved changes", () => {
   setUpEditorTests();
 
-  it("## 01 - an unchanged note can be left without a warning", async () => {
+  it("an unchanged note can be left without a warning", async () => {
     await openEditorOfOldNote();
     fireEvent.focus(titleField());
     fireEvent.blur(titleField());
@@ -33,7 +33,7 @@ describe("# Editor: unsaved changes", () => {
     expect(window.location.hash).toBe("#/view");
   });
 
-  it("## 02 - leaving a changed note asks first", async () => {
+  it("leaving a changed note asks first", async () => {
     await openEditorOfOldNote();
     typeTitle("Edited title");
     expect(unload().defaultPrevented).toBe(true);
@@ -52,7 +52,7 @@ describe("# Editor: unsaved changes", () => {
     expect(unload().defaultPrevented).toBe(false);
   });
 
-  it("## 03 - the browser's Back button asks too", async () => {
+  it("the browser's Back button asks too", async () => {
     await openApp("#/view");
     clickNav("create-v2");
     typeTitle("New title");
@@ -64,7 +64,7 @@ describe("# Editor: unsaved changes", () => {
     await waitFor(() => expect(window.location.hash).toBe("#/view"));
   });
 
-  it("## 04 - a list entry that isn't added yet counts as a change", async () => {
+  it("a list entry that isn't added yet counts as a change", async () => {
     await openEditor("#/create-v2");
     fireEvent.change(screen.getByLabelText("Comment"), {
       target: { value: "A long comment" },
@@ -74,7 +74,7 @@ describe("# Editor: unsaved changes", () => {
     expect(window.location.hash).toBe("#/create-v2");
   });
 
-  it("## 05 - saving or resetting doesn't ask", async () => {
+  it("saving or resetting doesn't ask", async () => {
     await openEditorOfOldNote();
     typeTitle("Edited title");
     fireEvent.click(screen.getByTitle("Clear note inputs"));
@@ -90,7 +90,7 @@ describe("# Editor: unsaved changes", () => {
     expectNoDialog();
   });
 
-  it("## 06 - resetting also clears a list entry that isn't added yet", async () => {
+  it("resetting also clears a list entry that isn't added yet", async () => {
     await openEditor("#/create-v2");
     const comment = () => screen.getByLabelText("Comment");
     fireEvent.change(comment(), { target: { value: "A long comment" } });

@@ -19,10 +19,10 @@ const otherNote = {
   _version: "1.1.1",
 };
 
-describe("# Editor: moving between editor pages", () => {
+describe("Editor: moving between editor pages", () => {
   setUpEditorTests();
 
-  it("## 01 - going from edit to create empties the form and saves a new note", async () => {
+  it("going from edit to create empties the form and saves a new note", async () => {
     await openEditorOfOldNote();
     clickNav("create-v2");
     await waitFor(() => expect(titleField()).toHaveValue(""));
@@ -39,7 +39,7 @@ describe("# Editor: moving between editor pages", () => {
     expect(index.body.list).toEqual(["old-note", upload.body.id]);
   });
 
-  it("## 02 - changing the note in the address loads the other note", async () => {
+  it("changing the note in the address loads the other note", async () => {
     api.overrides["GET /object/other-note"] = [
       { body: { payload: otherNote } },
     ];
@@ -48,7 +48,7 @@ describe("# Editor: moving between editor pages", () => {
     await waitFor(() => expect(titleField()).toHaveValue("Other title"));
   });
 
-  it("## 03 - going from a clone to a blank note empties the form", async () => {
+  it("going from a clone to a blank note empties the form", async () => {
     await openEditor("#/create-v2?id=old-note");
     await waitFor(() => expect(titleField()).toHaveValue("Old title"));
     window.location.hash = "#/create-v2";

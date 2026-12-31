@@ -76,7 +76,7 @@ const stubExternalApis = (page) => page.route(isExternal, fulfillExternal);
 
 const pages = ["home", "view", "search", "books", "create-v2"];
 
-test.describe("# Production bundle smoke tests", () => {
+test.describe("Production bundle smoke tests", () => {
   let errors;
 
   test.beforeEach(async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe("# Production bundle smoke tests", () => {
   });
 
   for (const name of pages) {
-    test(`## renders /#/${name} without errors`, async ({ page }) => {
+    test(`renders /#/${name} without errors`, async ({ page }) => {
       await page.goto(`#/${name}`);
       const root = page.locator("#app-anchor-tag");
       await expect(root.locator("*").first()).toBeAttached();
@@ -104,12 +104,12 @@ test.describe("# Production bundle smoke tests", () => {
     });
   }
 
-  test("## shows notes from the storage API on /#/view", async ({ page }) => {
+  test("shows notes from the storage API on /#/view", async ({ page }) => {
     await page.goto("#/view");
     await expect(page.getByText(smokeNote.title).first()).toBeVisible();
   });
 
-  test("## the landing page without notes shows text, not a card", async ({
+  test("the landing page without notes shows text, not a card", async ({
     page,
   }) => {
     const fulfillEmpty = (route) =>
@@ -120,7 +120,7 @@ test.describe("# Production bundle smoke tests", () => {
     await expect(page.locator(".MuiCard-root")).toHaveCount(0);
   });
 
-  test("## a book title shows its publish date, if it has one", async ({
+  test("a book title shows its publish date, if it has one", async ({
     page,
   }) => {
     // JSON.stringify drops the undefined publishDate, as in notes saved before
@@ -138,7 +138,7 @@ test.describe("# Production bundle smoke tests", () => {
     await expect(page.getByText("Old Book")).toBeVisible();
   });
 
-  test("## the nav icons route to their pages", async ({ page }) => {
+  test("the nav icons route to their pages", async ({ page }) => {
     await page.goto("#/home");
     for (const name of ["view", "search", "books", "create-v2", "home"]) {
       await page.getByRole("button", { name, exact: true }).click();
@@ -165,7 +165,7 @@ test.describe("# Production bundle smoke tests", () => {
   };
 
   for (const route of ["edit-v2", "create-v2"]) {
-    const name = `## loads the note from /#/${route}?id= into the editor`;
+    const name = `loads the note from /#/${route}?id= into the editor`;
     test(name, async ({ page }) => expectNoteInEditor(page, route));
   }
 
@@ -175,22 +175,20 @@ test.describe("# Production bundle smoke tests", () => {
   ];
 
   for (const [from, to] of legacyRoutes) {
-    const name = `## /#/${from}?id= redirects to /#/${to}?id= with the note`;
+    const name = `/#/${from}?id= redirects to /#/${to}?id= with the note`;
     test(name, async ({ page }) => {
       await expectNoteInEditor(page, from);
       await expect(page).toHaveURL(new RegExp(`#/${to}\\?id=${smokeNote.id}$`));
     });
   }
 
-  test("## /#/create redirects to /#/create-v2", async ({ page }) => {
+  test("/#/create redirects to /#/create-v2", async ({ page }) => {
     await page.goto("#/create");
     await expect(page).toHaveURL(/#\/create-v2$/);
     await expect(page.getByText("Note Review Creator (V2)")).toBeVisible();
   });
 
-  test("## a failed save shows an error and keeps the text", async ({
-    page,
-  }) => {
+  test("a failed save shows an error and keeps the text", async ({ page }) => {
     await page.route(/\/upload\//, (route) => route.fulfill({ status: 500 }));
     await page.goto("#/create-v2");
     await signIn(page);
@@ -209,7 +207,7 @@ test.describe("# Production bundle smoke tests", () => {
     errors = [];
   });
 
-  test("## leaving with unsaved text asks first", async ({ page }) => {
+  test("leaving with unsaved text asks first", async ({ page }) => {
     await page.goto("#/view");
     await signIn(page);
     await page.getByRole("button", { name: "create-v2", exact: true }).click();
@@ -235,7 +233,7 @@ test.describe("# Production bundle smoke tests", () => {
   });
 
   for (const width of [320, 768]) {
-    test(`## the pages fit a ${width}px wide screen`, async ({ page }) => {
+    test(`the pages fit a ${width}px wide screen`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const name of pages) {
         await page.goto(`#/${name}`);
@@ -262,7 +260,7 @@ test.describe("# Production bundle smoke tests", () => {
   ];
 
   for (const [from, button, route, note] of cardButtons) {
-    const name = `## "${button}" on /#/${from} opens /#/${route}?id=`;
+    const name = `"${button}" on /#/${from} opens /#/${route}?id=`;
     test(name, async ({ page }) => {
       await page.goto(`#/${from}`);
       await signIn(page);

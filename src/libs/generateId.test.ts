@@ -8,8 +8,8 @@ const insecureCrypto: CryptoLike = {
   getRandomValues: (array) => window.crypto.getRandomValues(array),
 };
 
-describe("# generateId tests", () => {
-  it("## 01 - uses crypto.randomUUID when it exists", () => {
+describe("generateId tests", () => {
+  it("uses crypto.randomUUID when it exists", () => {
     const cryptoApi = {
       randomUUID: jest.fn(() => "from-random-uuid"),
       getRandomValues: jest.fn(),
@@ -19,14 +19,14 @@ describe("# generateId tests", () => {
     expect(cryptoApi.getRandomValues).not.toHaveBeenCalled();
   });
 
-  it("## 02 - falls back to getRandomValues without randomUUID", () => {
+  it("falls back to getRandomValues without randomUUID", () => {
     const getRandomValues = jest.fn(insecureCrypto.getRandomValues);
     const id = generateId({ getRandomValues });
     expect(getRandomValues).toHaveBeenCalledTimes(1);
     expect(id).toMatch(uuidV4Pattern);
   });
 
-  it("## 03 - fallback sets the version and variant bits", () => {
+  it("fallback sets the version and variant bits", () => {
     const allOnes: CryptoLike = {
       getRandomValues: (array) => array.fill(0xff),
     };
@@ -37,7 +37,7 @@ describe("# generateId tests", () => {
     expect(generateId(allZeros)).toBe("00000000-0000-4000-8000-000000000000");
   });
 
-  it("## 04 - fallback ids are unique", () => {
+  it("fallback ids are unique", () => {
     const ids = new Set();
     for (let i = 0; i < 1000; i++) {
       ids.add(generateId(insecureCrypto));
@@ -45,7 +45,7 @@ describe("# generateId tests", () => {
     expect(ids.size).toBe(1000);
   });
 
-  it("## 05 - real randomUUID output matches the same format", () => {
+  it("real randomUUID output matches the same format", () => {
     expect(generateId(window.crypto)).toMatch(uuidV4Pattern);
   });
 });

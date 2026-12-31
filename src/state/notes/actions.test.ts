@@ -8,7 +8,7 @@ const json = (list: unknown[]) =>
   ({ json: async () => ({ payload: { list } }), ok: true }) as Response;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-describe("# notes actions: aborting fetchArticles", () => {
+describe("notes actions: aborting fetchArticles", () => {
   let calls: Call[] = [];
   let errorSpy: jest.SpyInstance;
 
@@ -26,7 +26,7 @@ describe("# notes actions: aborting fetchArticles", () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it("## 01 - an aborted index request leaves the state to the next load", async () => {
+  it("an aborted index request leaves the state to the next load", async () => {
     const store = configureStore();
     const controller = new AbortController();
     store.dispatch(fetchArticles({ signal: controller.signal }));
@@ -48,7 +48,7 @@ describe("# notes actions: aborting fetchArticles", () => {
     expect(isLoadingNotes).toBe(false);
   });
 
-  it("## 02 - an aborted notes request stops, and keeps the notes", async () => {
+  it("an aborted notes request stops, and keeps the notes", async () => {
     const store = configureStore();
     const controller = new AbortController();
     store.dispatch(fetchArticles({ signal: controller.signal }));
@@ -71,7 +71,7 @@ describe("# notes actions: aborting fetchArticles", () => {
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it("## 03 - a failed batch is skipped, and the others are kept", async () => {
+  it("a failed batch is skipped, and the others are kept", async () => {
     const store = configureStore();
     store.dispatch(fetchArticles());
     const ids = Array.from({ length: 150 }, (_, idx) => `note-${idx}`);
