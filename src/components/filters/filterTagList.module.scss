@@ -6,6 +6,12 @@
 .tagFormControl {
   margin-right: 12px;
   min-width: 224px;
+
+  @media (max-width: 599px) {
+    margin-right: 0;
+    min-width: 0;
+    width: 100%;
+  }
 }
 
 .tagSelect {

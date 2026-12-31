@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import classNames from "classnames";
 import { Button as MuiButton } from "@mui/material";
 import StandardButton from "../standardButton";
@@ -25,6 +25,8 @@ type Props = {
   items?: ListItem[] | null;
   label?: string;
   name?: string;
+  // Called while an entry that isn't added yet is typed.
+  onDraftChange?: (() => void) | null;
   onUpdate?: ((items: ListItem[]) => void) | null;
   options?: ListOptions;
 };
@@ -36,6 +38,7 @@ const ListFieldV2 = ({
   items = [],
   label = "",
   name = "",
+  onDraftChange = null,
   onUpdate = null,
   options = {},
 }: Props) => {
@@ -47,16 +50,20 @@ const ListFieldV2 = ({
       ? inputTypes.TEXT_AREA
       : inputTypes.TEXT_FIELD;
 
-  useEffect(() => {
-    if (selectedIndex !== null && selectedIndex >= safeItems.length) {
-      setSelectedIndex(null);
-      setDisplay("");
-    }
-  }, [safeItems.length, selectedIndex]);
+  // The list got shorter, for example because the form was reset.
+  if (selectedIndex !== null && selectedIndex >= safeItems.length) {
+    setSelectedIndex(null);
+    setDisplay("");
+  }
 
   const getItemValue = (item: ListItem): string =>
     // @ts-expect-error -- with an elementName the items are entries, else strings
     elementName ? item?.[elementName] || "" : item;
+
+  const handleDraftChange = (draft: string) => {
+    setDisplay(draft);
+    handleFunction(onDraftChange);
+  };
 
   const handleSelect = (index: number) => {
     setSelectedIndex(index);
@@ -113,6 +120,7 @@ const ListFieldV2 = ({
               className={classNames(styles.itemRoot)}
               disabled={isDisabled}
               fullWidth
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- items have no id, and the same text can be listed twice
               key={`${index}-${getItemValue(item)}`}
               onClick={() => handleSelect(index)}
               title={selectedIndex === index ? "Selected item" : "Select item"}
@@ -128,7 +136,7 @@ const ListFieldV2 = ({
         isDisabled={isDisabled}
         label={label}
         name={name}
-        onUpdate={setDisplay}
+        onUpdate={handleDraftChange}
         options={options}
         value={display}
       />

@@ -12,7 +12,6 @@ import {
   DialogTitle,
   TextField,
 } from "@mui/material";
-import type { AlertColor } from "@mui/material";
 import {
   clearError,
   clearToken,
@@ -43,8 +42,6 @@ const RequestTokenDialog = ({
   onClose,
   token,
 }: Props) => {
-  const [dialogSeverity, setDialogSeverity] = useState<AlertColor | "">("");
-  const [dialogText, setDialogText] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
 
@@ -54,28 +51,18 @@ const RequestTokenDialog = ({
     };
   }, []);
 
-  useEffect(() => {
-    let status: keyof typeof authText = "info";
-    if (token) {
-      status = "success";
-    } else if (error) {
-      status = "error";
-    }
-    setDialogSeverity(status);
-    setDialogText(authText[status]);
-  }, [error, token]);
+  let status: keyof typeof authText = "info";
+  if (token) {
+    status = "success";
+  } else if (error) {
+    status = "error";
+  }
 
   useEffect(() => {
-    if (isOpen) {
-      if (!isAuthLive) {
-        livenessTokenCheck();
-      }
-    } else {
-      clearTokenError();
-      setPassword("");
-      setUsername("");
+    if (isOpen && !isAuthLive) {
+      livenessTokenCheck();
     }
-  }, [clearTokenError, isAuthLive, isOpen, livenessTokenCheck]);
+  }, [isAuthLive, isOpen, livenessTokenCheck]);
 
   const handleActionClick = () => {
     if (token) {
@@ -91,6 +78,9 @@ const RequestTokenDialog = ({
 
   const handleClose = () => {
     if (!isProcessingRequest) {
+      clearTokenError();
+      setPassword("");
+      setUsername("");
       handleFunction(onClose);
     }
   };
@@ -111,14 +101,7 @@ const RequestTokenDialog = ({
               <CircularProgress className={styles.progress} size={80} />
             )}
             {!isProcessingRequest && (
-              <Alert
-                // @ts-expect-error -- dialogSeverity starts as "", which is
-                // not an Alert severity, until the first effect sets it
-                // (BACKLOG.md).
-                severity={dialogSeverity}
-              >
-                {dialogText}
-              </Alert>
+              <Alert severity={status}>{authText[status]}</Alert>
             )}
           </div>
 

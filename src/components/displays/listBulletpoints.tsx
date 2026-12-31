@@ -4,8 +4,7 @@ import SectionHeader from "./sectionHeader";
 
 type Props<K extends string> = {
   keyName?: K | "";
-  // List entries have no id, so the key is always the index.
-  points?: readonly (ListEntry<K> & { id?: string })[];
+  points?: readonly ListEntry<K>[];
   title?: string;
 };
 
@@ -24,7 +23,8 @@ const ListBulletpoints = <K extends string>({
           points.map((point, index) => {
             return (
               point?.[keyName] && (
-                <div key={point.id || index}>
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- entries have no id, and the list never changes order
+                <div key={index}>
                   {bullet} {point[keyName]}
                 </div>
               )

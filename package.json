@@ -82,7 +82,7 @@
     "build:prod": "webpack --config webpack/prod.mjs",
     "coverage": "pnpm test --coverage",
     "format": "prettier --write .",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "start": "webpack serve --open --config webpack/dev.mjs",
     "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
@@ -90,5 +90,5 @@
     "typecheck": "tsc --noEmit",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "4.4.2"
+  "version": "4.5.0"
 }

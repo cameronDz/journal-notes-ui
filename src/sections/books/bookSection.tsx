@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
@@ -35,17 +35,22 @@ const BookSection = ({
 }: Props) => {
   const navigate = useNavigate();
   const [expandEntry, setExpandEntry] = useState<Record<string, boolean>>({});
-  const [meta, setMeta] = useState<Record<string, BookMeta>>({});
+  const [prevNotes, setPrevNotes] = useState(notes);
   const [showEntry, setShowEntry] = useState(true);
   const [showResources, setShowResources] = useState(false);
   const updatedNotesKeys: Record<string, boolean> = {};
 
-  useEffect(() => {
+  // Newly loaded notes start with their books collapsed.
+  if (notes !== prevNotes) {
+    setPrevNotes(notes);
+    setExpandEntry({});
+  }
+
+  const meta = useMemo(() => {
     const clonedNotes: Note[] = JSON.parse(JSON.stringify(notes || [])).sort(
       sortFunc,
     );
     const metaData: Record<string, BookMeta> = {};
-    const open: Record<string, boolean> = {};
     const length = clonedNotes?.length || 0;
     for (let idx = 0; idx < length; idx++) {
       if (clonedNotes[idx].journalType === "BOOK") {
@@ -76,14 +81,12 @@ const BookSection = ({
               publisher,
               title,
             };
-            open[bookId] = false;
           }
           metaData[bookId].entryIds.push(id);
         }
       }
     }
-    setMeta(metaData);
-    setExpandEntry(open);
+    return metaData;
   }, [notes]);
 
   const handleClickCardBtnV2 = (id: string, type = "") => {
@@ -169,9 +172,8 @@ const BookSection = ({
                     return note.id === id;
                   }) as BookNote;
                   return data.resources?.map((res, idx) => {
-                    // @ts-expect-error -- resource entries have no id, so the
-                    // key is always the index (BACKLOG.md).
-                    return <li key={res.id || idx}>{res.resource}</li>;
+                    // eslint-disable-next-line @eslint-react/no-array-index-key -- entries have no id, and the list never changes order
+                    return <li key={idx}>{res.resource}</li>;
                   });
                 })}
               </ul>

@@ -10,6 +10,7 @@ type Props = {
   elementName?: string;
   isDisabled?: boolean;
   name?: string;
+  onDraftChange?: () => void;
   onUpdate?: (update: string | ListItem[]) => void;
   options?: ListOptions;
   title?: string;
@@ -32,6 +33,7 @@ const InputContainerV2 = ({
   elementName = "",
   isDisabled = true,
   name = "",
+  onDraftChange,
   onUpdate,
   options = {},
   title = "",
@@ -61,6 +63,7 @@ const InputContainerV2 = ({
           items={value}
           label={title}
           name={name}
+          onDraftChange={onDraftChange}
           onUpdate={onUpdate}
           options={options}
         />

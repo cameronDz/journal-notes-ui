@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, Fragment } from "react";
+import { useCallback, useEffect, useRef, useState, Fragment } from "react";
 import type { ChangeEvent } from "react";
-import { useNavigate } from "react-router";
+import { useBlocker, useNavigate } from "react-router";
+import type { BlockerFunction } from "react-router";
 import { parseHash } from "../../libs/parseHash";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
@@ -9,6 +10,7 @@ import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
 import RouteTitle from "../../components/routeTitle";
 import StandardButton from "../../components/standardButton";
+import UnsavedChangesDialog from "../../components/unsavedChangesDialog";
 import JournalFormV2 from "./journalFormV2";
 import JournalFormRadioSelect from "./journalFormRadioSelect";
 import { generateDateString } from "../../libs/date";
@@ -20,8 +22,10 @@ import {
 import { downloadJson } from "../../libs/download";
 import { generateFormValues } from "../../libs/generateFormValues";
 import type { FormValues } from "../../libs/generateFormValues";
+import { transformValuesToCurrentVersion } from "../../libs/transformer";
 import { isSameNote } from "../../libs/saveNote";
 import type { SaveResult, StoredNote } from "../../libs/saveNote";
+import type { ListItem } from "../../components/inputs/listFieldV2";
 import { journalForms, journalTypes } from "../../libs/types";
 import type { BookNote, JournalType, Note } from "../../libs/types";
 import { clearNote, getNote, saveNote } from "../../state/editor/actions";
@@ -39,8 +43,28 @@ const buttonTitleUpload = "Save note";
 const cloneKey = "/create-v2?id";
 const editKey = "/edit-v2?id";
 
-let abortCtrlNoteGet: AbortController | null = null;
-let abortCtrlNoteSave: AbortController | null = null;
+const getInputs = (type: JournalType) =>
+  // @ts-expect-error -- journalForms has no "" key for journalTypes.NONE
+  // (BACKLOG.md).
+  journalForms?.[type]?.inputs;
+
+// Only BookCard offers Clone, so the note cloned is a BOOK note.
+const generateCloneValues = (note: BookNote) => {
+  const cloneValues = {
+    author: defaultEmptyString(note.author),
+    bookDescription: defaultEmptyString(note.bookDescription),
+    bookId: defaultEmptyString(note.bookId),
+    bookSource: defaultEmptyString(note.bookSource),
+    journalType: defaultEmptyString(note.journalType),
+    pageCount: defaultEmptyString(note.pageCount),
+    publishDate: defaultEmptyString(note.publishDate),
+    publisher: defaultEmptyString(note.publisher),
+    tags: defaultUniqueArray(note.tags),
+    title: defaultEmptyString(note.title),
+    _version: defaultEmptyString(note._version),
+  };
+  return generateFormValues(getInputs(note.journalType), cloneValues);
+};
 
 type SaveError = Extract<SaveResult["status"], "indexFailed" | "noteFailed">;
 const saveErrorText: Record<SaveError, string> = {
@@ -54,7 +78,6 @@ const EditorSectionV2 = ({
   clearEditNote,
   editNote,
   isLoadingNote,
-  isLoadingIndex,
   isNew = true,
   isSaving,
   isUserSecured,
@@ -63,103 +86,95 @@ const EditorSectionV2 = ({
   requestNoteSave,
 }: Props) => {
   const navigate = useNavigate();
-  const [cloneId, setCloneId] = useState("");
-  const [editId, setEditId] = useState("");
-  const [editValues, setEditValues] = useState<Note | null>(null);
-  const [isDisabled, setIsDisabled] = useState(true);
+  // Read once: navTabs gives each address its own editor.
+  const [{ cloneId, editId }] = useState(() => {
+    const parsedHash = parseHash(location?.hash);
+    const editId = parsedHash?.[editKey] || "";
+    return { cloneId: editId ? "" : parsedHash?.[cloneKey] || "", editId };
+  });
+  const [formKey, setFormKey] = useState(0);
+  const [hasLoadedNote, setHasLoadedNote] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [reloadInputs, setReloadInputs] = useState(false);
-  const [reloadValues, setReloadValues] = useState(false);
   const [saveError, setSaveError] = useState<SaveError | null>(null);
   const [storedNote, setStoredNote] = useState<StoredNote | null>(null);
   const [type, setType] = useState<JournalType>(journalTypes.ARTICLE);
-  const [values, setValues] = useState<FormValues | null>({});
-  const hasLoadedNoteRef = useRef(false);
+  const [values, setValues] = useState<FormValues>(() =>
+    generateFormValues(getInputs(journalTypes.ARTICLE)),
+  );
+  const abortCtrlNoteGetRef = useRef<AbortController | null>(null);
+  const abortCtrlNoteSaveRef = useRef<AbortController | null>(null);
+  const isFormClearedRef = useRef(false);
+
+  // clearForm navigates before isDirty is updated, so it sets the ref.
+  const shouldBlock = useCallback<BlockerFunction>(
+    ({ currentLocation, nextLocation }) => {
+      const isSamePage =
+        currentLocation.pathname === nextLocation.pathname &&
+        currentLocation.search === nextLocation.search;
+      return isDirty && !isFormClearedRef.current && !isSamePage;
+    },
+    [isDirty],
+  );
+  const blocker = useBlocker(shouldBlock);
+
+  // Reloading or closing the page: the browser shows its own message.
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   useEffect(() => {
-    const parsedHash = parseHash(location?.hash);
-    if (parsedHash?.[editKey]) {
-      setEditId(parsedHash?.[editKey]);
-    } else if (parsedHash?.[cloneKey]) {
-      setCloneId(parsedHash?.[cloneKey]);
-    }
     return () => {
-      abortCtrlNoteGet?.abort();
-      abortCtrlNoteSave?.abort();
+      abortCtrlNoteGetRef.current?.abort();
+      abortCtrlNoteSaveRef.current?.abort();
     };
   }, []);
 
-  useEffect(() => {
-    if (!!editNote && typeof editNote === "object") {
-      hasLoadedNoteRef.current = true;
-      setType(editNote.journalType);
-      if (cloneId) {
-        // Only BookCard offers Clone, so the note cloned is a BOOK note.
-        const cloneValues = {
-          author: defaultEmptyString((editNote as BookNote).author),
-          bookDescription: defaultEmptyString(
-            (editNote as BookNote).bookDescription,
-          ),
-          bookId: defaultEmptyString((editNote as BookNote).bookId),
-          bookSource: defaultEmptyString((editNote as BookNote).bookSource),
-          journalType: defaultEmptyString(editNote.journalType),
-          pageCount: defaultEmptyString((editNote as BookNote).pageCount),
-          publishDate: defaultEmptyString((editNote as BookNote).publishDate),
-          publisher: defaultEmptyString((editNote as BookNote).publisher),
-          tags: defaultUniqueArray(editNote.tags),
-          title: defaultEmptyString((editNote as BookNote).title),
-          _version: defaultEmptyString(editNote._version),
-        };
-        const cloneInputs = journalForms?.[editNote.journalType]?.inputs || {};
-        const clonedNote = generateFormValues(cloneInputs, cloneValues);
-        // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-        setEditValues(clonedNote);
-      } else {
-        setEditValues({ ...editNote });
-      }
-      setReloadValues(true);
-    }
-  }, [cloneId, editNote]);
-
-  // The form sets reloadValues back to false once it has copied editValues,
-  // so clear them only then. React 18 batches these updates and renders
-  // later, so clearing them in a timeout could run before the form saw them.
-  useEffect(() => {
-    if (!reloadValues && !!editValues) {
-      setEditValues(null);
-      clearEditNote();
-    }
-  }, [clearEditNote, editValues, reloadValues]);
-
   // Loads the note only once: signing in again, for example to retry a failed
   // save, must not replace the user's text.
+  if (!!editNote && typeof editNote === "object" && !hasLoadedNote) {
+    const loadedValues = cloneId
+      ? generateCloneValues(editNote as BookNote)
+      : { ...editNote };
+    setHasLoadedNote(true);
+    setType(editNote.journalType);
+    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
+    setValues({ ...transformValuesToCurrentVersion(loadedValues) });
+  }
+
+  // The form has its own copy by now.
+  useEffect(() => {
+    if (editNote) {
+      clearEditNote();
+    }
+  }, [clearEditNote, editNote]);
+
   useEffect(() => {
     const id = editId || cloneId;
-    if (isUserSecured && !!id && !hasLoadedNoteRef.current) {
-      abortCtrlNoteGet?.abort();
-      abortCtrlNoteGet = new AbortController();
-      requestNoteGet(id, { signal: abortCtrlNoteGet.signal });
+    if (isUserSecured && !!id && !hasLoadedNote) {
+      abortCtrlNoteGetRef.current?.abort();
+      abortCtrlNoteGetRef.current = new AbortController();
+      requestNoteGet(id, { signal: abortCtrlNoteGetRef.current.signal });
     }
-  }, [cloneId, editId, isUserSecured, requestNoteGet]);
+  }, [cloneId, editId, hasLoadedNote, isUserSecured, requestNoteGet]);
 
-  useEffect(() => {
-    const isLoad = isLoadingNote || isLoadingIndex;
-    setIsProcessing(isLoad || isSaving);
-  }, [isLoadingNote, isLoadingIndex, isSaving]);
-
-  useEffect(() => {
-    setIsDisabled(isProcessing || !isUserSecured);
-  }, [isProcessing, isUserSecured]);
+  const isDisabled = isLoadingNote || isSaving || !isUserSecured;
 
   const clearForm = () => {
-    setValues(null);
+    setValues(generateFormValues(getInputs(type)));
+    // A new form also drops list entries that were typed but not added.
+    setFormKey((prev) => prev + 1);
     setIsDirty(false);
     setSaveError(null);
     setStoredNote(null);
     if (!!cloneId || !!editId) {
-      setCloneId("");
-      setEditId("");
+      isFormClearedRef.current = true;
       const pathname = "/create-v2";
       navigate({ pathname });
     }
@@ -176,9 +191,9 @@ const EditorSectionV2 = ({
       downloadJson(note, note.id || "data");
     }
     setSaveError(null);
-    abortCtrlNoteSave?.abort();
-    abortCtrlNoteSave = new AbortController();
-    const { signal } = abortCtrlNoteSave;
+    abortCtrlNoteSaveRef.current?.abort();
+    abortCtrlNoteSaveRef.current = new AbortController();
+    const { signal } = abortCtrlNoteSaveRef.current;
     const { status } = await requestNoteSave({
       isNew,
       note,
@@ -193,16 +208,15 @@ const EditorSectionV2 = ({
       clearForm();
     } else {
       setSaveError(status);
-      // A failed update may still have reached storage, so its content is
-      // unknown.
-      setStoredNote(
-        status === "indexFailed" ? note : storedNote && { id: storedNote.id },
-      );
+      // A failed request may still have reached storage, so what it holds is
+      // unknown. Knowing the ID makes a retry an update, which works either way:
+      // storage refuses to upload an ID it already has.
+      setStoredNote(status === "indexFailed" ? note : { id: note.id });
     }
   };
 
   const generateCardPayload = () => {
-    const payload = { ...(values || {}) };
+    const payload = { ...values };
     if (!isNew) {
       payload.updatedDate = generateDateString();
       payload.updatedTime = generateTimeString();
@@ -210,23 +224,28 @@ const EditorSectionV2 = ({
     return payload;
   };
 
-  const updateValues = (updatedValues: FormValues | null) => {
-    setValues(updatedValues);
-  };
-
-  const handleDirtiedForm = (val: boolean) => {
-    setIsDirty(val);
+  const handleUpdate = (value: string | ListItem[], name: string) => {
+    setValues((prev) => ({ ...prev, [name]: value }));
+    setIsDirty(true);
   };
 
   const handleChangeType = (event: ChangeEvent<HTMLInputElement>) => {
     // The radio buttons' values are availableTypes.
     const newType = defaultEventEmptyString(event) as JournalType;
+    const remaining = { ...values };
+    delete remaining.journalType;
+    delete remaining._version;
     setType(newType);
-    setReloadInputs(true);
+    setValues(generateFormValues(getInputs(newType), remaining));
   };
 
   return (
     <Fragment>
+      <UnsavedChangesDialog
+        isOpen={blocker.state === "blocked" && isDirty}
+        onDiscard={() => blocker.proceed?.()}
+        onKeepEditing={() => blocker.reset?.()}
+      />
       <RouteTitle title={pageTitle} />
       <div className={styles.radioContainer}>
         <JournalFormRadioSelect
@@ -242,18 +261,12 @@ const EditorSectionV2 = ({
         </Alert>
       )}
       <JournalFormV2
-        editValues={editValues}
+        key={formKey}
         formValues={values}
-        // @ts-expect-error -- journalForms has no "" key for journalTypes.NONE
-        // (BACKLOG.md).
-        inputs={journalForms?.[type]?.inputs}
+        inputs={getInputs(type)}
         isDisabled={isDisabled}
-        onDirtiedForm={handleDirtiedForm}
-        reloadInputs={reloadInputs}
-        reloadValues={reloadValues}
-        setReloadInputs={setReloadInputs}
-        setReloadValues={setReloadValues}
-        updateValues={updateValues}
+        onDraftChange={() => setIsDirty(true)}
+        onUpdate={handleUpdate}
       />
       <Grid container spacing={0}>
         {(type === journalTypes.ARTICLE || type === journalTypes.BOOK) && (
@@ -314,9 +327,6 @@ const EditorSectionV2 = ({
 const mapStateToProps = (state: RootState) => ({
   editNote: state.editor.note,
   isLoadingNote: state.editor.isLoadingNote,
-  // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
-  // always undefined (BACKLOG.md).
-  isLoadingIndex: state.editor.isLoadingIndex as boolean | undefined,
   isSaving: state.editor.isSaving,
   isUserSecured: !!state.auth.token,
 });

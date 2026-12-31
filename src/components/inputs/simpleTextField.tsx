@@ -1,14 +1,11 @@
-import { useEffect, useState } from "react";
-import type { ChangeEvent, FocusEvent } from "react";
+import type { ChangeEvent } from "react";
 import { TextField } from "@mui/material";
 import { defaultEventEmptyString } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
 import type { InputType, ListOptions } from "../../libs/types";
 
-type TextEvent =
-  | ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  | FocusEvent<HTMLInputElement | HTMLTextAreaElement>;
+type TextEvent = ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
 
 type Props = {
   inputType?: InputType;
@@ -28,32 +25,15 @@ const SimpleTextField = ({
   options = {},
   value = "",
 }: Props) => {
-  const [display, setDisplay] = useState("");
-  const [type, setType] = useState("text");
-
-  useEffect(() => {
-    setDisplay(value || "");
-  }, [value]);
-
-  useEffect(() => {
-    let newType = "text";
-    if (inputType === inputTypes.DATE_FIELD) {
-      newType = "date";
-    } else if (inputType === inputTypes.PASSWORD_FIELD) {
-      newType = "password";
-    }
-    setType(newType);
-  }, [inputType]);
-
-  const handleBlur = (event: TextEvent) => {
-    const newDisplay = handleTextOptions(event);
-    setDisplay(newDisplay);
-    handleFunction(onUpdate, newDisplay);
-  };
+  let type = "text";
+  if (inputType === inputTypes.DATE_FIELD) {
+    type = "date";
+  } else if (inputType === inputTypes.PASSWORD_FIELD) {
+    type = "password";
+  }
 
   const handleChange = (event: TextEvent) => {
-    const newDisplay = handleTextOptions(event);
-    setDisplay(newDisplay);
+    handleFunction(onUpdate, handleTextOptions(event));
   };
 
   const handleTextOptions = (event: TextEvent) => {
@@ -76,13 +56,12 @@ const SimpleTextField = ({
       minRows={inputType === inputTypes.TEXT_AREA ? 2 : 1}
       multiline={inputType === inputTypes.TEXT_AREA}
       name={name}
-      onBlur={handleBlur}
       onChange={handleChange}
       slotProps={{
         inputLabel: inputType === inputTypes.DATE_FIELD ? { shrink: true } : {},
       }}
       type={type}
-      value={display}
+      value={value || ""}
       variant="standard"
     />
   );

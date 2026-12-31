@@ -1,8 +1,8 @@
 import { baseApiUrl, disableSave } from "./apiConfig";
 import type { Note } from "./types";
 
-// A note that storage already holds although its save didn't finish. When only
-// its id is known, its stored content is uncertain.
+// A note that storage holds, or may hold, although its save didn't finish. When
+// only its id is known, it is uncertain what was stored.
 type StoredNote = Note | Pick<Note, "id">;
 
 type SaveRequest = {
@@ -60,7 +60,8 @@ const addToIndex = async (id: string, token: string) => {
 
 // Uploads the note and then, if it is new, adds it to the index. To retry after
 // "indexFailed", pass the note that was uploaded as storedNote: it isn't sent
-// again unless it has changed, and then as an update.
+// again unless it has changed, and then as an update. To retry after
+// "noteFailed", pass only its id: an update also creates a note that is missing.
 const saveNote = async ({
   isNew,
   note,

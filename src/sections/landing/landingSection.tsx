@@ -1,4 +1,4 @@
-import { useEffect, useState, Fragment } from "react";
+import { Fragment } from "react";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
@@ -22,11 +22,7 @@ const LandingSection = ({
   title = "",
 }: Props) => {
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    setIsLoading(isLoadingIndex || isLoadingNotes);
-  }, [isLoadingIndex, isLoadingNotes]);
+  const isLoading = isLoadingIndex || isLoadingNotes;
 
   const handleClickV2Btn = (data: { id?: string } = {}, type = "") => {
     const id = data?.id || "";

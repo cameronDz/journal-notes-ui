@@ -35,13 +35,13 @@ pnpm exec eslint <files>
 pnpm exec prettier --check <files>
 ```
 
-CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm typecheck`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages. **CI does not run lint.**
+CI (`.github/workflows/deploy.yml`) runs `pnpm install`, `pnpm typecheck`, `pnpm lint`, `prettier --check .`, `pnpm test`, `pnpm run build:prod`, and `pnpm run test:smoke` on every PR and on every push to `master`. Only pushes to `master` deploy to GitHub Pages.
 
 Webpack resolves `.js`, `.jsx`, `.ts` and `.tsx`, and Babel compiles all four (`@babel/preset-typescript` strips types). `.babelrc` applies `@babel/preset-react` to every file except `.ts`: Babel 8's JSX syntax plugin turns on JSX parsing wherever it applies, which breaks generic arrow functions (`<T>(x: T) => x`) in `.ts` files. Webpack configs are native ES modules that Node loads as is, with no Babel: `webpack/common.mjs` (shared entry, Babel loader, SCSS rule, output), `webpack/dev.mjs` (`build:dev` and `start`) and `webpack/prod.mjs` (`build:prod`). Use `import`/`export default` and `import.meta.dirname`, not `require` or `__dirname`. The dev server serves only the in-memory build (`static: false`); `hot: true` adds HMR, so no `HotModuleReplacementPlugin` is needed. Import CommonJS packages by their default export (`import webpack from "webpack"`, then `webpack.SomePlugin`), or by a named export only where Node detects one (`import { merge } from "webpack-merge"`).
 
 ## Lint and formatting
 
-Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` (`eslint .`) covers the whole repo, `scripts/`, `smoke/` and the root config files included, and passes with 33 existing warnings across 17 files and no errors. `indent` (`SwitchCase: 0`) disagrees with Prettier on `switch` bodies, so it is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
+Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` (`eslint . --max-warnings 0`) covers the whole repo, `scripts/`, `smoke/` and the root config files included. It has no warnings, and CI fails on a new one. `indent` (`SwitchCase: 0`) disagrees with Prettier on `switch` bodies, so it is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Fix the code rather than turn a rule off; where a rule doesn't fit, use `eslint-disable-next-line <rule> -- <reason>`. `console.error` is allowed, for caught errors that aren't shown.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
@@ -53,11 +53,11 @@ Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js` and `.mjs`, typ
 
 ## Architecture
 
-Stack: TypeScript 6 (see TypeScript below), React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: TypeScript 6 (see TypeScript below), React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (`createHashRouter` with one catch-all route), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
-  index.tsx, app.tsx      entry; Redux Provider, HashRouter, MUI StyledEngineProvider and ThemeProvider
+  index.tsx, app.tsx      entry; Redux Provider, hash router, MUI StyledEngineProvider and ThemeProvider
   sections/               page-level views
     appContainer.tsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
     tabs/navTabs.tsx      route table (pages[] + <Routes>)
@@ -75,9 +75,10 @@ Conventions:
 - **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. MUI injects its styles first (`StyledEngineProvider injectFirst`), so module rules win at equal specificity. Style with SCSS modules, not `styled()` or `sx`. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
 - **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names.
 - **MUI theme** (`libs/theme.ts`): overrides that keep the Material-UI v4 look under MUI v5 and later (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; MUI defaults to `outlined`. Pass input and label props through `slotProps` (`slotProps={{ inputLabel: ... }}`): the `InputLabelProps`-style props are deprecated, and v9 removes some of them along with classes such as `inputMultiline`.
-- **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render; clear or reset state from an effect once the consumer has seen it (see the `reloadValues` handshake in the editor).
+- **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render.
+- **Don't copy props or store data into state from an effect.** Compute it while rendering (`useMemo` if it is slow). To reset state when a prop changes, use a `key`, or compare with the previous value while rendering (`prevNotes` in `displayAllSection`).
 - **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. The store is built with `legacy_createStore` and `{ thunk }` (`state/store.ts`; Redux Toolkit is out of scope). Action types are strings, which Redux 5 requires. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
-- **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
+- **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable or, in the editor, a ref.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.ts`) and `handleFunction(fn, ...args)` (`libs/eventUtil.ts`) instead of inline null checks.
 - **Barrel files:** most folders have an index file that re-exports their components (`index.ts`).
 
@@ -107,11 +108,14 @@ Every file in `src/` is `.ts` or `.tsx`.
 
 ### Routing
 
-Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.tsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.tsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.ts`.
+Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a data router (`createHashRouter`) only because `useBlocker` needs one: its single `*` route renders the app, and the pages stay in `<Routes>`. Don't add loaders or actions without extending the `Request` stand-in in `jest.setup.js`. To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.tsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.tsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.ts`.
 
 ### Editor
 
 - The editor is `editorSectionV2.tsx`, `journalFormV2.tsx`, `inputContainerV2.tsx` and `listFieldV2.tsx` (routes `/create-v2` and `/edit-v2`, each with an optional `?id=` to clone or edit). The original V1 editor was removed in 4.4.0.
+- `editorSectionV2` owns the form's values, and `journalFormV2` only shows them and reports changes.
+- `navTabs` gives the editor a `key` made of the path and search, so each address gets a new form. Don't reset the editor's state by hand on navigation.
+- Leaving with unsaved changes (`isDirty`) shows `unsavedChangesDialog` through `useBlocker`, or the browser's own message on a reload (`beforeunload`). A new kind of input must report each change, unfinished drafts included (`onDraftChange` in `listFieldV2`). `clearForm` sets `isFormClearedRef` so that saving and resetting don't ask.
 - `legacyPaths` in `sections/tabs/navTabs.tsx` redirects V1's `/create`, `/edit` and `/clone` links and keeps their `?id=`, so saved links keep working.
 - Saving a note downloads a JSON copy of it (`libs/download.ts`), then runs `saveNote` (`libs/saveNote.ts`, no Redux): it uploads the note and, if the note is new, adds its ID to the index. `PUT /update/index` replaces the whole index, so build it only from a list fetched just before, never from `state.notes.index`. The editor keeps the text and shows an error if either step fails.
 
@@ -119,7 +123,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 - Tests sit next to their source as `*.test.ts` or `*.test.tsx`. Jest's `rootDir` is `src`.
 - `jest.config.js` sets `transform` to `require.resolve("babel-jest")`, so tests compile with the project's Babel 8. Leave it: Jest's default, and the bare name `"babel-jest"`, load the copy under `jest-config`, which runs Babel 7.
-- `pnpm test` runs Jest with `--experimental-vm-modules`, because `react-router` ships only ES modules; plain `jest` can't load a test that imports it. `jest.setup.js` adds the `TextEncoder` it needs.
+- `pnpm test` runs Jest with `--experimental-vm-modules`, because `react-router` ships only ES modules; plain `jest` can't load a test that imports it. `jest.setup.js` adds the `TextEncoder` and the minimal `Request` it needs.
 - To test what the user sees and which requests are sent, use `src/testUtils/editorApp.tsx`: it renders the whole app against a fake of both APIs. Each such test takes a second or more, so spread them over files, which Jest runs in parallel.
 - Import MUI icons by path (`@mui/icons-material/Cached`): their index makes Jest load thousands of modules.
 - `testEnvironment: "jsdom"` comes from the `jest-environment-jsdom` dev dependency, which Jest no longer bundles. Keep it on the same version as `jest`. `@testing-library/jest-dom` (in `setupFilesAfterEnv`) adds the DOM matchers.
@@ -141,4 +145,4 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 - **`BACKLOG.md`** holds every known bug and planned change: bugs by area, features, tooling, dependencies to watch, and migrations considered but not planned. Add a bug there when you find one you aren't fixing, and remove an item in the PR that finishes it. A bug fix is a patch version. Closely related fixes (the same code, or one depends on the other) may share a PR; unrelated ones get their own. A refactor or conversion never fixes a bug on the side: a PR that only restructures code must not change behaviour. `@ts-expect-error` reasons for known bugs end with `(BACKLOG.md)`.
 - A multi-PR plan lives in `docs/` while it runs: one PR at a time, each step its own commit validated on its own, with a status table updated in each PR. Delete the plan when it is complete, and move anything still open to the backlog. The finished plans (React 18 and MUI v5, every dependency to its latest major, the TypeScript conversion, and the quick wins) are in git history and `CHANGELOG.md`.
-- The production bundle is about 570 KiB (`bundle.js` 583,508 bytes at 4.4.1), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.
+- The production bundle is about 630 KiB (`bundle.js` 643,402 bytes at 4.5.0), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.

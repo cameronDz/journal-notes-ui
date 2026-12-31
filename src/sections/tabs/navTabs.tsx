@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import classNames from "classnames";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
@@ -59,25 +58,20 @@ const Redirect = ({ to }: { to: string }) => {
 
 type Props = ConnectedProps<typeof connector>;
 const NavTabs = ({
-  isLoadingEditIndex = false,
   isLoadingEditNote = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
   isSavingNote = false,
 }: Props) => {
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    const isLoadEdit = isLoadingEditIndex || isLoadingEditNote;
-    const isLoadNote = isLoadingNoteIndex || isLoadingNoteNotes;
-    setIsLoading(isLoadEdit || isLoadNote || isSavingNote);
-  }, [
-    isLoadingEditIndex,
-    isLoadingEditNote,
-    isLoadingNoteIndex,
-    isLoadingNoteNotes,
-    isSavingNote,
-  ]);
+  const { pathname, search } = useLocation();
+  const isLoading =
+    isLoadingEditNote ||
+    isLoadingNoteIndex ||
+    isLoadingNoteNotes ||
+    isSavingNote;
+  // The editor reads the note's ID only when it mounts, so a new address needs a
+  // new editor. Without the key, React would keep the previous note in the form.
+  const editorKey = `${pathname}${search}`;
 
   return (
     <div className={classNames(styles.contentRoot)}>
@@ -131,13 +125,21 @@ const NavTabs = ({
               <Route
                 path={`/${pages[4].name}`}
                 element={
-                  <EditorSectionV2 isNew={true} pageTitle={pages[4].title} />
+                  <EditorSectionV2
+                    key={editorKey}
+                    isNew={true}
+                    pageTitle={pages[4].title}
+                  />
                 }
               />
               <Route
                 path={`/${pages[5].name}`}
                 element={
-                  <EditorSectionV2 isNew={false} pageTitle={pages[5].title} />
+                  <EditorSectionV2
+                    key={editorKey}
+                    isNew={false}
+                    pageTitle={pages[5].title}
+                  />
                 }
               />
               {Object.entries(legacyPaths).map(([path, to]) => (
@@ -152,9 +154,6 @@ const NavTabs = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
-  // always undefined (BACKLOG.md).
-  isLoadingEditIndex: state.editor.isLoadingIndex as boolean | undefined,
   isLoadingEditNote: state.editor.isLoadingNote,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,

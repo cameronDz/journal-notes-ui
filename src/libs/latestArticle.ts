@@ -5,7 +5,7 @@ const latestArticle = <T extends { createdDate?: Date | string }>(
     Array.isArray(articles) &&
     articles.length > 0 &&
     articles.reduce((prev, curr) => {
-      let isPrevGreater = false;
+      let isPrevGreater;
       if (!prev || !curr) {
         return prev || curr;
       } else if (!!prev.createdDate && !curr.createdDate) {

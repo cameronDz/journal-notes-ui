@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { BookNote } from "../../../libs/types";
 import NoteCard from "../noteCard";
 import BookView from "./bookView";
@@ -30,11 +30,7 @@ const BookCard = ({
   onClickEditV2 = null,
   show = false,
 }: Props) => {
-  const [showFull, setShowFull] = useState(false);
-
-  useEffect(() => {
-    setShowFull(!!show);
-  }, [show]);
+  const [showFull, setShowFull] = useState(!!show);
 
   const handleClick = () => {
     setShowFull((prev) => !prev);

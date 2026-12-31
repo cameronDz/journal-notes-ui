@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0 2026-12-31]
+
+### Added
+
+- A warning before leaving the editor with unsaved changes, with "Keep editing" and "Discard changes". It covers the nav bar and the browser's Back and Forward buttons. Reloading or closing the page shows the browser's own message. List entries that are typed but not added yet count as changes
+- CI runs `pnpm lint` and `prettier --check .`
+
+### Changed
+
+- The app uses `createHashRouter` instead of `HashRouter`, because react-router's `useBlocker` needs a data router. Addresses stay the same. This is most of why `bundle.js` goes from 583,508 to 643,402 bytes
+- State that can be computed from props or the store no longer goes through an effect, and the editor holds the form's values instead of copying them to and from the form
+- `pnpm lint` fails on warnings. All 33 are fixed, and the rules that were turned down to warnings are errors again
+
+### Removed
+
+- `BACKLOG.md`: splitting the bundle, which isn't needed
+- `isLoadingIndex` of the editor state, which was read but never existed, and the unused `GET_INDEX_*` action types
+
+### Fixed
+
+- Going from the edit page to the create page kept the old note and its ID in the form, so saving failed. Each editor address now gets its own form, also when going from a clone to a blank note or from one note to another
+- Saving again after a failed upload sends the note as an update (`PUT /update/:id`). If the first upload was stored but its response was lost, a second upload was refused and the note never reached the index
+- Text typed into a field that the edited note was stored without, such as one added to the form later, was dropped when saving
+- A list field's Add and Update buttons work while typing, not only after leaving the text field. Text fields now report each change instead of keeping their own copy until they lose focus
+- The app fits phones and tablets. Every page was at least 864 px wide, so on a small screen the sort options were partly out of view, and on a narrow phone the sort switch couldn't be tapped. Phones show only the switch of the selected order
+- Starting a new load of the notes cancels the previous one. The abort signal was never passed to `fetch`
+- Resetting or saving a note also clears a list entry that was typed but not added
+
 ## [4.4.2 2026-12-31]
 
 ### Added
