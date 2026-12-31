@@ -1,6 +1,3 @@
-// Renders the whole app against a fake of both APIs, for tests that check what
-// the user sees and which requests are sent. These tests are slow, so spread
-// them over files, which Jest runs in parallel.
 import {
   configure,
   fireEvent,
@@ -84,7 +81,6 @@ const hold = () => {
   return { release: () => release({ body: { payload: {} } }), reply };
 };
 
-// The requests that write a note or the index, in order.
 const writeRequests = () =>
   api.calls.filter(({ method, path }) => {
     return method === "PUT" || path.startsWith("/upload/");
@@ -100,7 +96,6 @@ const typeTitle = (value: string) => {
   fireEvent.blur(titleField());
 };
 const clickNav = (name: string) => fireEvent.click(screen.getByTitle(name));
-// Answers the warning about unsaved changes.
 const discardChanges = async () =>
   fireEvent.click(await screen.findByText("Discard changes"));
 // The form is enabled a moment after an error shows.

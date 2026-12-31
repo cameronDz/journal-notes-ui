@@ -2,19 +2,7 @@ import { inputBaseClasses } from "@mui/material";
 import { createTheme, darken, lighten } from "@mui/material/styles";
 import { grey } from "@mui/material/colors";
 
-// Keeps the Material-UI v4 look under MUI v5 and later. v5 changed these
-// defaults:
-// - the palette: v4 was indigo and pink, v5 is blue and purple. The status
-//   colors (used by Alert) and the secondary text color changed too
-// - a standard Alert: v5 tints it from the severity's light color, v4 from
-//   its main color
-// - a Button with no `color` prop: v4 "default" was grey and black, v5 makes
-//   it primary. v5's "inherit" outlined border is black, v4's was light grey
-// - DialogContent padding: v4 8px 24px, v5 20px 24px (and none on top right
-//   after a DialogTitle)
-// - dense inputs (`margin="dense"`): 2px taller in v5
-// - multiline inputs: v5's taller line height makes each one 4px taller
-// - a disabled Switch thumb: v4 grey[400], v5 grey[100]
+// The overrides below keep the Material-UI v4 look, which MUI v5 changed.
 const v4OutlinedBorder = "rgba(0, 0, 0, 0.23)";
 
 export const theme = createTheme({

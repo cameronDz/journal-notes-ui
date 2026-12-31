@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.1 2026-12-31]
+
+### Changed
+
+- `CLAUDE.md` limits code comments to significant context, in 2 lines at most. Existing comments that didn't add any are removed, and longer ones are shortened
+
 ## [4.5.0 2026-12-31]
 
 ### Added

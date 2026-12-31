@@ -95,8 +95,6 @@ const hydrateToken = (
           dispatch({ type: _types.HYDRATE_TOKEN, data: token });
         } catch (error) {
           console.error("unable to hydrate token", error);
-        } finally {
-          // do nothing
         }
       })();
     }, hydrateIntervalAmount);
@@ -112,8 +110,6 @@ const livenessCheck = (): AppThunk<Promise<void>> => {
         await window.fetch(url, { ...baseConfig, method: "POST" });
       } catch (err) {
         console.error("Liveness check failed", err);
-      } finally {
-        // do nothing
       }
     })();
   };

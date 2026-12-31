@@ -1,6 +1,5 @@
-// createStore still works in Redux 5, but is marked deprecated in favour of
-// Redux Toolkit's configureStore. Moving to Redux Toolkit is out of scope, so
-// it is imported by its legacy name on purpose.
+// Redux deprecates createStore in favour of Redux Toolkit, which is out of
+// scope, so it is imported by its legacy name.
 import { legacy_createStore as createStore, applyMiddleware } from "redux";
 import type { Reducer } from "redux";
 import { thunk } from "redux-thunk";
@@ -16,9 +15,8 @@ type AppDispatch = ThunkDispatch<RootState, undefined, AppAction>;
 type AppThunk<R = void> = ThunkAction<R, RootState, undefined, AppAction>;
 
 const configureStore = () => {
-  // combineReducers infers a preloaded state only from reducers that accept any
-  // action (UnknownAction); typed by their own unions, ours give it `never`.
-  // No preloaded state is passed, so the reducer is typed without one.
+  // combineReducers infers a preloaded state of `never` from our typed actions.
+  // None is passed, so the reducer is typed without one.
   return createStore(
     rootReducer as unknown as Reducer<RootState, AppAction>,
     applyMiddleware(thunk),

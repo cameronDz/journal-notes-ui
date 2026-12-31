@@ -117,7 +117,6 @@ const EditorSectionV2 = ({
   );
   const blocker = useBlocker(shouldBlock);
 
-  // Reloading or closing the page: the browser shows its own message.
   useEffect(() => {
     if (!isDirty) {
       return;
@@ -148,7 +147,6 @@ const EditorSectionV2 = ({
     setValues({ ...transformValuesToCurrentVersion(loadedValues) });
   }
 
-  // The form has its own copy by now.
   useEffect(() => {
     if (editNote) {
       clearEditNote();
@@ -200,7 +198,6 @@ const EditorSectionV2 = ({
       signal,
       storedNote,
     });
-    // The user has left the page.
     if (signal.aborted || status === "aborted") {
       return;
     }
@@ -208,9 +205,8 @@ const EditorSectionV2 = ({
       clearForm();
     } else {
       setSaveError(status);
-      // A failed request may still have reached storage, so what it holds is
-      // unknown. Knowing the ID makes a retry an update, which works either way:
-      // storage refuses to upload an ID it already has.
+      // The failed request may still have reached storage, which refuses to
+      // upload an ID it already has. Keeping the ID makes a retry an update.
       setStoredNote(status === "indexFailed" ? note : { id: note.id });
     }
   };
@@ -230,7 +226,6 @@ const EditorSectionV2 = ({
   };
 
   const handleChangeType = (event: ChangeEvent<HTMLInputElement>) => {
-    // The radio buttons' values are availableTypes.
     const newType = defaultEventEmptyString(event) as JournalType;
     const remaining = { ...values };
     delete remaining.journalType;

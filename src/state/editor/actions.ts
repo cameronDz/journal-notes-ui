@@ -46,7 +46,7 @@ const getNote = (
         }
         const data: { payload?: unknown } | null = await response.json();
         const note = data?.payload || null;
-        // @ts-expect-error -- the payload isn't checked to be a note (plan item 5).
+        // @ts-expect-error -- the payload isn't checked to be a note (BACKLOG.md).
         dispatch({ note, type: _types.GET_EDIT_NOTE_SUCCESSFUL });
       } catch (error) {
         dispatch({ error, type: _types.GET_EDIT_NOTE_ERROR });

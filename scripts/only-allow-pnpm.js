@@ -1,7 +1,5 @@
-// preinstall guard: fails the install unless pnpm runs it. Replaces
-// `npx only-allow pnpm`: npx isn't installed on the Windows dev machine, and
-// `pnpm dlx only-allow pnpm` can't work either, because pnpm dlx sets its own
-// user agent, so only-allow would always see pnpm.
+// Not `npx only-allow pnpm`: npx may not be installed, and `pnpm dlx` sets its
+// own user agent, so only-allow would always see pnpm.
 const userAgent = process.env.npm_config_user_agent || "";
 
 if (!userAgent.startsWith("pnpm/")) {

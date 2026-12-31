@@ -40,7 +40,6 @@ const BookSection = ({
   const [showResources, setShowResources] = useState(false);
   const updatedNotesKeys: Record<string, boolean> = {};
 
-  // Newly loaded notes start with their books collapsed.
   if (notes !== prevNotes) {
     setPrevNotes(notes);
     setExpandEntry({});
@@ -167,7 +166,6 @@ const BookSection = ({
             {expandEntry[bookId] && showResources && (
               <ul>
                 {meta[bookId].entryIds.map((id) => {
-                  // entryIds holds the ids of BOOK notes in notes.
                   const data = notes.find((note) => {
                     return note.id === id;
                   }) as BookNote;

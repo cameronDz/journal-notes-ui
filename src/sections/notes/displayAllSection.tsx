@@ -51,7 +51,6 @@ const DisplayAllSection = ({
   const isLoading = isLoadingIndex || isLoadingNotes;
   const tagsAvailable = useMemo(() => generateTagsFromList(notes), [notes]);
 
-  // Newly loaded notes may not have the selected tags.
   if (notes !== prevNotes) {
     setPrevNotes(notes);
     setTagsFilter([]);
@@ -99,7 +98,6 @@ const DisplayAllSection = ({
   const handleChangeOrderType = (
     event: Partial<ChangeEvent<HTMLInputElement>> = {},
   ) => {
-    // FilterSortOrder's radio values are orderTypes' keys.
     const newType = (event?.target?.value ||
       "title") as keyof typeof orderTypes;
     setOrderType(orderTypes[newType]);

@@ -1,7 +1,3 @@
-// Loads the minified production bundle (dist/) in a real browser and fails on
-// any uncaught error or console error. Jest only exercises unminified source,
-// so this is what catches breakage that only exists in the production build
-// (minifier, Babel or webpack config, dependency bumps).
 const { test, expect } = require("@playwright/test");
 
 const smokeNote = {
@@ -22,8 +18,7 @@ const smokeNote = {
   _version: "1.0.0",
 };
 
-// Clone buttons appear only on book cards. Created before smokeNote, so the
-// landing page still shows the article.
+// Created before smokeNote, so the landing page still shows the article.
 const smokeBook = {
   id: "smoke-test-book",
   journalType: "BOOK",
@@ -55,8 +50,6 @@ const json = (body) => ({
   body: JSON.stringify(body),
 });
 
-// Stub every request that leaves the local server, so a sleeping Heroku dyno
-// or a network blip can't make the test flaky.
 const isExternal = (url) => url.hostname !== "localhost";
 
 const fulfillExternal = (route) => {
@@ -153,8 +146,6 @@ test.describe("# Production bundle smoke tests", () => {
     }
   });
 
-  // The editor reads the note id from the URL hash, and fetches the
-  // note only once signed in. The token endpoint is stubbed.
   const signIn = async (page) => {
     await page.getByRole("button", { name: "sign-in" }).click();
     await page.getByLabel("Username").fill("smoke-user");
@@ -178,7 +169,6 @@ test.describe("# Production bundle smoke tests", () => {
     test(name, async ({ page }) => expectNoteInEditor(page, route));
   }
 
-  // Links to the removed V1 editor.
   const legacyRoutes = [
     ["edit", "edit-v2"],
     ["clone", "create-v2"],
@@ -226,7 +216,6 @@ test.describe("# Production bundle smoke tests", () => {
     const title = page.getByLabel("Title", { exact: true });
     await title.fill("Unsaved title");
 
-    // Reloading shows the browser's own dialog. Dismissing it stays here.
     const browserDialog = page.waitForEvent("dialog");
     const reload = page.evaluate(() => window.location.reload());
     const dialog = await browserDialog;
@@ -257,7 +246,6 @@ test.describe("# Production bundle smoke tests", () => {
         expect(pageWidth, `the width of ${name}`).toBe(width);
       }
 
-      // The created date's switch: the book was created first.
       await page.goto("#/search");
       const titles = page.locator(".MuiCard-root");
       await expect(titles.first()).toContainText(smokeNote.title);
@@ -266,8 +254,6 @@ test.describe("# Production bundle smoke tests", () => {
     });
   }
 
-  // The card buttons navigate with a pathname and a search, and the editor
-  // then reads the id back out of the URL hash.
   const cardButtons = [
     ["home", "Edit Note V2", "edit-v2", smokeNote],
     ["view", "Edit Note V2", "edit-v2", smokeNote],

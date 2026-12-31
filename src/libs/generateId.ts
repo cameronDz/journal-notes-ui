@@ -1,10 +1,3 @@
-// Generates a random RFC 4122 version 4 UUID, the format the `uuid` package
-// produced for note IDs.
-//
-// crypto.randomUUID() only exists in secure contexts (HTTPS or localhost), so
-// it is undefined when the dev server is opened by LAN IP.
-// crypto.getRandomValues() works in every context, so it is the fallback.
-
 type CryptoLike = {
   getRandomValues: (array: Uint8Array<ArrayBuffer>) => Uint8Array<ArrayBuffer>;
   randomUUID?: () => string;
@@ -21,6 +14,8 @@ const uuidFromRandomValues = (cryptoApi: CryptoLike) => {
   return groups.map(([start, end]) => h.slice(start, end)).join("-");
 };
 
+// randomUUID is undefined in insecure contexts, such as the dev server opened by
+// LAN IP.
 const generateId = (cryptoApi: CryptoLike = window.crypto) => {
   if (typeof cryptoApi?.randomUUID === "function") {
     return cryptoApi.randomUUID();

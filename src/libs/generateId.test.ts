@@ -4,7 +4,6 @@ import type { CryptoLike } from "./generateId";
 const uuidV4Pattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-// Like an insecure context (plain http on a LAN IP): no randomUUID.
 const insecureCrypto: CryptoLike = {
   getRandomValues: (array) => window.crypto.getRandomValues(array),
 };

@@ -46,11 +46,10 @@ const fetchEntireListPayload = async (
         }
         const data: { payload?: { list?: unknown } | null } | null =
           await response.json();
-        // @ts-expect-error -- the list isn't checked to be an array of notes (plan
-        // item 5). If it isn't iterable, the spread throws and the catch logs it.
+        // @ts-expect-error -- the list isn't checked (BACKLOG.md). If it isn't
+        // iterable, the spread throws and the catch logs it.
         notes.push(...(data?.payload?.list || []));
       } catch (error) {
-        // The finally below still ends the loading state.
         if (signal?.aborted) {
           return;
         }
@@ -88,8 +87,8 @@ const fetchArticles = (
         }
         const data: { payload?: { list?: unknown } | null } | null =
           await response.json();
-        // @ts-expect-error -- the list isn't checked to hold only note IDs (plan
-        // item 5). defaultUniqueArray turns anything but an array into [].
+        // @ts-expect-error -- the list isn't checked (BACKLOG.md).
+        // defaultUniqueArray turns anything but an array into [].
         const index = defaultUniqueArray<string>(data?.payload?.list);
         let payload = [...(index || [])];
         if (apiConfig.limit && payload.length > partialLoadCount) {

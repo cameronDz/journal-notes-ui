@@ -58,10 +58,8 @@ const addToIndex = async (id: string, token: string) => {
   return index;
 };
 
-// Uploads the note and then, if it is new, adds it to the index. To retry after
-// "indexFailed", pass the note that was uploaded as storedNote: it isn't sent
-// again unless it has changed, and then as an update. To retry after
-// "noteFailed", pass only its id: an update also creates a note that is missing.
+// To retry after "indexFailed", pass the uploaded note as storedNote. After
+// "noteFailed", pass only its id: an update also creates a missing note.
 const saveNote = async ({
   isNew,
   note,

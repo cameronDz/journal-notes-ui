@@ -1,7 +1,6 @@
 import { journalForms } from "./types";
 
 describe("# journalForms tests", () => {
-  // The NONE form has no journal type of its own.
   const forms = Object.entries(journalForms).filter(([key]) => key !== "NONE");
 
   it.each(forms)(

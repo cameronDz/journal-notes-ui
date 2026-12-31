@@ -45,8 +45,6 @@ jobs:
       - name: Build
         run: pnpm run build:prod
 
-      # Loads the production bundle in the runner's preinstalled Chrome and fails
-      # on any uncaught or console error. Blocks the deploy if the built site is broken.
       - name: Smoke test production bundle
         run: pnpm run test:smoke
 
@@ -60,14 +58,12 @@ jobs:
         with:
           path: "./dist"
 
-  # Only pushes to master deploy. The github-pages environment only allows master,
-  # so PRs run the build job alone.
+  # The github-pages environment only allows master.
   deploy:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
-    # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
     permissions:
       pages: write
       id-token: write
@@ -76,8 +72,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
-    # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-    # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
     concurrency:
       group: "pages"
       cancel-in-progress: false

@@ -27,7 +27,6 @@ const reducer: Reducer<EditorState, EditorAction> = (
 ) => {
   let newState;
   switch (action?.type) {
-    /* fetch latest index from data storage */
     case types.CLEAR_EDIT_NOTE:
       newState = { ...(state ? state : {}) };
       newState.note = null;
@@ -51,7 +50,6 @@ const reducer: Reducer<EditorState, EditorAction> = (
       newState.isLoadingNote = false;
       break;
 
-    /* upload a note and update the index */
     case types.SAVE_NOTE_START:
       newState = { ...(state ? state : {}) };
       newState.isSaving = true;

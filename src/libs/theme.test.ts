@@ -2,8 +2,6 @@ import { darken, lighten } from "@mui/material/styles";
 import type { Theme } from "@mui/material/styles";
 import { theme } from "./theme";
 
-// MUI types each override as optional and as any kind of style. These are
-// the style functions that theme.ts defines.
 type StyleFunction = (props: {
   ownerState: Record<string, string>;
   theme?: Theme;
