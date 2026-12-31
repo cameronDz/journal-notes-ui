@@ -152,6 +152,22 @@ describe("useAuthActions", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("clearToken ignores the reply of a refresh already sent", async () => {
+    const { result, signIn } = renderAuth();
+    fetchMock.mockResolvedValueOnce(reply("first"));
+    await signIn();
+    let answer: (response: Response) => void = () => {};
+    fetchMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await waitForRefresh();
+    act(() => result.current.clearToken());
+    await act(async () => answer(reply("second")));
+    expect(result.current.token).toBeNull();
+  });
+
   it("a failed liveness check is only logged", async () => {
     fetchMock.mockRejectedValueOnce(loadError);
     const { result } = renderAuth();
