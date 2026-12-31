@@ -25,6 +25,8 @@ type Props = {
   items?: ListItem[] | null;
   label?: string;
   name?: string;
+  // Called while an entry that isn't added yet is typed.
+  onDraftChange?: (() => void) | null;
   onUpdate?: ((items: ListItem[]) => void) | null;
   options?: ListOptions;
 };
@@ -36,6 +38,7 @@ const ListFieldV2 = ({
   items = [],
   label = "",
   name = "",
+  onDraftChange = null,
   onUpdate = null,
   options = {},
 }: Props) => {
@@ -57,6 +60,11 @@ const ListFieldV2 = ({
   const getItemValue = (item: ListItem): string =>
     // @ts-expect-error -- with an elementName the items are entries, else strings
     elementName ? item?.[elementName] || "" : item;
+
+  const handleDraftChange = (draft: string) => {
+    setDisplay(draft);
+    handleFunction(onDraftChange);
+  };
 
   const handleSelect = (index: number) => {
     setSelectedIndex(index);
@@ -128,7 +136,7 @@ const ListFieldV2 = ({
         isDisabled={isDisabled}
         label={label}
         name={name}
-        onUpdate={setDisplay}
+        onUpdate={handleDraftChange}
         options={options}
         value={display}
       />

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, Fragment } from "react";
+import { useCallback, useEffect, useRef, useState, Fragment } from "react";
 import type { ChangeEvent } from "react";
-import { useNavigate } from "react-router";
+import { useBlocker, useNavigate } from "react-router";
+import type { BlockerFunction } from "react-router";
 import { parseHash } from "../../libs/parseHash";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
@@ -9,6 +10,7 @@ import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
 import RouteTitle from "../../components/routeTitle";
 import StandardButton from "../../components/standardButton";
+import UnsavedChangesDialog from "../../components/unsavedChangesDialog";
 import JournalFormV2 from "./journalFormV2";
 import JournalFormRadioSelect from "./journalFormRadioSelect";
 import { generateDateString } from "../../libs/date";
@@ -76,6 +78,31 @@ const EditorSectionV2 = ({
   const [type, setType] = useState<JournalType>(journalTypes.ARTICLE);
   const [values, setValues] = useState<FormValues | null>({});
   const hasLoadedNoteRef = useRef(false);
+  const isFormClearedRef = useRef(false);
+
+  // clearForm navigates before isDirty is updated, so it sets the ref.
+  const shouldBlock = useCallback<BlockerFunction>(
+    ({ currentLocation, nextLocation }) => {
+      const isSamePage =
+        currentLocation.pathname === nextLocation.pathname &&
+        currentLocation.search === nextLocation.search;
+      return isDirty && !isFormClearedRef.current && !isSamePage;
+    },
+    [isDirty],
+  );
+  const blocker = useBlocker(shouldBlock);
+
+  // Reloading or closing the page: the browser shows its own message.
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   useEffect(() => {
     const parsedHash = parseHash(location?.hash);
@@ -160,6 +187,7 @@ const EditorSectionV2 = ({
     if (!!cloneId || !!editId) {
       setCloneId("");
       setEditId("");
+      isFormClearedRef.current = true;
       const pathname = "/create-v2";
       navigate({ pathname });
     }
@@ -226,6 +254,11 @@ const EditorSectionV2 = ({
 
   return (
     <Fragment>
+      <UnsavedChangesDialog
+        isOpen={blocker.state === "blocked" && isDirty}
+        onDiscard={() => blocker.proceed?.()}
+        onKeepEditing={() => blocker.reset?.()}
+      />
       <RouteTitle title={pageTitle} />
       <div className={styles.radioContainer}>
         <JournalFormRadioSelect

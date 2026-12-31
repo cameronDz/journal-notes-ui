@@ -100,6 +100,9 @@ const typeTitle = (value: string) => {
   fireEvent.blur(titleField());
 };
 const clickNav = (name: string) => fireEvent.click(screen.getByTitle(name));
+// Answers the warning about unsaved changes.
+const discardChanges = async () =>
+  fireEvent.click(await screen.findByText("Discard changes"));
 // The form is enabled a moment after an error shows.
 const save = async () => {
   await waitFor(() => expect(saveButton()).toBeEnabled());
@@ -117,10 +120,14 @@ const signIn = async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 };
 
-const openEditor = async (hash: string) => {
+const openApp = async (hash: string) => {
   window.location.hash = hash;
   render(<App />);
   await signIn();
+};
+
+const openEditor = async (hash: string) => {
+  await openApp(hash);
   await waitFor(() => expect(saveButton()).toBeEnabled());
 };
 
@@ -155,10 +162,12 @@ const setUpEditorTests = () => {
 export {
   api,
   clickNav,
+  discardChanges,
   hold,
   indexError,
   lastWrite,
   noteError,
+  openApp,
   openEditor,
   openEditorOfOldNote,
   save,

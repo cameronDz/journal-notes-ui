@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import {
   api,
   clickNav,
+  discardChanges,
   hold,
   indexError,
   lastWrite,
@@ -111,6 +112,7 @@ describe("# Editor: saving a new note", () => {
     await waitFor(() => expect(writeRequests()).toHaveLength(1));
 
     clickNav("view");
+    await discardChanges();
     await screen.findByText(/Old title/);
     clickNav("create-v2");
     await waitFor(() => expect(saveButton()).toBeEnabled());

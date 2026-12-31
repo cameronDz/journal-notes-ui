@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import {
   api,
   clickNav,
+  discardChanges,
   hold,
   lastWrite,
   noteError,
@@ -73,6 +74,7 @@ describe("# Editor: saving an edited note, and leaving", () => {
     await waitFor(() => expect(writeRequests()).toHaveLength(2));
 
     clickNav("view");
+    await discardChanges();
     await screen.findByText(/Old title/);
     clickNav("create-v2");
     expect(saveButton()).toBeDisabled();

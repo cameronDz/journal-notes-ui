@@ -104,6 +104,7 @@ const JournalFormV2 = ({
                     elementName={input.elementName}
                     isDisabled={isDisabled}
                     name={input.name}
+                    onDraftChange={() => handleFunction(onDirtiedForm, true)}
                     onUpdate={(update) => handleUpdate(update, input.name)}
                     options={input.options}
                     title={input.title}

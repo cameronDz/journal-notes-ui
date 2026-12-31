@@ -53,11 +53,11 @@ Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js` and `.mjs`, typ
 
 ## Architecture
 
-Stack: TypeScript 6 (see TypeScript below), React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (declarative mode, `HashRouter`), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
+Stack: TypeScript 6 (see TypeScript below), React 19 (`createRoot`), Redux 5 + react-redux 9 + redux-thunk 3, react-router 8 (`createHashRouter` with one catch-all route), MUI **v9** (`@mui/material`, `@mui/icons-material`, Emotion), SCSS modules, Webpack 5 (webpack-cli 8, webpack-dev-server 6) + Babel 8, Sass 2, ESLint 10, Jest 30 (jsdom 26) + Testing Library (`@testing-library/react` 16). All dependencies are listed in `devDependencies`.
 
 ```
 src/
-  index.tsx, app.tsx      entry; Redux Provider, HashRouter, MUI StyledEngineProvider and ThemeProvider
+  index.tsx, app.tsx      entry; Redux Provider, hash router, MUI StyledEngineProvider and ThemeProvider
   sections/               page-level views
     appContainer.tsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
     tabs/navTabs.tsx      route table (pages[] + <Routes>)
@@ -107,11 +107,13 @@ Every file in `src/` is `.ts` or `.tsx`.
 
 ### Routing
 
-Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.tsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.tsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.ts`.
+Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a data router (`createHashRouter`) only because `useBlocker` needs one: its single `*` route renders the app, and the pages stay in `<Routes>`. Don't add loaders or actions without extending the `Request` stand-in in `jest.setup.js`. To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.tsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.tsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.ts`.
 
 ### Editor
 
 - The editor is `editorSectionV2.tsx`, `journalFormV2.tsx`, `inputContainerV2.tsx` and `listFieldV2.tsx` (routes `/create-v2` and `/edit-v2`, each with an optional `?id=` to clone or edit). The original V1 editor was removed in 4.4.0.
+- `navTabs` gives the editor a `key` made of the path and search, so each address gets a new form. Don't reset the editor's state by hand on navigation.
+- Leaving with unsaved changes (`isDirty`) shows `unsavedChangesDialog` through `useBlocker`, or the browser's own message on a reload (`beforeunload`). A new kind of input must report each change, unfinished drafts included (`onDraftChange` in `listFieldV2`). `clearForm` sets `isFormClearedRef` so that saving and resetting don't ask.
 - `legacyPaths` in `sections/tabs/navTabs.tsx` redirects V1's `/create`, `/edit` and `/clone` links and keeps their `?id=`, so saved links keep working.
 - Saving a note downloads a JSON copy of it (`libs/download.ts`), then runs `saveNote` (`libs/saveNote.ts`, no Redux): it uploads the note and, if the note is new, adds its ID to the index. `PUT /update/index` replaces the whole index, so build it only from a list fetched just before, never from `state.notes.index`. The editor keeps the text and shows an error if either step fails.
 
@@ -119,7 +121,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 - Tests sit next to their source as `*.test.ts` or `*.test.tsx`. Jest's `rootDir` is `src`.
 - `jest.config.js` sets `transform` to `require.resolve("babel-jest")`, so tests compile with the project's Babel 8. Leave it: Jest's default, and the bare name `"babel-jest"`, load the copy under `jest-config`, which runs Babel 7.
-- `pnpm test` runs Jest with `--experimental-vm-modules`, because `react-router` ships only ES modules; plain `jest` can't load a test that imports it. `jest.setup.js` adds the `TextEncoder` it needs.
+- `pnpm test` runs Jest with `--experimental-vm-modules`, because `react-router` ships only ES modules; plain `jest` can't load a test that imports it. `jest.setup.js` adds the `TextEncoder` and the minimal `Request` it needs.
 - To test what the user sees and which requests are sent, use `src/testUtils/editorApp.tsx`: it renders the whole app against a fake of both APIs. Each such test takes a second or more, so spread them over files, which Jest runs in parallel.
 - Import MUI icons by path (`@mui/icons-material/Cached`): their index makes Jest load thousands of modules.
 - `testEnvironment: "jsdom"` comes from the `jest-environment-jsdom` dev dependency, which Jest no longer bundles. Keep it on the same version as `jest`. `@testing-library/jest-dom` (in `setupFilesAfterEnv`) adds the DOM matchers.

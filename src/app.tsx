@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Provider } from "react-redux";
-import { HashRouter } from "react-router";
+import { createHashRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { configureStore } from "./state/store";
 import {
@@ -14,7 +15,13 @@ import AppContainer from "./sections/appContainer";
 
 const FOUR_MINUTES = 240_000;
 
+// useBlocker, which the editor uses to warn about unsaved changes, needs a data
+// router. The pages are still the <Routes> in navTabs.
+const createRouter = () =>
+  createHashRouter([{ path: "*", element: <AppContainer /> }]);
+
 const App = () => {
+  const [router] = useState(createRouter);
   useEffect(() => {
     const livenessCheck = () => {
       window.fetch(`${authApiBaseUrl}/${authApiEndpointLiveness}`, {
@@ -29,13 +36,11 @@ const App = () => {
   }, []);
   return (
     <Provider store={configureStore()}>
-      <HashRouter>
-        <StyledEngineProvider injectFirst>
-          <ThemeProvider theme={theme}>
-            <AppContainer />
-          </ThemeProvider>
-        </StyledEngineProvider>
-      </HashRouter>
+      <StyledEngineProvider injectFirst>
+        <ThemeProvider theme={theme}>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </StyledEngineProvider>
     </Provider>
   );
 };

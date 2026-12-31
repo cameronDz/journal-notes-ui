@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.5.0 2026-12-31]
 
+### Added
+
+- A warning before leaving the editor with unsaved changes, with "Keep editing" and "Discard changes". It covers the nav bar and the browser's Back and Forward buttons. Reloading or closing the page shows the browser's own message. List entries that are typed but not added yet count as changes
+
+### Changed
+
+- The app uses `createHashRouter` instead of `HashRouter`, because react-router's `useBlocker` needs a data router. Addresses stay the same. `bundle.js` goes from 583,353 to 644,625 bytes
+
 ### Fixed
 
 - Going from the edit page to the create page kept the old note and its ID in the form, so saving failed. Each editor address now gets its own form, also when going from a clone to a blank note or from one note to another
