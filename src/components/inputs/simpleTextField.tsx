@@ -1,6 +1,5 @@
 import type { ChangeEvent } from "react";
 import { TextField } from "@mui/material";
-import { defaultEventEmptyString } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
 import type { InputType, ListOptions } from "../../libs/types";
@@ -37,7 +36,7 @@ const SimpleTextField = ({
   };
 
   const handleTextOptions = (event: TextEvent) => {
-    let newDisplay = defaultEventEmptyString(event);
+    let newDisplay = event.target.value;
     if (options?.isTrimmed) {
       newDisplay = newDisplay.trim();
     }

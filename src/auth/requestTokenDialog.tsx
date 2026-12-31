@@ -70,7 +70,7 @@ const RequestTokenDialog = ({ isOpen, onClose }: Props) => {
   };
 
   const handleTextKeyPress = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event?.key === "Enter" && !!username && !!password) {
+    if (event.key === "Enter" && !!username && !!password) {
       handleActionClick();
     }
   };
@@ -94,7 +94,7 @@ const RequestTokenDialog = ({ isOpen, onClose }: Props) => {
             id="username"
             label="Username"
             margin="dense"
-            onChange={(event) => setUsername(event?.target?.value)}
+            onChange={(event) => setUsername(event.target.value)}
             onKeyPress={(event) => handleTextKeyPress(event)}
             type="text"
             value={username}
@@ -106,7 +106,7 @@ const RequestTokenDialog = ({ isOpen, onClose }: Props) => {
             id="password"
             label="Password"
             margin="dense"
-            onChange={(event) => setPassword(event?.target?.value)}
+            onChange={(event) => setPassword(event.target.value)}
             onKeyPress={(event) => handleTextKeyPress(event)}
             type="password"
             value={password}

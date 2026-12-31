@@ -14,11 +14,7 @@ import UnsavedChangesDialog from "../../components/unsavedChangesDialog";
 import JournalFormV2 from "./journalFormV2";
 import JournalFormRadioSelect from "./journalFormRadioSelect";
 import { generateDateString } from "../../libs/date";
-import {
-  defaultEmptyString,
-  defaultEventEmptyString,
-  defaultUniqueArray,
-} from "../../libs/defaults";
+import { defaultEmptyString, defaultUniqueArray } from "../../libs/defaults";
 import { downloadJson } from "../../libs/download";
 import { generateFormValues } from "../../libs/generateFormValues";
 import type { FormValues } from "../../libs/generateFormValues";
@@ -45,7 +41,7 @@ const buttonTitleUpload = "Save note";
 const cloneKey = "/create-v2?id";
 const editKey = "/edit-v2?id";
 
-const getInputs = (type: JournalType) => journalForms?.[type]?.inputs;
+const getInputs = (type: JournalType) => journalForms[type].inputs;
 
 // Only BookCard offers Clone, so the note cloned is a BOOK note.
 const generateCloneValues = (note: BookNote) => {
@@ -81,9 +77,9 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   const navigate = useNavigate();
   // Read once: navTabs gives each address its own editor.
   const [{ cloneId, editId }] = useState(() => {
-    const parsedHash = parseHash(location?.hash);
-    const editId = parsedHash?.[editKey] || "";
-    return { cloneId: editId ? "" : parsedHash?.[cloneKey] || "", editId };
+    const parsedHash = parseHash(location.hash);
+    const editId = parsedHash[editKey] || "";
+    return { cloneId: editId ? "" : parsedHash[cloneKey] || "", editId };
   });
   const [formKey, setFormKey] = useState(0);
   const [hasLoadedNote, setHasLoadedNote] = useState(false);
@@ -220,7 +216,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   };
 
   const handleChangeType = (event: ChangeEvent<HTMLInputElement>) => {
-    const newType = defaultEventEmptyString(event) as JournalType;
+    const newType = event.target.value as JournalType;
     const remaining = { ...values };
     delete remaining.journalType;
     delete remaining._version;

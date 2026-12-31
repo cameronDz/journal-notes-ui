@@ -1,7 +1,3 @@
-const defaultDuplicateArray = <T>(arr?: T[] | null) => {
-  return Array.isArray(arr) ? [...arr] : [];
-};
-
 const defaultUniqueArray = <T>(arr?: T[] | null) => {
   return [...new Set(Array.isArray(arr) ? arr : [])];
 };
@@ -22,7 +18,6 @@ const defaultEventEmptyString = (
 };
 
 export {
-  defaultDuplicateArray,
   defaultEmptyObject,
   defaultEmptyString,
   defaultEventEmptyString,

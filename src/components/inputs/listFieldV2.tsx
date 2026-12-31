@@ -3,7 +3,6 @@ import classNames from "classnames";
 import { Button as MuiButton } from "@mui/material";
 import StandardButton from "../standardButton";
 import SimpleTextField from "./simpleTextField";
-import { defaultDuplicateArray, defaultUniqueArray } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
 import type { InputType, ListOptions } from "../../libs/types";
@@ -71,13 +70,13 @@ const ListFieldV2 = ({
   };
 
   const handleAdd = () => {
-    let clone = defaultDuplicateArray(safeItems);
+    let clone = [...safeItems];
     if (elementName) {
       clone.push({ createDate: new Date(), [elementName]: display });
     } else {
       clone.push(display);
       if (options?.isUniqueSimpleList) {
-        clone = defaultUniqueArray(clone);
+        clone = [...new Set(clone)];
       }
     }
     handleFunction(onUpdate, clone);
@@ -89,7 +88,7 @@ const ListFieldV2 = ({
     if (selectedIndex === null) {
       return;
     }
-    const clone = defaultDuplicateArray(safeItems);
+    const clone = [...safeItems];
     const item = clone[selectedIndex];
     const entry = typeof item === "string" ? {} : item;
     clone[selectedIndex] = elementName
@@ -104,7 +103,7 @@ const ListFieldV2 = ({
     if (selectedIndex === null) {
       return;
     }
-    const clone = defaultDuplicateArray(safeItems);
+    const clone = [...safeItems];
     clone.splice(selectedIndex, 1);
     handleFunction(onUpdate, clone);
     setDisplay("");
