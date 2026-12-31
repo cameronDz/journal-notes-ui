@@ -32,7 +32,8 @@ const App = () => {
       });
     };
     livenessCheck();
-    setInterval(livenessCheck, FOUR_MINUTES);
+    const timer = setInterval(livenessCheck, FOUR_MINUTES);
+    return () => clearInterval(timer);
   }, []);
   return (
     <Provider store={configureStore()}>

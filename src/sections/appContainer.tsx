@@ -24,8 +24,8 @@ const AppContainer = ({
 }: Props) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const isLoading = isLoadedAll || isLoadingNoteIndex || isLoadingNoteNotes;
 
   useEffect(() => {
     abortCtrlFetchAll?.abort();
@@ -33,10 +33,6 @@ const AppContainer = ({
     const config = { limit: true, signal: abortCtrlFetchAll.signal };
     handleFunction(getAllNotes, config);
   }, [getAllNotes]);
-
-  useEffect(() => {
-    setIsLoading(isLoadedAll || isLoadingNoteIndex || isLoadingNoteNotes);
-  }, [isLoadedAll, isLoadingNoteIndex, isLoadingNoteNotes]);
 
   const handleLoadAll = () => {
     abortCtrlFetchAll?.abort();

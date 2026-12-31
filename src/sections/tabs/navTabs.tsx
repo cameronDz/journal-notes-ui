@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import classNames from "classnames";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
@@ -65,15 +64,14 @@ const NavTabs = ({
   isSavingNote = false,
 }: Props) => {
   const { pathname, search } = useLocation();
-  const [isLoading, setIsLoading] = useState(false);
+  const isLoading =
+    isLoadingEditNote ||
+    isLoadingNoteIndex ||
+    isLoadingNoteNotes ||
+    isSavingNote;
   // The editor reads the note's ID only when it mounts, so a new address needs a
   // new editor. Without the key, React would keep the previous note in the form.
   const editorKey = `${pathname}${search}`;
-
-  useEffect(() => {
-    const isLoadNote = isLoadingNoteIndex || isLoadingNoteNotes;
-    setIsLoading(isLoadingEditNote || isLoadNote || isSavingNote);
-  }, [isLoadingEditNote, isLoadingNoteIndex, isLoadingNoteNotes, isSavingNote]);
 
   return (
     <div className={classNames(styles.contentRoot)}>

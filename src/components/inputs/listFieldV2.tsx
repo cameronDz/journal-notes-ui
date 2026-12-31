@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import classNames from "classnames";
 import { Button as MuiButton } from "@mui/material";
 import StandardButton from "../standardButton";
@@ -50,12 +50,11 @@ const ListFieldV2 = ({
       ? inputTypes.TEXT_AREA
       : inputTypes.TEXT_FIELD;
 
-  useEffect(() => {
-    if (selectedIndex !== null && selectedIndex >= safeItems.length) {
-      setSelectedIndex(null);
-      setDisplay("");
-    }
-  }, [safeItems.length, selectedIndex]);
+  // The list got shorter, for example because the form was reset.
+  if (selectedIndex !== null && selectedIndex >= safeItems.length) {
+    setSelectedIndex(null);
+    setDisplay("");
+  }
 
   const getItemValue = (item: ListItem): string =>
     // @ts-expect-error -- with an elementName the items are entries, else strings
@@ -121,6 +120,7 @@ const ListFieldV2 = ({
               className={classNames(styles.itemRoot)}
               disabled={isDisabled}
               fullWidth
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- items have no id, and the same text can be listed twice
               key={`${index}-${getItemValue(item)}`}
               onClick={() => handleSelect(index)}
               title={selectedIndex === index ? "Selected item" : "Select item"}

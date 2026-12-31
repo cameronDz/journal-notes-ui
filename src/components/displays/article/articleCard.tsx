@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Note } from "../../../libs/types";
 import NoteCard from "../noteCard";
 import Article from "./article";
@@ -17,11 +17,7 @@ const ArticleCard = ({
   onClickEditV2,
   show,
 }: Props) => {
-  const [showFull, setShowFull] = useState(false);
-
-  useEffect(() => {
-    setShowFull(!!show);
-  }, [show]);
+  const [showFull, setShowFull] = useState(!!show);
 
   const handleClickFull = () => {
     setShowFull((prev) => !prev);

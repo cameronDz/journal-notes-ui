@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, Fragment } from "react";
+import { useMemo, useState, Fragment } from "react";
 import type { ChangeEvent } from "react";
 import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
@@ -44,51 +44,32 @@ const DisplayAllSection = ({
   const [checkedTitle, setCheckedTitle] = useState(true);
   const [filterTagAvailable, setFilterTagAvailable] = useState<string[]>([]);
   const [filterTagSelected, setFilterTagSelected] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [orderType, setOrderType] = useState(orderTypes.createdDate);
-  const [sortFunc, setSortFunc] = useState<SortFunction>(
-    () => _sorts.sortByCreatedDate,
-  );
-  const [tagsAvailable, setTagsAvailable] = useState<string[]>([]);
+  const [prevNotes, setPrevNotes] = useState(notes);
   const [tagsFilter, setTagsFilter] = useState<string[]>([]);
 
-  // Declared before the effect that lists it as a dependency: the dependency
-  // array is read during render, so a later `const` throws there.
-  const collectTagList = useCallback(() => {
-    const tags = generateTagsFromList(notes);
-    setTagsAvailable(tags);
-  }, [notes]);
+  const isLoading = isLoadingIndex || isLoadingNotes;
+  const tagsAvailable = useMemo(() => generateTagsFromList(notes), [notes]);
 
-  useEffect(() => {
-    if (!isLoadingNotes) {
-      setTagsFilter([]);
-      collectTagList();
+  // Newly loaded notes may not have the selected tags.
+  if (notes !== prevNotes) {
+    setPrevNotes(notes);
+    setTagsFilter([]);
+  }
+
+  const getSortFunction = (): SortFunction => {
+    if (orderType === orderTypes.title) {
+      return checkedTitle ? _sorts.sortByTitle : _sorts.sortByReverseTitle;
     }
-  }, [isLoadingNotes, collectTagList]);
-
-  useEffect(() => {
-    setIsLoading(!!isLoadingIndex || isLoadingNotes);
-  }, [isLoadingIndex, isLoadingNotes]);
-
-  useEffect(() => {
-    if (orderType) {
-      let newSort: SortFunction | null = null;
-      if (orderType === orderTypes.title) {
-        newSort = checkedTitle ? _sorts.sortByTitle : _sorts.sortByReverseTitle;
-      } else if (orderType === orderTypes.createdDate) {
-        newSort = checkedCreatedDate
-          ? _sorts.sortByCreatedDate
-          : _sorts.sortByReverseCreatedDate;
-      } else if (orderType === orderTypes.publishedDate) {
-        newSort = checkedPublishDate
-          ? _sorts.sortByPublishDate
-          : _sorts.sortByReversePublishDate;
-      }
-      // @ts-expect-error -- newSort stays null only for an orderType none of
-      // the branches handle, and orderType is always one of orderTypes.
-      setSortFunc(() => newSort);
+    if (orderType === orderTypes.publishedDate) {
+      return checkedPublishDate
+        ? _sorts.sortByPublishDate
+        : _sorts.sortByReversePublishDate;
     }
-  }, [orderType, checkedCreatedDate, checkedPublishDate, checkedTitle]);
+    return checkedCreatedDate
+      ? _sorts.sortByCreatedDate
+      : _sorts.sortByReverseCreatedDate;
+  };
 
   const filterFunction = (article: Note) => {
     let isPassingFilter = !!article;
@@ -241,11 +222,11 @@ const DisplayAllSection = ({
           Array.isArray(notes) &&
           notes
             .filter(filterFunction)
-            .sort(sortFunc)
-            .map((note, index) => {
+            .sort(getSortFunction())
+            .map((note) => {
               return (
                 !!note && (
-                  <Fragment key={note.id || index}>
+                  <Fragment key={note.id}>
                     {
                       <Grid
                         size={{

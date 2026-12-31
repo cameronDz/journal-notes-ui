@@ -21,13 +21,10 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 ### Components (`src/components/`)
 
-- **`ListBulletpoints` keys entries by an `id` they never have** (`components/displays/listBulletpoints.tsx`, and `bookSection`'s resource list in `sections/books/bookSection.tsx`). The list fields save entries as `{ createDate, [elementName] }`, so `point.id || index` (`res.id || idx` in `bookSection`) is always the index. The editor form (`journalFormV2`) keys its inputs the same way, by `input.id || index`, and form inputs have no `id` either. Harmless. Found in D1 (`bookSection` in E1, the form in E2).
-
 ### Pages (`src/auth/`, `src/sections/`)
 
 - **`bookSection`'s misc button never shows** (`sections/books/bookSection.tsx`). `isButtonMisc` needs `data.bookId !== meta[bookId].bookId`, but every entry under a book has that `bookId`, and `updatedNotesKeys` is never filled. Found in E1, by reading, not by tsc.
 - **Form values aren't checked** (`libs/generateFormValues.ts`, `sections/editor/`). The editor's values are a `Record<string, unknown>` built from the form schema, and are trusted to make a `Note`. The places where they are used as one are marked with `@ts-expect-error`: the clone's values, the saved note (`handleUploadClick`) and the card previews; and the values `inputContainerV2` passes to its fields (D2). Found in E2.
-- **The sign-in dialog's first render has no alert severity** (`auth/requestTokenDialog.tsx`). `dialogSeverity` starts as `""`, which isn't an MUI `Alert` severity, until the first effect sets it. The dialog is closed on the first render in the app, so it isn't seen. Harmless. Found in E1.
 - **The sort switch's labels are wrong** (`libs/text.ts`, `components/filters/filterSortOrder.tsx`). For the two dates, "Ascending" shows the newest note first, which is descending. "Desending" is misspelled. Found 2026-12-31.
 
 ### Type checking
