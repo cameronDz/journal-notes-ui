@@ -6,17 +6,13 @@ import BookView from "./bookView";
 type Props = {
   isButtonMisc?: boolean;
   isChild?: boolean;
-  isClonable?: boolean;
   isClonableV2?: boolean;
-  isEditable?: boolean;
   isEditableV2?: boolean;
   hasBorder?: boolean;
   minHeight?: string | null;
   noteData?: BookNote | null;
   onClickBookId?: (() => void) | null;
-  onClickClone?: (() => void) | null;
   onClickCloneV2?: (() => void) | null;
-  onClickEdit?: (() => void) | null;
   onClickEditV2?: (() => void) | null;
   show?: boolean;
 };
@@ -24,17 +20,13 @@ type Props = {
 const BookCard = ({
   isButtonMisc = false,
   isChild = false,
-  isClonable = false,
   isClonableV2 = false,
-  isEditable = false,
   isEditableV2 = false,
   hasBorder = false,
   minHeight = null,
   noteData = null,
   onClickBookId = null,
-  onClickClone = null,
   onClickCloneV2 = null,
-  onClickEdit = null,
   onClickEditV2 = null,
   show = false,
 }: Props) => {
@@ -54,18 +46,14 @@ const BookCard = ({
   return (
     <NoteCard
       isButtonMisc={isButtonMisc}
-      isClonable={isClonable}
       isClonableV2={isClonableV2}
-      isEditable={isEditable}
       isEditableV2={isEditableV2}
       isFullView={showFull}
       hasBorder={hasBorder}
       maxHeight={maxHeight}
       minHeight={calcMinHeight}
       onClickButtonMisc={onClickBookId}
-      onClickClone={onClickClone}
       onClickCloneV2={onClickCloneV2}
-      onClickEdit={onClickEdit}
       onClickEditV2={onClickEditV2}
       onClickFull={handleClick}
       textButtonMisc="Align Book ID"

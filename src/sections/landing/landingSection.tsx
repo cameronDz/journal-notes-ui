@@ -28,15 +28,6 @@ const LandingSection = ({
     setIsLoading(isLoadingIndex || isLoadingNotes);
   }, [isLoadingIndex, isLoadingNotes]);
 
-  const handleClickBtn = (data: { id?: string } = {}, type = "") => {
-    const id = data?.id || "";
-    if (!!id && ["clone", "edit"].indexOf(type) > -1) {
-      const search = `id=${id}`;
-      const pathname = `/${type}`;
-      navigate({ pathname, search });
-    }
-  };
-
   const handleClickV2Btn = (data: { id?: string } = {}, type = "") => {
     const id = data?.id || "";
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
@@ -60,23 +51,17 @@ const LandingSection = ({
           <Fragment>
             {note.journalType === journalTypes.BOOK && (
               <BookCard
-                isClonable={isUserSecured}
                 isClonableV2={isUserSecured}
-                isEditable={isUserSecured}
                 isEditableV2={isUserSecured}
                 noteData={note}
-                onClickClone={() => handleClickBtn(note, "clone")}
                 onClickCloneV2={() => handleClickV2Btn(note, "clone")}
-                onClickEdit={() => handleClickBtn(note, "edit")}
                 onClickEditV2={() => handleClickV2Btn(note, "edit")}
               />
             )}
             {note.journalType !== journalTypes.BOOK && (
               <ArticleCard
                 articleData={note}
-                isEditable={isUserSecured}
                 isEditableV2={isUserSecured}
-                onClickEdit={() => handleClickBtn(note, "edit")}
                 onClickEditV2={() => handleClickV2Btn(note, "edit")}
               />
             )}

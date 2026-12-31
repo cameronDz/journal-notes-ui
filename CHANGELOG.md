@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0 2026-12-31]
+
+The V1 editor is removed. V2 is the only editor.
+
+### Added
+
+- `BACKLOG.md`: three bugs in how notes are saved (failed saves look successful, a failed new note can leave its ID in the index, an edited note is listed twice until a reload)
+
+### Changed
+
+- `/create`, `/edit?id=` and `/clone?id=` redirect to `/create-v2` and `/edit-v2` with their `id`, so saved links keep working
+- `bundle.js` goes from 590,236 to 583,792 bytes, and `pnpm lint` from 49 to 36 warnings
+- `master` is protected by a GitHub ruleset: a PR with a passing `build` check is required
+
+### Removed
+
+- The V1 editor: `editorSection`, `journalForm`, `inputContainer` and `listField`. Its list field could copy the text being typed to the clipboard while clearing it; V2's doesn't
+- The "Edit Note" and "Clone Note" buttons on the cards, and the `create` icon in the nav bar, which opened V1
+
 ## [4.3.2 2026-12-31]
 
 Quick wins: 12 small backlog items, in one PR instead of the 8 planned.

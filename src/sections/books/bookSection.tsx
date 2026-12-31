@@ -88,14 +88,6 @@ const BookSection = ({
     setExpandEntry(open);
   }, [notes]);
 
-  const handleClickCardBtn = (id: string, type = "") => {
-    if (!!id && ["clone", "edit"].indexOf(type) > -1) {
-      const search = `id=${id}`;
-      const pathname = `/${type}`;
-      navigate({ pathname, search });
-    }
-  };
-
   const handleClickCardBtnV2 = (id: string, type = "") => {
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
@@ -202,14 +194,10 @@ const BookSection = ({
                         data.bookId !== meta[bookId].bookId
                       }
                       isChild={isChild}
-                      isClonable={isUserSecured}
                       isClonableV2={isUserSecured}
-                      isEditable={isUserSecured}
                       isEditableV2={isUserSecured}
                       noteData={data}
-                      onClickClone={() => handleClickCardBtn(id, "clone")}
                       onClickCloneV2={() => handleClickCardBtnV2(id, "clone")}
-                      onClickEdit={() => handleClickCardBtn(id, "edit")}
                       onClickEditV2={() => handleClickCardBtnV2(id, "edit")}
                     />
                   </Fragment>

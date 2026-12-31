@@ -40,7 +40,6 @@ const buttonTitleReset = "Clear note inputs";
 const buttonTitleUpload = "Save note";
 
 const cloneKey = "/create-v2?id";
-const legacyCloneKey = "/clone?id";
 const editKey = "/edit-v2?id";
 
 let abortCtrlIndexUpsert: AbortController | null = null;
@@ -78,8 +77,8 @@ const EditorSectionV2 = ({
     const parsedHash = parseHash(location?.hash);
     if (parsedHash?.[editKey]) {
       setEditId(parsedHash?.[editKey]);
-    } else if (parsedHash?.[cloneKey] || parsedHash?.[legacyCloneKey]) {
-      setCloneId(parsedHash?.[cloneKey] || parsedHash?.[legacyCloneKey]);
+    } else if (parsedHash?.[cloneKey]) {
+      setCloneId(parsedHash?.[cloneKey]);
     }
     return () => {
       abortCtrlNoteGet?.abort();
