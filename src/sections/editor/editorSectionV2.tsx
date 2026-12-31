@@ -3,8 +3,6 @@ import type { ChangeEvent } from "react";
 import { useBlocker, useNavigate } from "react-router";
 import type { BlockerFunction } from "react-router";
 import { parseHash } from "../../libs/parseHash";
-import { connect } from "react-redux";
-import type { ConnectedProps } from "react-redux";
 import { Alert, Grid } from "@mui/material";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
@@ -28,14 +26,13 @@ import type { SaveResult, StoredNote } from "../../libs/saveNote";
 import type { ListItem } from "../../components/inputs/listFieldV2";
 import { journalForms, journalTypes } from "../../libs/types";
 import type { BookNote, JournalType, Note } from "../../libs/types";
+import { useAuth } from "../../state/auth/authContext";
 import { useEditor } from "../../state/editor/editorContext";
 import { useEditorActions } from "../../state/editor/useEditorActions";
 import { generateTimeString } from "../../libs/time";
-import type { RootState } from "../../state/store";
 import styles from "./editorSection.module.scss";
 
-type OwnProps = { isNew?: boolean; pageTitle?: string };
-type Props = ConnectedProps<typeof connector> & OwnProps;
+type Props = { isNew?: boolean; pageTitle?: string };
 
 const availableTypes = Object.values(journalTypes);
 const buttonTitleReset = "Clear note inputs";
@@ -72,7 +69,8 @@ const saveErrorText: Record<SaveError, string> = {
     "Couldn't save the note. Your text is still here, so you can try again.",
 };
 
-const EditorSectionV2 = ({ isNew = true, isUserSecured, pageTitle }: Props) => {
+const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
+  const isUserSecured = !!useAuth().token;
   const { isLoadingNote, isSaving, note: editNote } = useEditor();
   const { clearNote, getNote, saveNote } = useEditorActions();
   const navigate = useNavigate();
@@ -309,9 +307,5 @@ const EditorSectionV2 = ({ isNew = true, isUserSecured, pageTitle }: Props) => {
   );
 };
 
-const mapStateToProps = (state: RootState) => ({
-  isUserSecured: !!state.auth.token,
-});
-const connector = connect(mapStateToProps, {});
 export type { Props };
-export default connector(EditorSectionV2);
+export default EditorSectionV2;

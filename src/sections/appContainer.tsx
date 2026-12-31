@@ -1,13 +1,11 @@
 import { useEffect, useState, Fragment } from "react";
-import { connect } from "react-redux";
-import type { ConnectedProps } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";
+import { useAuth } from "../state/auth/authContext";
 import { useEditor } from "../state/editor/editorContext";
 import { useEditorActions } from "../state/editor/useEditorActions";
 import { useNotes } from "../state/notes/notesContext";
 import { useNotesActions } from "../state/notes/useNotesActions";
-import type { RootState } from "../state/store";
 import { AppFooter } from "../components/footer";
 import { LeftNavBar } from "../components/navbar";
 import UnlistedNotesAlert from "../components/unlistedNotesAlert";
@@ -16,8 +14,8 @@ import { RequestTokenDialog } from "../auth";
 import styles from "./appContainer.module.scss";
 
 let abortCtrlFetchAll: AbortController | null = null;
-type Props = ConnectedProps<typeof connector>;
-const AppContainer = ({ isUserSecured }: Props) => {
+const AppContainer = () => {
+  const isUserSecured = !!useAuth().token;
   const { isSaving, unlistedNotes } = useEditor();
   const { clearUnlistedNotes, listUnlistedNotes } = useEditorActions();
   const { isLoadedAll, isLoadingIndex, isLoadingNotes } = useNotes();
@@ -82,9 +80,4 @@ const AppContainer = ({ isUserSecured }: Props) => {
   );
 };
 
-const mapStateToProps = (state: RootState) => ({
-  isUserSecured: !!state.auth.token,
-});
-const connector = connect(mapStateToProps, {});
-export type { Props };
-export default connector(AppContainer);
+export default AppContainer;

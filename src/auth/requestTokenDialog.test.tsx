@@ -1,14 +1,10 @@
-import type { ReactNode } from "react";
-import { Provider } from "react-redux";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { configureStore } from "../state/store";
+import { AuthProvider } from "../state/auth/authContext";
 import RequestTokenDialog from "./requestTokenDialog";
 
 window.fetch = jest.fn();
 
-const wrapper = ({ children }: { children: ReactNode }) => {
-  return <Provider store={configureStore()}>{children}</Provider>;
-};
+const wrapper = AuthProvider;
 const livenessResponse = {
   ok: true,
   status: 200,
