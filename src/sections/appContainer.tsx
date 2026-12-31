@@ -3,7 +3,8 @@ import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";
-import { clearUnlistedNotes, listUnlistedNotes } from "../state/editor/actions";
+import { useEditor } from "../state/editor/editorContext";
+import { useEditorActions } from "../state/editor/useEditorActions";
 import { fetchArticles } from "../state/notes/actions";
 import type { RootState } from "../state/store";
 import { AppFooter } from "../components/footer";
@@ -17,18 +18,16 @@ import styles from "./appContainer.module.scss";
 let abortCtrlFetchAll: AbortController | null = null;
 type Props = ConnectedProps<typeof connector>;
 const AppContainer = ({
-  dismissUnlistedNotes,
   // @ts-expect-error -- connect always passes getAllNotes, so the null default
   // is never used.
   getAllNotes = null,
   isLoadedAll = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
-  isSavingNote,
   isUserSecured,
-  retryUnlistedNotes,
-  unlistedNotes,
 }: Props) => {
+  const { isSaving, unlistedNotes } = useEditor();
+  const { clearUnlistedNotes, listUnlistedNotes } = useEditorActions();
   const location = useLocation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -78,11 +77,11 @@ const AppContainer = ({
         </div>
       </div>
       <UnlistedNotesAlert
-        isRetryDisabled={isSavingNote}
+        isRetryDisabled={isSaving}
         isUserSecured={isUserSecured}
         notes={unlistedNotes}
-        onDismiss={dismissUnlistedNotes}
-        onRetry={retryUnlistedNotes}
+        onDismiss={clearUnlistedNotes}
+        onRetry={listUnlistedNotes}
       />
       <RequestTokenDialog isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </Fragment>
@@ -93,14 +92,10 @@ const mapStateToProps = (state: RootState) => ({
   isLoadedAll: state.notes.isLoadedAll,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,
-  isSavingNote: state.editor.isSaving,
   isUserSecured: !!state.auth.token,
-  unlistedNotes: state.editor.unlistedNotes,
 });
 const mapDispatchToProps = {
-  dismissUnlistedNotes: clearUnlistedNotes,
   getAllNotes: fetchArticles,
-  retryUnlistedNotes: listUnlistedNotes,
 };
 const connector = connect(mapStateToProps, mapDispatchToProps);
 export type { Props };

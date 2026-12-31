@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.4 2026-12-31]
+
+### Added
+
+- `docs/redux-to-context-plan.md`: the plan to replace Redux with React context, one slice per PR
+- `BACKLOG.md`: two bugs in loading a note into the editor
+
+### Changed
+
+- The editor's state moves from Redux to a React context (`EditorProvider`, `useEditor`, `useEditorActions`), with no change in behaviour. `bundle.js` goes from 651,187 to 651,193 bytes
+
 ## [4.5.3 2026-12-31]
 
 ### Changed

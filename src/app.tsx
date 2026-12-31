@@ -3,6 +3,7 @@ import { Provider } from "react-redux";
 import { createHashRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
+import { EditorProvider } from "./state/editor/editorContext";
 import { configureStore } from "./state/store";
 import {
   authApiBaseUrl,
@@ -36,11 +37,13 @@ const App = () => {
   }, []);
   return (
     <Provider store={configureStore()}>
-      <StyledEngineProvider injectFirst>
-        <ThemeProvider theme={theme}>
-          <RouterProvider router={router} />
-        </ThemeProvider>
-      </StyledEngineProvider>
+      <EditorProvider>
+        <StyledEngineProvider injectFirst>
+          <ThemeProvider theme={theme}>
+            <RouterProvider router={router} />
+          </ThemeProvider>
+        </StyledEngineProvider>
+      </EditorProvider>
     </Provider>
   );
 };

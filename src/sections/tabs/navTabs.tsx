@@ -8,6 +8,7 @@ import { EditorSectionV2 } from "../editor";
 import { LandingSection } from "../landing";
 import { DisplayAllSection } from "../notes";
 import Panel from "./panel";
+import { useEditor } from "../../state/editor/editorContext";
 import type { RootState } from "../../state/store";
 import styles from "./navTabs.module.scss";
 
@@ -58,17 +59,13 @@ const Redirect = ({ to }: { to: string }) => {
 
 type Props = ConnectedProps<typeof connector>;
 const NavTabs = ({
-  isLoadingEditNote = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
-  isSavingNote = false,
 }: Props) => {
+  const { isLoadingNote, isSaving } = useEditor();
   const { pathname, search } = useLocation();
   const isLoading =
-    isLoadingEditNote ||
-    isLoadingNoteIndex ||
-    isLoadingNoteNotes ||
-    isSavingNote;
+    isLoadingNote || isLoadingNoteIndex || isLoadingNoteNotes || isSaving;
   // The editor reads the note's ID only when it mounts, so a new address needs a
   // new editor. Without the key, React would keep the previous note in the form.
   const editorKey = `${pathname}${search}`;
@@ -154,10 +151,8 @@ const NavTabs = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  isLoadingEditNote: state.editor.isLoadingNote,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,
-  isSavingNote: state.editor.isSaving,
 });
 const connector = connect(mapStateToProps);
 export type { Props };
