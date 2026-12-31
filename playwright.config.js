@@ -4,6 +4,8 @@ const port = Number(process.env.PORT) || 4173;
 
 module.exports = defineConfig({
   testDir: "./smoke",
+  snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
