@@ -81,7 +81,6 @@ export default [
         },
       ],
       "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
-      // Errors that are caught and not shown are logged.
       "no-console": ["error", { allow: ["error"] }],
       "prefer-const": "error",
       "no-var": "error",
