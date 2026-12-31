@@ -1,4 +1,4 @@
-import { useEffect, useState, Fragment } from "react";
+import { useEffect, useRef, useState, Fragment } from "react";
 import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
 import { parseHash } from "../../libs/parseHash";
@@ -20,14 +20,11 @@ import {
 import { downloadJson } from "../../libs/download";
 import { generateFormValues } from "../../libs/generateFormValues";
 import type { FormValues } from "../../libs/generateFormValues";
+import { isSameNote } from "../../libs/saveNote";
+import type { SaveResult, StoredNote } from "../../libs/saveNote";
 import { journalForms, journalTypes } from "../../libs/types";
 import type { BookNote, JournalType, Note } from "../../libs/types";
-import {
-  clearNote,
-  getNote,
-  upsertNote,
-  upsertIndex,
-} from "../../state/editor/actions";
+import { clearNote, getNote, saveNote } from "../../state/editor/actions";
 import { generateTimeString } from "../../libs/time";
 import type { RootState } from "../../state/store";
 import styles from "./editorSection.module.scss";
@@ -42,9 +39,16 @@ const buttonTitleUpload = "Save note";
 const cloneKey = "/create-v2?id";
 const editKey = "/edit-v2?id";
 
-let abortCtrlIndexUpsert: AbortController | null = null;
 let abortCtrlNoteGet: AbortController | null = null;
-let abortCtrlNoteUpsert: AbortController | null = null;
+let abortCtrlNoteSave: AbortController | null = null;
+
+type SaveError = Extract<SaveResult["status"], "indexFailed" | "noteFailed">;
+const saveErrorText: Record<SaveError, string> = {
+  indexFailed:
+    "The note was saved, but adding it to the list of notes failed, so it won't be listed yet. Save again to finish.",
+  noteFailed:
+    "Couldn't save the note. Your text is still here, so you can try again.",
+};
 
 const EditorSectionV2 = ({
   clearEditNote,
@@ -52,26 +56,26 @@ const EditorSectionV2 = ({
   isLoadingNote,
   isLoadingIndex,
   isNew = true,
-  isProcessingNote,
-  isProcessingIndex,
+  isSaving,
   isUserSecured,
   pageTitle,
   requestNoteGet,
-  requestNoteUpsert,
-  updateArticleIndexList,
+  requestNoteSave,
 }: Props) => {
   const navigate = useNavigate();
   const [cloneId, setCloneId] = useState("");
   const [editId, setEditId] = useState("");
   const [editValues, setEditValues] = useState<Note | null>(null);
-  const [hasStartedUpsert, setHasStartedUpsert] = useState(false);
   const [isDisabled, setIsDisabled] = useState(true);
   const [isDirty, setIsDirty] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [reloadInputs, setReloadInputs] = useState(false);
   const [reloadValues, setReloadValues] = useState(false);
+  const [saveError, setSaveError] = useState<SaveError | null>(null);
+  const [storedNote, setStoredNote] = useState<StoredNote | null>(null);
   const [type, setType] = useState<JournalType>(journalTypes.ARTICLE);
   const [values, setValues] = useState<FormValues | null>({});
+  const hasLoadedNoteRef = useRef(false);
 
   useEffect(() => {
     const parsedHash = parseHash(location?.hash);
@@ -82,13 +86,13 @@ const EditorSectionV2 = ({
     }
     return () => {
       abortCtrlNoteGet?.abort();
-      abortCtrlNoteUpsert?.abort();
-      abortCtrlIndexUpsert?.abort();
+      abortCtrlNoteSave?.abort();
     };
   }, []);
 
   useEffect(() => {
     if (!!editNote && typeof editNote === "object") {
+      hasLoadedNoteRef.current = true;
       setType(editNote.journalType);
       if (cloneId) {
         // Only BookCard offers Clone, so the note cloned is a BOOK note.
@@ -128,9 +132,11 @@ const EditorSectionV2 = ({
     }
   }, [clearEditNote, editValues, reloadValues]);
 
+  // Loads the note only once: signing in again, for example to retry a failed
+  // save, must not replace the user's text.
   useEffect(() => {
     const id = editId || cloneId;
-    if (isUserSecured && !!id) {
+    if (isUserSecured && !!id && !hasLoadedNoteRef.current) {
       abortCtrlNoteGet?.abort();
       abortCtrlNoteGet = new AbortController();
       requestNoteGet(id, { signal: abortCtrlNoteGet.signal });
@@ -139,25 +145,18 @@ const EditorSectionV2 = ({
 
   useEffect(() => {
     const isLoad = isLoadingNote || isLoadingIndex;
-    const isProc = isProcessingNote || isProcessingIndex;
-    setIsProcessing(isLoad || isProc);
-  }, [isLoadingNote, isLoadingIndex, isProcessingNote, isProcessingIndex]);
+    setIsProcessing(isLoad || isSaving);
+  }, [isLoadingNote, isLoadingIndex, isSaving]);
 
   useEffect(() => {
     setIsDisabled(isProcessing || !isUserSecured);
   }, [isProcessing, isUserSecured]);
 
-  useEffect(() => {
-    if (hasStartedUpsert && !isProcessingIndex && !isProcessingNote) {
-      clearForm();
-      setHasStartedUpsert(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasStartedUpsert, isProcessingNote, isProcessingIndex]);
-
   const clearForm = () => {
     setValues(null);
     setIsDirty(false);
+    setSaveError(null);
+    setStoredNote(null);
     if (!!cloneId || !!editId) {
       setCloneId("");
       setEditId("");
@@ -166,33 +165,40 @@ const EditorSectionV2 = ({
     }
   };
 
-  const fireIndexUpdate = () => {
-    if (values?.id) {
-      if (isNew) {
-        abortCtrlIndexUpsert?.abort();
-        abortCtrlIndexUpsert = new AbortController();
-        const config = { signal: abortCtrlIndexUpsert.signal };
-        // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-        updateArticleIndexList(values.id, config);
-      }
-      setHasStartedUpsert(true);
-    }
-  };
-
   const handleClearClick = () => {
     clearForm();
   };
 
-  const handleUploadClick = () => {
-    const payload = generateCardPayload();
+  const handleUploadClick = async () => {
     // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-    downloadJson(payload, values?.id || "data");
-    fireIndexUpdate();
-    abortCtrlNoteUpsert?.abort();
-    abortCtrlNoteUpsert = new AbortController();
-    const config = { signal: abortCtrlNoteUpsert.signal };
-    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-    requestNoteUpsert(payload, isNew, config);
+    const note: Note = generateCardPayload();
+    if (!isSameNote(note, storedNote)) {
+      downloadJson(note, note.id || "data");
+    }
+    setSaveError(null);
+    abortCtrlNoteSave?.abort();
+    abortCtrlNoteSave = new AbortController();
+    const { signal } = abortCtrlNoteSave;
+    const { status } = await requestNoteSave({
+      isNew,
+      note,
+      signal,
+      storedNote,
+    });
+    // The user has left the page.
+    if (signal.aborted || status === "aborted") {
+      return;
+    }
+    if (status === "saved") {
+      clearForm();
+    } else {
+      setSaveError(status);
+      // A failed update may still have reached storage, so its content is
+      // unknown.
+      setStoredNote(
+        status === "indexFailed" ? note : storedNote && { id: storedNote.id },
+      );
+    }
   };
 
   const generateCardPayload = () => {
@@ -226,7 +232,7 @@ const EditorSectionV2 = ({
         <JournalFormRadioSelect
           availableTypes={availableTypes}
           currentType={type}
-          isDisabled={isDirty && isNew}
+          isDisabled={isSaving || (isDirty && isNew)}
           onTypeChange={handleChangeType}
         />
       </div>
@@ -279,6 +285,11 @@ const EditorSectionV2 = ({
             </Grid>
           </Grid>
         )}
+        {!!saveError && (
+          <Grid size={12}>
+            <Alert severity="error">{saveErrorText[saveError]}</Alert>
+          </Grid>
+        )}
         <Grid className={styles.buttonContainer} size={12}>
           <StandardButton
             disabled={isDisabled}
@@ -306,15 +317,13 @@ const mapStateToProps = (state: RootState) => ({
   // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
   // always undefined (BACKLOG.md).
   isLoadingIndex: state.editor.isLoadingIndex as boolean | undefined,
-  isProcessingNote: state.editor.isProcessingNote,
-  isProcessingIndex: state.editor.isProcessingIndex,
+  isSaving: state.editor.isSaving,
   isUserSecured: !!state.auth.token,
 });
 const mapDispatchToProps = {
   clearEditNote: clearNote,
   requestNoteGet: getNote,
-  requestNoteUpsert: upsertNote,
-  updateArticleIndexList: upsertIndex,
+  requestNoteSave: saveNote,
 };
 const connector = connect(mapStateToProps, mapDispatchToProps);
 export type { Props };

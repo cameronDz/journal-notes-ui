@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.1 2026-12-31]
+
+Fixes how the editor saves notes.
+
+### Added
+
+- An error when a save fails. It says whether the note itself or only its place in the index wasn't saved, and the form keeps its text for a retry
+- Tests that render the whole app against a fake API (`src/testUtils/editorApp.tsx`), and a smoke test for a failed save
+- `BACKLOG.md`: three bugs found on the way (a failed index update after leaving the editor, a retry after a lost response, and going from edit to create)
+
+### Changed
+
+- The save sequence is one function without Redux, `saveNote` in `libs/saveNote.ts`. `SAVE_NOTE_START` and `SAVE_NOTE_COMPLETED` replace the `UPSERT_*` actions
+- After a failed index update, saving again updates only the index. If the note has changed since, it is sent as an update (`PUT /update/:id`), not a second upload
+- Leaving the editor cancels an upload, but not the index update of a note already stored, which would leave it unlisted
+- Icons are imported one by one, not from the `@mui/icons-material` index, which is slow to load in Jest
+- `pnpm test` runs Jest with `--experimental-vm-modules`, so tests can load `react-router`, which ships only ES modules
+- `bundle.js` goes from 583,792 to 583,508 bytes, and `pnpm lint` from 36 to 33 warnings
+
+### Fixed
+
+- Saving a new note could replace the whole index with only its ID, if the index hadn't loaded. The index is now fetched just before it is updated, and never written if that fails
+- A new note whose upload failed could leave its ID in the index. The index is updated only after the upload worked
+- A failed save looked like a success and cleared the form
+- The form wasn't disabled during the upload, and an edited note's form was cleared before its upload finished
+- An edited note was listed twice until a reload
+- Signing in again on the edit page replaced unsaved text with the stored note
+- `state.notes.errorIndex` is cleared when the index loads
+
+### Removed
+
+- `getFullTimeStampString` (`libs/date.ts`), no longer used
+
 ## [4.4.0 2026-12-31]
 
 The V1 editor is removed. V2 is the only editor.

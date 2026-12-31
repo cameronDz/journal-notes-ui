@@ -143,6 +143,7 @@ export default [
       "scripts/**/*.js",
       "smoke/**/*.js",
       "*.config.{js,mjs}",
+      "jest.setup.js",
     ],
     languageOptions: {
       globals: {

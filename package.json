@@ -80,15 +80,15 @@
   "scripts": {
     "build:dev": "webpack --config webpack/dev.mjs",
     "build:prod": "webpack --config webpack/prod.mjs",
-    "coverage": "jest --coverage",
+    "coverage": "pnpm test --coverage",
     "format": "prettier --write .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "start": "webpack serve --open --config webpack/dev.mjs",
-    "test": "jest",
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
     "test:smoke": "playwright test",
     "typecheck": "tsc --noEmit",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "4.4.0"
+  "version": "4.4.1"
 }

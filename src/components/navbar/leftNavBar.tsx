@@ -1,15 +1,13 @@
 import { Fragment } from "react";
 import classNames from "classnames";
-import {
-  BookOutlined,
-  Cached,
-  DescriptionTwoTone,
-  PostAdd,
-  EditOutlined,
-  HomeTwoTone,
-  SearchTwoTone,
-  VpnKey,
-} from "@mui/icons-material";
+import BookOutlined from "@mui/icons-material/BookOutlined";
+import Cached from "@mui/icons-material/Cached";
+import DescriptionTwoTone from "@mui/icons-material/DescriptionTwoTone";
+import PostAdd from "@mui/icons-material/PostAdd";
+import EditOutlined from "@mui/icons-material/EditOutlined";
+import HomeTwoTone from "@mui/icons-material/HomeTwoTone";
+import SearchTwoTone from "@mui/icons-material/SearchTwoTone";
+import VpnKey from "@mui/icons-material/VpnKey";
 import { handleFunction } from "../../libs/eventUtil";
 import NavIcon from "./navIcon";
 import styles from "./leftNavBar.module.scss";

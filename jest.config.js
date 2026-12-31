@@ -4,6 +4,7 @@ module.exports = {
   moduleDirectories: ["node_modules"],
   moduleNameMapper: { "\\.s?css$": "identity-obj-proxy" },
   rootDir: "src",
+  setupFiles: ["<rootDir>/../jest.setup.js"],
   setupFilesAfterEnv: ["@testing-library/jest-dom"],
   testEnvironment: "jsdom",
   // The project's babel-jest, so tests compile with the project's

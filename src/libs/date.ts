@@ -2,16 +2,6 @@ const generateDateString = () => {
   return new Date().toISOString().split("T")[0];
 };
 
-const getFullTimeStampString = () => {
-  const currDate = new Date();
-  const yyyyMMdd = getYear(currDate) + getMonth(currDate) + getDay(currDate);
-  const hhmmss =
-    padNumber(currDate.getHours()) +
-    padNumber(currDate.getMinutes()) +
-    padNumber(currDate.getSeconds());
-  return yyyyMMdd + hhmmss + currDate.getMilliseconds();
-};
-
 /**
  * formatted date
  * @param {*} dateString string value of UTC date as "YYYY-MM-DD"
@@ -29,22 +19,6 @@ const getDateDisplay = (dateString: string | null = null) => {
     display = `${month} ${day}, ${year}`;
   }
   return display;
-};
-
-const getYear = (date: Date) => {
-  return date.getFullYear();
-};
-
-const getMonth = (date: Date) => {
-  return padNumber(date.getMonth() + 1);
-};
-
-const getDay = (date: Date) => {
-  return padNumber(date.getDate());
-};
-
-const padNumber = (value: number) => {
-  return `${value}`.padStart(2, "0");
 };
 
 const isValidDate = (date: Date | null = null) => {
@@ -66,9 +40,4 @@ const dateFullMonths: Record<number, string> = {
   11: "December",
 };
 
-export {
-  getDateDisplay,
-  generateDateString,
-  getFullTimeStampString,
-  isValidDate,
-};
+export { getDateDisplay, generateDateString, isValidDate };
