@@ -7,12 +7,13 @@ import {
   baseApiUrl as baseApiUrl,
   baseApiConfig as baseConfig,
 } from "../../libs/apiConfig";
-import { saveNote as sendNote } from "../../libs/saveNote";
+import { addToIndex, saveNote as sendNote } from "../../libs/saveNote";
 import type { SaveRequest, SaveResult } from "../../libs/saveNote";
 import type { Note } from "../../libs/types";
 
 type RequestType =
   | typeof _types.CLEAR_EDIT_NOTE
+  | typeof _types.CLEAR_UNLISTED_NOTES
   | typeof _types.GET_EDIT_NOTE_START
   | typeof _types.SAVE_NOTE_START;
 
@@ -72,7 +73,32 @@ const saveNote = (
       if (result.status === "saved" && result.index) {
         refreshIndex(dispatch, result.index);
       }
+      // The editor aborts the signal when it closes, so it can't show the error.
+      if (result.status === "indexFailed" && request.signal?.aborted) {
+        dispatch({ note: request.note, type: _types.ADD_UNLISTED_NOTE });
+      }
       return result;
+    } finally {
+      dispatch({ type: _types.SAVE_NOTE_COMPLETED });
+    }
+  };
+};
+
+const clearUnlistedNotes = (): EditorAction => {
+  return startRequestType(_types.CLEAR_UNLISTED_NOTES);
+};
+
+const listUnlistedNotes = (): AppThunk<Promise<void>> => {
+  return async (dispatch, getState) => {
+    // Each index update replaces the whole index, so this also blocks saving.
+    dispatch(startRequestType(_types.SAVE_NOTE_START));
+    try {
+      const { auth, editor } = getState();
+      const ids = editor.unlistedNotes.map(({ id }) => id);
+      refreshIndex(dispatch, await addToIndex(ids, auth.token || ""));
+      dispatch(clearUnlistedNotes());
+    } catch (error) {
+      console.error("Error adding notes to the index:", error);
     } finally {
       dispatch({ type: _types.SAVE_NOTE_COMPLETED });
     }
@@ -85,4 +111,4 @@ const replaceNote = (notes: Note[], note: Note) => {
     : [...notes, note];
 };
 
-export { clearNote, getNote, saveNote };
+export { clearNote, clearUnlistedNotes, getNote, listUnlistedNotes, saveNote };

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.3 2026-12-31]
+
+### Fixed
+
+- Leaving the editor while a new note is added to the index no longer hides a failure. An alert on any page names the note and offers "Retry" and "Dismiss". Before, the note was stored but not listed, and nothing said so
+
 ## [4.5.2 2026-12-31]
 
 ### Added

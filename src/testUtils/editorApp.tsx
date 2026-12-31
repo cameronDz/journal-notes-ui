@@ -78,7 +78,10 @@ const hold = () => {
   const reply = new Promise<Reply>((resolve) => {
     release = resolve;
   });
-  return { release: () => release({ body: { payload: {} } }), reply };
+  return {
+    release: (answer: Reply = { body: { payload: {} } }) => release(answer),
+    reply,
+  };
 };
 
 const writeRequests = () =>

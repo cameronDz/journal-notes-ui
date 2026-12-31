@@ -118,7 +118,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a dat
 - `navTabs` gives the editor a `key` made of the path and search, so each address gets a new form. Don't reset the editor's state by hand on navigation.
 - Leaving with unsaved changes (`isDirty`) shows `unsavedChangesDialog` through `useBlocker`, or the browser's own message on a reload (`beforeunload`). A new kind of input must report each change, unfinished drafts included (`onDraftChange` in `listFieldV2`). `clearForm` sets `isFormClearedRef` so that saving and resetting don't ask.
 - `legacyPaths` in `sections/tabs/navTabs.tsx` redirects V1's `/create`, `/edit` and `/clone` links and keeps their `?id=`, so saved links keep working.
-- Saving a note downloads a JSON copy of it (`libs/download.ts`), then runs `saveNote` (`libs/saveNote.ts`, no Redux): it uploads the note and, if the note is new, adds its ID to the index. `PUT /update/index` replaces the whole index, so build it only from a list fetched just before, never from `state.notes.index`. The editor keeps the text and shows an error if either step fails.
+- Saving a note downloads a JSON copy of it (`libs/download.ts`), then runs `saveNote` (`libs/saveNote.ts`, no Redux): it uploads the note and, if the note is new, adds its ID to the index. `PUT /update/index` replaces the whole index, so build it only from a list fetched just before, never from `state.notes.index`. The editor keeps the text and shows an error if either step fails. If the index update fails after the user left the editor, the note goes to `state.editor.unlistedNotes`, and `unlistedNotesAlert` (in `appContainer`) offers a retry. `isSaving` keeps two index updates from running at once.
 
 ## Testing
 

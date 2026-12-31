@@ -3,10 +3,12 @@ import { connect } from "react-redux";
 import type { ConnectedProps } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
 import classNames from "classnames";
+import { clearUnlistedNotes, listUnlistedNotes } from "../state/editor/actions";
 import { fetchArticles } from "../state/notes/actions";
 import type { RootState } from "../state/store";
 import { AppFooter } from "../components/footer";
 import { LeftNavBar } from "../components/navbar";
+import UnlistedNotesAlert from "../components/unlistedNotesAlert";
 import { NavTabs } from "./tabs";
 import { handleFunction } from "../libs/eventUtil";
 import { RequestTokenDialog } from "../auth";
@@ -15,12 +17,17 @@ import styles from "./appContainer.module.scss";
 let abortCtrlFetchAll: AbortController | null = null;
 type Props = ConnectedProps<typeof connector>;
 const AppContainer = ({
+  dismissUnlistedNotes,
   // @ts-expect-error -- connect always passes getAllNotes, so the null default
   // is never used.
   getAllNotes = null,
   isLoadedAll = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
+  isSavingNote,
+  isUserSecured,
+  retryUnlistedNotes,
+  unlistedNotes,
 }: Props) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -70,6 +77,13 @@ const AppContainer = ({
           <AppFooter />
         </div>
       </div>
+      <UnlistedNotesAlert
+        isRetryDisabled={isSavingNote}
+        isUserSecured={isUserSecured}
+        notes={unlistedNotes}
+        onDismiss={dismissUnlistedNotes}
+        onRetry={retryUnlistedNotes}
+      />
       <RequestTokenDialog isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </Fragment>
   );
@@ -79,8 +93,15 @@ const mapStateToProps = (state: RootState) => ({
   isLoadedAll: state.notes.isLoadedAll,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,
+  isSavingNote: state.editor.isSaving,
+  isUserSecured: !!state.auth.token,
+  unlistedNotes: state.editor.unlistedNotes,
 });
-const mapDispatchToProps = { getAllNotes: fetchArticles };
+const mapDispatchToProps = {
+  dismissUnlistedNotes: clearUnlistedNotes,
+  getAllNotes: fetchArticles,
+  retryUnlistedNotes: listUnlistedNotes,
+};
 const connector = connect(mapStateToProps, mapDispatchToProps);
 export type { Props };
 export default connector(AppContainer);

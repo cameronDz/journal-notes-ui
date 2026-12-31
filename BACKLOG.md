@@ -10,11 +10,10 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 In this order. The details are in the sections below.
 
-1. An index update that fails after leaving the editor isn't reported.
-2. `bookSection`'s misc button never shows: remove it.
-3. Type cleanups, in one PR: `journalForms[journalTypes.NONE]`, `sortByCreatedDate`'s `""` default, and `Array.isArray` on `readonly` arrays.
-4. Remove Redux and move state management to React context.
-5. Explore the UI with Playwright.
+1. `bookSection`'s misc button never shows: remove it.
+2. Type cleanups, in one PR: `journalForms[journalTypes.NONE]`, `sortByCreatedDate`'s `""` default, and `Array.isArray` on `readonly` arrays.
+3. Remove Redux and move state management to React context.
+4. Explore the UI with Playwright.
 
 ## Bugs
 
@@ -26,7 +25,6 @@ In this order. The details are in the sections below.
 
 ### Redux state (`src/state/`)
 
-- **An index update that fails after leaving the editor isn't reported** (`libs/saveNote.ts`, `sections/editor/editorSectionV2.tsx`). Leaving during the upload cancels it, but once a new note is stored its index update continues in the background. If that fails, the note is stored but not listed, and nothing says so. The downloaded JSON copy has its ID. Found 2026-12-31.
 - **Data from the storage API isn't checked.** Notes and note IDs are trusted to have the right shape, though stored notes keep the shape of the `_version` they were saved with. The three places where they enter typed state (`getNote`'s note in `state/editor/actions.ts`, and `fetchArticles`' index and `fetchEntireListPayload`'s list in `state/notes/actions.ts`) are marked with `@ts-expect-error`. Found in T-C.
 
 ### Pages (`src/auth/`, `src/sections/`)
