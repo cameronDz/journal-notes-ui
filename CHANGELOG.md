@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0 2026-12-31]
+
+### Fixed
+
+- Going from the edit page to the create page kept the old note and its ID in the form, so saving failed. Each editor address now gets its own form, also when going from a clone to a blank note or from one note to another
+
 ## [4.4.2 2026-12-31]
 
 ### Added

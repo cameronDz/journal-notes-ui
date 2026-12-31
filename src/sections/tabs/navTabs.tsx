@@ -65,7 +65,11 @@ const NavTabs = ({
   isLoadingNoteNotes = false,
   isSavingNote = false,
 }: Props) => {
+  const { pathname, search } = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  // The editor reads the note's ID only when it mounts, so a new address needs a
+  // new editor. Without the key, React would keep the previous note in the form.
+  const editorKey = `${pathname}${search}`;
 
   useEffect(() => {
     const isLoadEdit = isLoadingEditIndex || isLoadingEditNote;
@@ -131,13 +135,21 @@ const NavTabs = ({
               <Route
                 path={`/${pages[4].name}`}
                 element={
-                  <EditorSectionV2 isNew={true} pageTitle={pages[4].title} />
+                  <EditorSectionV2
+                    key={editorKey}
+                    isNew={true}
+                    pageTitle={pages[4].title}
+                  />
                 }
               />
               <Route
                 path={`/${pages[5].name}`}
                 element={
-                  <EditorSectionV2 isNew={false} pageTitle={pages[5].title} />
+                  <EditorSectionV2
+                    key={editorKey}
+                    isNew={false}
+                    pageTitle={pages[5].title}
+                  />
                 }
               />
               {Object.entries(legacyPaths).map(([path, to]) => (
