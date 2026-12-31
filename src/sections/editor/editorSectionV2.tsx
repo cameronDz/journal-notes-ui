@@ -6,6 +6,7 @@ import { parseHash } from "../../libs/parseHash";
 import { Alert, Grid } from "@mui/material";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
+import LoadingBar from "../../components/loadingBar";
 import RetryAlert from "../../components/retryAlert";
 import RouteTitle from "../../components/routeTitle";
 import StandardButton from "../../components/standardButton";
@@ -32,6 +33,7 @@ import { useAuth } from "../../state/auth/authContext";
 import { useEditor } from "../../state/editor/editorContext";
 import { useEditorActions } from "../../state/editor/useEditorActions";
 import { generateTimeString } from "../../libs/time";
+import { useLoadNote } from "./useLoadNote";
 import styles from "./editorSection.module.scss";
 
 type Props = { isNew?: boolean; pageTitle?: string };
@@ -73,13 +75,9 @@ const saveErrorText: Record<SaveError, string> = {
 
 const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   const isUserSecured = !!useAuth().token;
-  const {
-    errorLoadNote,
-    isLoadingNote,
-    isSaving,
-    note: editNote,
-  } = useEditor();
-  const { clearNote, getNote, saveNote } = useEditorActions();
+  const { isSaving } = useEditor();
+  const { saveNote } = useEditorActions();
+  const { errorLoadNote, isLoadingNote, loadNote } = useLoadNote();
   const navigate = useNavigate();
   // Read once: navTabs gives each address its own editor.
   const [{ cloneId, editId }] = useState(() => {
@@ -96,7 +94,6 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   const [values, setValues] = useState<FormValues>(() =>
     generateFormValues(getInputs(journalTypes.ARTICLE)),
   );
-  const abortCtrlNoteGetRef = useRef<AbortController | null>(null);
   const abortCtrlNoteSaveRef = useRef<AbortController | null>(null);
   const isFormClearedRef = useRef(false);
 
@@ -125,46 +122,34 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
 
   useEffect(() => {
     return () => {
-      abortCtrlNoteGetRef.current?.abort();
       abortCtrlNoteSaveRef.current?.abort();
     };
   }, []);
 
-  // Loads the note only once: signing in again, for example to retry a failed
-  // save, must not replace the user's text.
-  if (!!editNote && typeof editNote === "object" && !hasLoadedNote) {
-    const loadedValues: FormValues = cloneId
-      ? generateCloneValues(editNote as BookNote)
-      : { ...editNote };
-    setHasLoadedNote(true);
-    setType(editNote.journalType ?? journalTypes.NONE);
-    setValues(
-      isNote(loadedValues)
-        ? { ...transformValuesToCurrentVersion(loadedValues) }
-        : loadedValues,
-    );
-  }
-
-  useEffect(() => {
-    if (editNote) {
-      clearNote();
-    }
-  }, [clearNote, editNote]);
-
   const isNoteMissing = (!!editId || !!cloneId) && !hasLoadedNote;
 
-  const loadNote = useCallback(() => {
-    abortCtrlNoteGetRef.current?.abort();
-    abortCtrlNoteGetRef.current = new AbortController();
-    const { signal } = abortCtrlNoteGetRef.current;
-    getNote(editId || cloneId, { signal });
-  }, [cloneId, editId, getNote]);
+  const loadForm = useCallback(() => {
+    loadNote(editId || cloneId, (note) => {
+      const loadedValues: FormValues = cloneId
+        ? generateCloneValues(note as BookNote)
+        : { ...note };
+      setHasLoadedNote(true);
+      setType(note.journalType ?? journalTypes.NONE);
+      setValues(
+        isNote(loadedValues)
+          ? { ...transformValuesToCurrentVersion(loadedValues) }
+          : loadedValues,
+      );
+    });
+  }, [cloneId, editId, loadNote]);
 
+  // Loads the note only once: signing in again, for example to retry a failed
+  // save, must not replace the user's text.
   useEffect(() => {
     if (isUserSecured && isNoteMissing) {
-      loadNote();
+      loadForm();
     }
-  }, [isNoteMissing, isUserSecured, loadNote]);
+  }, [isNoteMissing, isUserSecured, loadForm]);
 
   const isDisabled =
     isLoadingNote || isNoteMissing || isSaving || !isUserSecured;
@@ -256,6 +241,11 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         onDiscard={() => blocker.proceed?.()}
         onKeepEditing={() => blocker.reset?.()}
       />
+      {isLoadingNote && (
+        <div className={styles.loadingBar}>
+          <LoadingBar />
+        </div>
+      )}
       <RouteTitle title={pageTitle} />
       <div className={styles.radioContainer}>
         <JournalFormRadioSelect
@@ -271,7 +261,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         </Alert>
       )}
       {isUserSecured && isNoteMissing && !!errorLoadNote && (
-        <RetryAlert onRetry={loadNote}>Couldn't load the note.</RetryAlert>
+        <RetryAlert onRetry={loadForm}>Couldn't load the note.</RetryAlert>
       )}
       <JournalFormV2
         key={formKey}

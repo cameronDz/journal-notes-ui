@@ -7,3 +7,11 @@
 .radioContainer {
   margin-bottom: 6px;
 }
+
+// Covers navTabs' own loading bar, at the top of the page.
+.loadingBar {
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}

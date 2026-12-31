@@ -1,0 +1,10 @@
+@use "../styles/variables" as *;
+
+.loadingBar {
+  background-color: $color-light-brown;
+  padding-top: 1px;
+}
+
+.loadingBarInner {
+  background-color: $color-dark-brown;
+}
