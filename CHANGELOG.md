@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.2 2026-12-31]
+
+Quick wins: 12 small backlog items, in one PR instead of the 8 planned.
+
+### Added
+
+- Tests for `AppFooter`, `latestArticle`, `isValidDate`, the journal forms, the notes reducer and the editor action types; smoke tests for the landing page without notes and for book publish dates
+- `BACKLOG.md`: remove Redux and move state management to React context
+
+### Changed
+
+- The footer imports only `author` and `version` from `package.json`, so webpack drops every other field, the author's email included. `bundle.js` goes from 592,769 to 590,236 bytes
+- The landing page's overview text, now that it is shown, describes every kind of note and not only articles
+- `lint` and `lint:fix` run `eslint .`, which adds `scripts/`, `smoke/` and the root config files. `coverage/`, `playwright-report/` and `test-results/` are ignored. Still 49 warnings and no errors
+- `jest.config.js`: `collectCoverageFrom` drops `js` and `jsx`
+
+### Fixed
+
+- Video game notes are saved as `VIDEO_GAME`, not `ARTICLE` (VIDEO_GAME form 1.0.2). Notes already saved keep `ARTICLE` (`BACKLOG.md`)
+- The PERSONAL_INTERVIEW form is named "Personal Interview", not "Online Video"
+- The footer shows the current year instead of 2023
+- The landing page shows its overview text, and "No articles found to display." instead of an empty card when there are no notes
+- Book titles on the books page show their publish date
+- `GET_NOTES_ALL_ERROR` keeps the error it carries in `errorNotes`
+- `isValidDate(null)` returns `false`, and `latestArticle` skips `null` entries, instead of throwing
+- The `UPSERT_NOTE_*` action types no longer start with a space
+
+### Removed
+
+- `docs/quick-wins-plan.md`, complete (in git history)
+
 ## [4.3.1 2026-12-30]
 
 Docs cleanup: one backlog, a quick-wins plan, and the finished plans removed.

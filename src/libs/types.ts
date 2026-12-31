@@ -217,8 +217,8 @@ type PodcastNote = NoteBase & {
   watchDate?: string;
 };
 
-// The VIDEO_GAME form's journalType input defaults to ARTICLE, so notes made
-// with it are saved as ARTICLE with these fields.
+// Notes made with the VIDEO_GAME form before its 1.0.2 are saved as ARTICLE with
+// these fields.
 type VideoGameNote = NoteBase & {
   description?: string;
   journalType: typeof journalTypes.VIDEO_GAME;
@@ -950,7 +950,7 @@ const journalForms: JournalForms = {
       },
       ...defaultInputs,
     ],
-    name: "Online Video",
+    name: "Personal Interview",
   },
   PODCAST: {
     inputs: [
@@ -1058,7 +1058,7 @@ const journalForms: JournalForms = {
   VIDEO_GAME: {
     inputs: [
       {
-        defaultValue: journalTypes.ARTICLE,
+        defaultValue: journalTypes.VIDEO_GAME,
         generationType: generationTypes.NONE,
         inputType: inputTypes.HIDDEN,
         name: "journalType",
@@ -1126,7 +1126,7 @@ const journalForms: JournalForms = {
         title: "Tag",
       },
       {
-        defaultValue: "1.0.1",
+        defaultValue: "1.0.2",
         generateOn: generateOnTypes.CREATE,
         generationType: generationTypes.PRESET,
         inputType: inputTypes.HIDDEN,

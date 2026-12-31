@@ -26,5 +26,4 @@ GitHub Actions (`.github/workflows/deploy.yml`) type-checks, tests, builds and s
 
 - [CHANGELOG.md](CHANGELOG.md): every release.
 - [BACKLOG.md](BACKLOG.md): known bugs and planned work.
-- [docs/quick-wins-plan.md](docs/quick-wins-plan.md): the small fixes to do next.
 - [CLAUDE.md](CLAUDE.md): architecture, conventions and workflow.

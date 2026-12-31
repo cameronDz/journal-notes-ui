@@ -23,6 +23,7 @@ type BookMeta = Pick<
   | "bookId"
   | "bookSource"
   | "pageCount"
+  | "publishDate"
   | "publisher"
   | "title"
 > & { entryIds: string[]; id: string };
@@ -57,6 +58,7 @@ const BookSection = ({
           bookSource,
           id,
           pageCount,
+          publishDate,
           publisher,
           title,
           // A BOOK note, checked above: tsc doesn't narrow clonedNotes[idx]
@@ -72,6 +74,7 @@ const BookSection = ({
               entryIds: [],
               id: bookId,
               pageCount,
+              publishDate,
               publisher,
               title,
             };
@@ -162,8 +165,6 @@ const BookSection = ({
                   bookDescription={meta[bookId].bookDescription}
                   bookSource={meta[bookId].bookSource}
                   pageCount={meta[bookId].pageCount}
-                  // @ts-expect-error -- meta never copies publishDate, so it
-                  // is always undefined (BACKLOG.md).
                   publishDate={meta[bookId].publishDate}
                   publisher={meta[bookId].publisher}
                   title={meta[bookId].title}

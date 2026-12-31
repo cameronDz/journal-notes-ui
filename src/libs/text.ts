@@ -23,7 +23,7 @@ const landingText = {
   loading: "Loading latest articles for preview.",
   textNoArticles: "No articles found to display.",
   textOverview:
-    "Purpose of this application is to find articles that have been read, and create snippets/overviews of articles as well.",
+    "Write and browse notes on articles, books, podcasts and other media.",
 };
 
 const overviewText = {

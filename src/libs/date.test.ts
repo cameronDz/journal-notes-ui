@@ -1,4 +1,4 @@
-import { getDateDisplay } from "./date";
+import { getDateDisplay, isValidDate } from "./date";
 
 describe("# date tests", () => {
   describe("## getDateDisplay", () => {
@@ -30,6 +30,21 @@ describe("# date tests", () => {
       const expected = "September 28, 2000";
       const actual = getDateDisplay("Sat September 28 2000 21:55:09 GMT-0000");
       expect(actual).toEqual(expected);
+    });
+  });
+
+  describe("## isValidDate", () => {
+    it("#01 pass nothing or null, get back false", () => {
+      expect(isValidDate()).toBe(false);
+      expect(isValidDate(null)).toBe(false);
+    });
+
+    it("#02 pass an invalid date, get back false", () => {
+      expect(isValidDate(new Date("dog"))).toBe(false);
+    });
+
+    it("#03 pass a valid date, get back true", () => {
+      expect(isValidDate(new Date(0))).toBe(true);
     });
   });
 });
