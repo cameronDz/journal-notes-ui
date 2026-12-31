@@ -27,6 +27,9 @@ const listFields: InputType[] = [
   inputTypes.TEXT_AREA_LIST,
   inputTypes.TEXT_FIELD_LIST,
 ];
+const isListItem = (item: unknown): item is ListItem =>
+  typeof item === "string" || (!!item && typeof item === "object");
+
 const InputContainerV2 = ({
   elementName = "",
   isDisabled = true,
@@ -57,8 +60,7 @@ const InputContainerV2 = ({
           elementName={elementName}
           inputType={type}
           isDisabled={isDisabled}
-          // @ts-expect-error -- a list field's value is an array
-          items={value}
+          items={Array.isArray(value) ? value.filter(isListItem) : []}
           label={title}
           name={name}
           onDraftChange={onDraftChange}

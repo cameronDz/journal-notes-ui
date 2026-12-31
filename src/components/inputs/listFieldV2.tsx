@@ -52,9 +52,13 @@ const ListFieldV2 = ({
     setDisplay("");
   }
 
-  const getItemValue = (item: ListItem): string =>
-    // @ts-expect-error -- with an elementName the items are entries, else strings
-    elementName ? item?.[elementName] || "" : item;
+  const getItemValue = (item: ListItem) => {
+    if (typeof item === "string") {
+      return elementName ? "" : item;
+    }
+    const value = item[elementName];
+    return typeof value === "string" ? value : "";
+  };
 
   const handleDraftChange = (draft: string) => {
     setDisplay(draft);
@@ -86,9 +90,10 @@ const ListFieldV2 = ({
       return;
     }
     const clone = defaultDuplicateArray(safeItems);
+    const item = clone[selectedIndex];
+    const entry = typeof item === "string" ? {} : item;
     clone[selectedIndex] = elementName
-      ? // @ts-expect-error -- with an elementName the items are entries, else strings
-        { ...clone[selectedIndex], [elementName]: display }
+      ? { ...entry, [elementName]: display }
       : display;
     handleFunction(onUpdate, clone);
     setDisplay("");

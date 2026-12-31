@@ -40,18 +40,19 @@ const FilterSortOrder = ({
     return checked ? sortText.newestFirst : sortText.oldestFirst;
   };
 
-  const getSwitch = (keyName = "", checkName = "", checkValue = false) => {
+  const getSwitch = (
+    keyName: string,
+    checkName: string,
+    checkValue: boolean,
+  ) => {
     return (
-      !!keyName &&
-      !!checkName && (
-        <Switch
-          checked={orderType === keyName && checkValue}
-          color={"primary"}
-          disabled={orderType !== keyName}
-          onChange={() => handleFunction(onOrderChange, checkName)}
-          value={checkName}
-        />
-      )
+      <Switch
+        checked={orderType === keyName && checkValue}
+        color={"primary"}
+        disabled={orderType !== keyName}
+        onChange={() => handleFunction(onOrderChange, checkName)}
+        value={checkName}
+      />
     );
   };
 
@@ -91,7 +92,6 @@ const FilterSortOrder = ({
       </FormControl>
       <FormControl>
         <FormControlLabel
-          // @ts-expect-error -- getSwitch returns false only for an empty name
           control={getSwitch("title", "checkedTitle", checkedTitle)}
           className={getSwitchClass("title")}
           disabled={isLoading || orderType !== "title"}
@@ -99,7 +99,6 @@ const FilterSortOrder = ({
           style={{ padding: "2px" }}
         />
         <FormControlLabel
-          // @ts-expect-error -- getSwitch returns false only for an empty name
           control={getSwitch(
             "createdDate",
             "checkedCreatedDate",
@@ -111,7 +110,6 @@ const FilterSortOrder = ({
           style={{ padding: "2px" }}
         />
         <FormControlLabel
-          // @ts-expect-error -- getSwitch returns false only for an empty name
           control={getSwitch(
             "publishedDate",
             "checkedPublishDate",
