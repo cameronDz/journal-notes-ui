@@ -10,10 +10,9 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 In this order. The details are in the sections below.
 
-1. `bookSection`'s misc button never shows: remove it.
-2. Type cleanups, in one PR: `journalForms[journalTypes.NONE]`, `sortByCreatedDate`'s `""` default, and `Array.isArray` on `readonly` arrays.
-3. Remove Redux and move state management to React context.
-4. Explore the UI with Playwright.
+1. Type cleanups, in one PR: `journalForms[journalTypes.NONE]`, `sortByCreatedDate`'s `""` default, and `Array.isArray` on `readonly` arrays.
+2. Remove Redux and move state management to React context.
+3. Explore the UI with Playwright.
 
 ## Bugs
 
@@ -29,7 +28,6 @@ In this order. The details are in the sections below.
 
 ### Pages (`src/auth/`, `src/sections/`)
 
-- **`bookSection`'s misc button never shows** (`sections/books/bookSection.tsx`). `isButtonMisc` needs `data.bookId !== meta[bookId].bookId`, but every entry under a book has that `bookId`, and `updatedNotesKeys` is never filled. Found in E1, by reading, not by tsc.
 - **Form values aren't checked** (`libs/generateFormValues.ts`, `sections/editor/`). The editor's values are a `Record<string, unknown>` built from the form schema, and are trusted to make a `Note`. The places where they are used as one are marked with `@ts-expect-error`: the clone's values, the saved note (`handleUploadClick`) and the card previews; and the values `inputContainerV2` passes to its fields (D2). Found in E2.
 
 ### Type checking

@@ -14,22 +14,18 @@ const RETRACT = "Show less";
 
 type Props = {
   children?: ReactNode;
-  isButtonMisc?: boolean;
   isClonableV2?: boolean;
   isEditableV2?: boolean;
   isFullView?: boolean;
   hasBorder?: boolean;
   maxHeight?: string | null;
   minHeight?: string | null;
-  onClickButtonMisc?: (() => void) | null;
   onClickCloneV2?: (() => void) | null;
   onClickEditV2?: (() => void) | null;
   onClickFull?: (() => void) | null;
-  textButtonMisc?: string;
 };
 const NoteCard = ({
   children = null,
-  isButtonMisc = false,
   isClonableV2 = false,
   isEditableV2 = false,
   isFullView = false,
@@ -37,10 +33,8 @@ const NoteCard = ({
   maxHeight = null,
   minHeight = null,
   onClickCloneV2 = null,
-  onClickButtonMisc = null,
   onClickEditV2 = null,
   onClickFull = null,
-  textButtonMisc = "",
 }: Props) => {
   const calcMaxHeight = maxHeight || "unset";
   const height = isFullView ? "unset" : calcMaxHeight;
@@ -81,15 +75,6 @@ const NoteCard = ({
             variant="outlined"
           >
             {CLONE_V2}
-          </Button>
-        )}
-        {isButtonMisc && (
-          <Button
-            onClick={() => handleFunction(onClickButtonMisc)}
-            size="small"
-            variant="outlined"
-          >
-            {textButtonMisc}
           </Button>
         )}
       </CardActions>
