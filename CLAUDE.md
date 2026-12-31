@@ -75,9 +75,10 @@ Conventions:
 - **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. MUI injects its styles first (`StyledEngineProvider injectFirst`), so module rules win at equal specificity. Style with SCSS modules, not `styled()` or `sx`. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
 - **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names.
 - **MUI theme** (`libs/theme.ts`): overrides that keep the Material-UI v4 look under MUI v5 and later (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; MUI defaults to `outlined`. Pass input and label props through `slotProps` (`slotProps={{ inputLabel: ... }}`): the `InputLabelProps`-style props are deprecated, and v9 removes some of them along with classes such as `inputMultiline`.
-- **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render; clear or reset state from an effect once the consumer has seen it (see the `reloadValues` handshake in the editor).
+- **React 18 batches state updates**, including those in timeouts, promises and Redux dispatches, and renders them later. Don't rely on a `setTimeout` running after a render.
+- **Don't copy props or store data into state from an effect.** Compute it while rendering (`useMemo` if it is slow). To reset state when a prop changes, use a `key`, or compare with the previous value while rendering (`prevNotes` in `displayAllSection`).
 - **Redux** components use `connect(mapStateToProps, mapDispatchToProps)`, not hooks. Reducers copy state and set fields inside a `switch`. The store is built with `legacy_createStore` and `{ thunk }` (`state/store.ts`; Redux Toolkit is out of scope). Action types are strings, which Redux 5 requires. Async thunks dispatch `*_START`, then `*_SUCCESS` or `*_ERROR`, then `*_COMPLETED`.
-- **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable.
+- **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable or, in the editor, a ref.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.ts`) and `handleFunction(fn, ...args)` (`libs/eventUtil.ts`) instead of inline null checks.
 - **Barrel files:** most folders have an index file that re-exports their components (`index.ts`).
 
@@ -112,6 +113,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a dat
 ### Editor
 
 - The editor is `editorSectionV2.tsx`, `journalFormV2.tsx`, `inputContainerV2.tsx` and `listFieldV2.tsx` (routes `/create-v2` and `/edit-v2`, each with an optional `?id=` to clone or edit). The original V1 editor was removed in 4.4.0.
+- `editorSectionV2` owns the form's values, and `journalFormV2` only shows them and reports changes.
 - `navTabs` gives the editor a `key` made of the path and search, so each address gets a new form. Don't reset the editor's state by hand on navigation.
 - Leaving with unsaved changes (`isDirty`) shows `unsavedChangesDialog` through `useBlocker`, or the browser's own message on a reload (`beforeunload`). A new kind of input must report each change, unfinished drafts included (`onDraftChange` in `listFieldV2`). `clearForm` sets `isFormClearedRef` so that saving and resetting don't ask.
 - `legacyPaths` in `sections/tabs/navTabs.tsx` redirects V1's `/create`, `/edit` and `/clone` links and keeps their `?id=`, so saved links keep working.

@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The app uses `createHashRouter` instead of `HashRouter`, because react-router's `useBlocker` needs a data router. Addresses stay the same. `bundle.js` goes from 583,353 to 644,625 bytes
+- The app uses `createHashRouter` instead of `HashRouter`, because react-router's `useBlocker` needs a data router. Addresses stay the same. This adds about 61 KB to `bundle.js`
+- State that can be computed from props or the store no longer goes through an effect, and the editor holds the form's values instead of copying them to and from the form
 
 ### Removed
 
