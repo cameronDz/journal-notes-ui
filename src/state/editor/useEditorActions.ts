@@ -14,6 +14,9 @@ const replaceNote = (notes: Note[], note: Note) => {
     : [...notes, note];
 };
 
+// Shared by every component that calls useEditorActions.
+let lastNoteRequest = 0;
+
 const useEditorActions = () => {
   const {
     setErrorLoadNote,
@@ -30,6 +33,9 @@ const useEditorActions = () => {
 
   const getNote = useCallback(
     async (id: string, config: RequestInit = {}) => {
+      const request = ++lastNoteRequest;
+      const { signal } = config;
+      setErrorLoadNote(null);
       setIsLoadingNote(true);
       try {
         const response = await window.fetch(`${baseApiUrl}/object/${id}`, {
@@ -42,14 +48,20 @@ const useEditorActions = () => {
           throw new Error();
         }
         const data: { payload?: unknown } | null = await response.json();
+        if (signal?.aborted) {
+          return;
+        }
         // @ts-expect-error -- the payload isn't checked to be a note (BACKLOG.md).
         setNote(data?.payload || null);
-        setErrorLoadNote(null);
       } catch (error) {
-        setNote(null);
-        setErrorLoadNote(error || "GENERAL ERROR");
+        if (!signal?.aborted) {
+          setNote(null);
+          setErrorLoadNote(error || "GENERAL ERROR");
+        }
       } finally {
-        setIsLoadingNote(false);
+        if (request === lastNoteRequest) {
+          setIsLoadingNote(false);
+        }
       }
     },
     [setErrorLoadNote, setIsLoadingNote, setNote],
