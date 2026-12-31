@@ -59,7 +59,6 @@ const Redirect = ({ to }: { to: string }) => {
 
 type Props = ConnectedProps<typeof connector>;
 const NavTabs = ({
-  isLoadingEditIndex = false,
   isLoadingEditNote = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
@@ -72,16 +71,9 @@ const NavTabs = ({
   const editorKey = `${pathname}${search}`;
 
   useEffect(() => {
-    const isLoadEdit = isLoadingEditIndex || isLoadingEditNote;
     const isLoadNote = isLoadingNoteIndex || isLoadingNoteNotes;
-    setIsLoading(isLoadEdit || isLoadNote || isSavingNote);
-  }, [
-    isLoadingEditIndex,
-    isLoadingEditNote,
-    isLoadingNoteIndex,
-    isLoadingNoteNotes,
-    isSavingNote,
-  ]);
+    setIsLoading(isLoadingEditNote || isLoadNote || isSavingNote);
+  }, [isLoadingEditNote, isLoadingNoteIndex, isLoadingNoteNotes, isSavingNote]);
 
   return (
     <div className={classNames(styles.contentRoot)}>
@@ -164,9 +156,6 @@ const NavTabs = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
-  // always undefined (BACKLOG.md).
-  isLoadingEditIndex: state.editor.isLoadingIndex as boolean | undefined,
   isLoadingEditNote: state.editor.isLoadingNote,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,

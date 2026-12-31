@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The app uses `createHashRouter` instead of `HashRouter`, because react-router's `useBlocker` needs a data router. Addresses stay the same. `bundle.js` goes from 583,353 to 644,625 bytes
 
+### Removed
+
+- `isLoadingIndex` of the editor state, which was read but never existed, and the unused `GET_INDEX_*` action types
+
 ### Fixed
 
 - Going from the edit page to the create page kept the old note and its ID in the form, so saving failed. Each editor address now gets its own form, also when going from a clone to a blank note or from one note to another

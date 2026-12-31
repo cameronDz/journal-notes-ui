@@ -56,7 +56,6 @@ const EditorSectionV2 = ({
   clearEditNote,
   editNote,
   isLoadingNote,
-  isLoadingIndex,
   isNew = true,
   isSaving,
   isUserSecured,
@@ -171,9 +170,8 @@ const EditorSectionV2 = ({
   }, [cloneId, editId, isUserSecured, requestNoteGet]);
 
   useEffect(() => {
-    const isLoad = isLoadingNote || isLoadingIndex;
-    setIsProcessing(isLoad || isSaving);
-  }, [isLoadingNote, isLoadingIndex, isSaving]);
+    setIsProcessing(isLoadingNote || isSaving);
+  }, [isLoadingNote, isSaving]);
 
   useEffect(() => {
     setIsDisabled(isProcessing || !isUserSecured);
@@ -346,9 +344,6 @@ const EditorSectionV2 = ({
 const mapStateToProps = (state: RootState) => ({
   editNote: state.editor.note,
   isLoadingNote: state.editor.isLoadingNote,
-  // @ts-expect-error -- the editor state has no isLoadingIndex, so this is
-  // always undefined (BACKLOG.md).
-  isLoadingIndex: state.editor.isLoadingIndex as boolean | undefined,
   isSaving: state.editor.isSaving,
   isUserSecured: !!state.auth.token,
 });
