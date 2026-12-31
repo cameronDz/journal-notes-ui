@@ -5,6 +5,7 @@ import { useNotes } from "../notes/notesContext";
 import { useNotesActions } from "../notes/useNotesActions";
 import { baseApiConfig, baseApiUrl } from "../../libs/apiConfig";
 import { defaultEmptyObject, defaultUniqueArray } from "../../libs/defaults";
+import { isNote } from "../../libs/parseNote";
 import { addToIndex, saveNote as sendNote } from "../../libs/saveNote";
 import type { SaveRequest, SaveResult } from "../../libs/saveNote";
 
@@ -46,11 +47,11 @@ const useEditorActions = () => {
         if (signal?.aborted) {
           return;
         }
-        if (!data?.payload || typeof data.payload !== "object") {
+        const payload = data?.payload;
+        if (!isNote(payload)) {
           throw new Error("The reply has no note");
         }
-        // @ts-expect-error -- the payload isn't checked to be a note (BACKLOG.md).
-        setNote(data.payload);
+        setNote(payload);
       } catch (error) {
         if (!signal?.aborted) {
           setNote(null);

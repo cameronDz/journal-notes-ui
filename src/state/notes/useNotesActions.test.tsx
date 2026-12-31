@@ -69,6 +69,22 @@ describe("useNotesActions: fetchArticles", () => {
     expect(isLoadingNotes).toBe(false);
   });
 
+  it("skips invalid IDs and notes, and keeps the others", async () => {
+    const { load, result } = renderNotes();
+    load();
+    calls[0].reply(json(["a", null, "b"]));
+    await flush();
+    expect(result.current.index).toEqual(["a", "b"]);
+
+    const untyped = { id: "b", title: "No type" };
+    const invalid = [null, { title: "No id" }, { id: "c", journalType: "X" }];
+    calls[1].reply(json([oldNote("a"), ...invalid, untyped]));
+    await flush();
+    expect(result.current.notes).toEqual([oldNote("a"), untyped]);
+    expect(result.current.errorNotes).toBeNull();
+    expect(errorSpy).toHaveBeenCalledWith("Skipped invalid notes:", invalid);
+  });
+
   it("an aborted notes request stops, and keeps the notes", async () => {
     const { load, result } = renderNotes();
     load({ limit: true });

@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useNotes } from "./notesContext";
 import { baseApiUrl as baseUrl, partialLoadCount } from "../../libs/apiConfig";
 import { defaultUniqueArray } from "../../libs/defaults";
+import { isNote, isString } from "../../libs/parseNote";
 import type { Note } from "../../libs/types";
 
 type FetchConfig = { limit?: boolean; signal?: AbortSignal };
@@ -59,9 +60,15 @@ const useNotesActions = () => {
             }
             const data: { payload?: { list?: unknown } | null } | null =
               await response.json();
-            // @ts-expect-error -- the list isn't checked (BACKLOG.md). If it
-            // isn't iterable, the spread throws and the catch logs it.
-            notes.push(...(data?.payload?.list || []));
+            const list = data?.payload?.list || [];
+            if (!Array.isArray(list)) {
+              throw new Error("The reply has no list");
+            }
+            const invalid = list.filter((item) => !isNote(item));
+            if (invalid.length > 0) {
+              console.error("Skipped invalid notes:", invalid);
+            }
+            notes.push(...list.filter(isNote));
           } catch (error) {
             if (signal?.aborted) {
               return;
@@ -106,9 +113,10 @@ const useNotesActions = () => {
         }
         const data: { payload?: { list?: unknown } | null } | null =
           await response.json();
-        // @ts-expect-error -- the list isn't checked (BACKLOG.md).
-        // defaultUniqueArray turns anything but an array into [].
-        const index = defaultUniqueArray<string>(data?.payload?.list);
+        const list = data?.payload?.list;
+        const index = defaultUniqueArray(
+          Array.isArray(list) ? list.filter(isString) : [],
+        );
         let payload = [...index];
         if (apiConfig.limit && payload.length > partialLoadCount) {
           payload = [...payload.slice(-partialLoadCount)];

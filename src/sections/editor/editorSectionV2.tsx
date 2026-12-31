@@ -136,7 +136,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
       ? generateCloneValues(editNote as BookNote)
       : { ...editNote };
     setHasLoadedNote(true);
-    setType(editNote.journalType);
+    setType(editNote.journalType ?? journalTypes.NONE);
     // @ts-expect-error -- form values aren't checked (BACKLOG.md).
     setValues({ ...transformValuesToCurrentVersion(loadedValues) });
   }
