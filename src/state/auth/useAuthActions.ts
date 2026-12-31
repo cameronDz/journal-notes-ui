@@ -27,7 +27,11 @@ const requestToken = async (credentials: Credentials, config: RequestInit) => {
     throw new Error();
   }
   const data: { token?: unknown } | null = await response.json();
-  return defaultEmptyString(data?.token);
+  const token = defaultEmptyString(data?.token);
+  if (!token) {
+    throw new Error("The reply has no token");
+  }
+  return token;
 };
 
 const useAuthActions = () => {
@@ -55,6 +59,7 @@ const useAuthActions = () => {
 
   const fetchToken = useCallback(
     async (credentials: Credentials, config: RequestInit = {}) => {
+      clearInterval(hydrateTimer);
       setIsFetching(true);
       setToken(null);
       try {
