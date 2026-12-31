@@ -28,7 +28,8 @@ import type { SaveResult, StoredNote } from "../../libs/saveNote";
 import type { ListItem } from "../../components/inputs/listFieldV2";
 import { journalForms, journalTypes } from "../../libs/types";
 import type { BookNote, JournalType, Note } from "../../libs/types";
-import { clearNote, getNote, saveNote } from "../../state/editor/actions";
+import { useEditor } from "../../state/editor/editorContext";
+import { useEditorActions } from "../../state/editor/useEditorActions";
 import { generateTimeString } from "../../libs/time";
 import type { RootState } from "../../state/store";
 import styles from "./editorSection.module.scss";
@@ -71,17 +72,9 @@ const saveErrorText: Record<SaveError, string> = {
     "Couldn't save the note. Your text is still here, so you can try again.",
 };
 
-const EditorSectionV2 = ({
-  clearEditNote,
-  editNote,
-  isLoadingNote,
-  isNew = true,
-  isSaving,
-  isUserSecured,
-  pageTitle,
-  requestNoteGet,
-  requestNoteSave,
-}: Props) => {
+const EditorSectionV2 = ({ isNew = true, isUserSecured, pageTitle }: Props) => {
+  const { isLoadingNote, isSaving, note: editNote } = useEditor();
+  const { clearNote, getNote, saveNote } = useEditorActions();
   const navigate = useNavigate();
   // Read once: navTabs gives each address its own editor.
   const [{ cloneId, editId }] = useState(() => {
@@ -146,18 +139,18 @@ const EditorSectionV2 = ({
 
   useEffect(() => {
     if (editNote) {
-      clearEditNote();
+      clearNote();
     }
-  }, [clearEditNote, editNote]);
+  }, [clearNote, editNote]);
 
   useEffect(() => {
     const id = editId || cloneId;
     if (isUserSecured && !!id && !hasLoadedNote) {
       abortCtrlNoteGetRef.current?.abort();
       abortCtrlNoteGetRef.current = new AbortController();
-      requestNoteGet(id, { signal: abortCtrlNoteGetRef.current.signal });
+      getNote(id, { signal: abortCtrlNoteGetRef.current.signal });
     }
-  }, [cloneId, editId, hasLoadedNote, isUserSecured, requestNoteGet]);
+  }, [cloneId, editId, getNote, hasLoadedNote, isUserSecured]);
 
   const isDisabled = isLoadingNote || isSaving || !isUserSecured;
 
@@ -189,7 +182,7 @@ const EditorSectionV2 = ({
     abortCtrlNoteSaveRef.current?.abort();
     abortCtrlNoteSaveRef.current = new AbortController();
     const { signal } = abortCtrlNoteSaveRef.current;
-    const { status } = await requestNoteSave({
+    const { status } = await saveNote({
       isNew,
       note,
       signal,
@@ -317,16 +310,8 @@ const EditorSectionV2 = ({
 };
 
 const mapStateToProps = (state: RootState) => ({
-  editNote: state.editor.note,
-  isLoadingNote: state.editor.isLoadingNote,
-  isSaving: state.editor.isSaving,
   isUserSecured: !!state.auth.token,
 });
-const mapDispatchToProps = {
-  clearEditNote: clearNote,
-  requestNoteGet: getNote,
-  requestNoteSave: saveNote,
-};
-const connector = connect(mapStateToProps, mapDispatchToProps);
+const connector = connect(mapStateToProps, {});
 export type { Props };
 export default connector(EditorSectionV2);

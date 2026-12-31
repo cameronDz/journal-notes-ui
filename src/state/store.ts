@@ -6,11 +6,10 @@ import { thunk } from "redux-thunk";
 import type { ThunkAction, ThunkDispatch } from "redux-thunk";
 import rootReducer from "./rootReducer";
 import type { AuthAction } from "./auth/types";
-import type { EditorAction } from "./editor/types";
 import type { NotesAction } from "./notes/types";
 
 type RootState = ReturnType<typeof rootReducer>;
-type AppAction = AuthAction | EditorAction | NotesAction;
+type AppAction = AuthAction | NotesAction;
 type AppDispatch = ThunkDispatch<RootState, undefined, AppAction>;
 type AppThunk<R = void> = ThunkAction<R, RootState, undefined, AppAction>;
 
