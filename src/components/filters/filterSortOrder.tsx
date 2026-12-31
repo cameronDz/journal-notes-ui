@@ -31,8 +31,13 @@ const FilterSortOrder = ({
   orderType = "title",
 }: Props) => {
   const getDisplayLabel = (type: string, checked: boolean) => {
-    const title = checked ? sortText.ascend : sortText.descend;
-    return orderType === type ? title : "";
+    if (orderType !== type) {
+      return "";
+    }
+    if (type === "title") {
+      return checked ? sortText.aToZ : sortText.zToA;
+    }
+    return checked ? sortText.newestFirst : sortText.oldestFirst;
   };
 
   const getSwitch = (keyName = "", checkName = "", checkValue = false) => {

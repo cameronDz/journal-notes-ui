@@ -6,6 +6,16 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 - **Bugs found but not fixed go here**, under their area: where it is, what goes wrong, and when it was found. A refactor or conversion never fixes a bug on the side: a PR that only restructures code must not change behaviour.
 - **Until a bug is fixed, the code is marked** with `// @ts-expect-error -- <reason>` (the reason ends with `(BACKLOG.md)`), or typed as it behaves.
 
+## Next up
+
+In this order. The details are in the sections below.
+
+1. An index update that fails after leaving the editor isn't reported.
+2. `bookSection`'s misc button never shows: remove it.
+3. Type cleanups, in one PR: `journalForms[journalTypes.NONE]`, `sortByCreatedDate`'s `""` default, and `Array.isArray` on `readonly` arrays.
+4. Remove Redux and move state management to React context.
+5. Explore the UI with Playwright.
+
 ## Bugs
 
 ### Libraries (`src/libs/`)
@@ -23,7 +33,6 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 - **`bookSection`'s misc button never shows** (`sections/books/bookSection.tsx`). `isButtonMisc` needs `data.bookId !== meta[bookId].bookId`, but every entry under a book has that `bookId`, and `updatedNotesKeys` is never filled. Found in E1, by reading, not by tsc.
 - **Form values aren't checked** (`libs/generateFormValues.ts`, `sections/editor/`). The editor's values are a `Record<string, unknown>` built from the form schema, and are trusted to make a `Note`. The places where they are used as one are marked with `@ts-expect-error`: the clone's values, the saved note (`handleUploadClick`) and the card previews; and the values `inputContainerV2` passes to its fields (D2). Found in E2.
-- **The sort switch's labels are wrong** (`libs/text.ts`, `components/filters/filterSortOrder.tsx`). For the two dates, "Ascending" shows the newest note first, which is descending. "Desending" is misspelled. Found 2026-12-31.
 
 ### Type checking
 
@@ -31,7 +40,7 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 ## Features and improvements
 
-- [ ] **Explore the UI with Playwright** and suggest improvements. Best after the visible bugs above are fixed.
+- [ ] **Explore the UI with Playwright** and suggest improvements. Do it after the move from Redux to React context.
 - [ ] **Cards support every journal type.** From the README's TODO list ("Upgrade cards to support multiple types").
 - [ ] **Move the journal types and form schema to the storage API**, so forms can change without a release. From the README's TODO list.
 
