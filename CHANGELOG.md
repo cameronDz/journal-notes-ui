@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.6 2026-12-31]
+
+### Added
+
+- `BACKLOG.md`: two bugs in refreshing the token, and an item to move the note-loading state into the editor page
+
+### Changed
+
+- The sign-in state moves from Redux to a React context (`AuthProvider`, `useAuth`, `useAuthActions`), with no change in behaviour. `bundle.js` goes from 650,355 to 638,078 bytes
+
+### Removed
+
+- Redux: the store, and the `redux`, `react-redux` and `redux-thunk` packages. All shared state is now in React context. This completes the plan, so it is deleted
+
 ## [4.5.5 2026-12-31]
 
 ### Added

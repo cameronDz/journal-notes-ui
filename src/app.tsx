@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Provider } from "react-redux";
 import { createHashRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
+import { AuthProvider } from "./state/auth/authContext";
 import { EditorProvider } from "./state/editor/editorContext";
 import { NotesProvider } from "./state/notes/notesContext";
-import { configureStore } from "./state/store";
 import {
   authApiBaseUrl,
   authApiEndpointLiveness,
@@ -37,7 +36,7 @@ const App = () => {
     return () => clearInterval(timer);
   }, []);
   return (
-    <Provider store={configureStore()}>
+    <AuthProvider>
       <NotesProvider>
         <EditorProvider>
           <StyledEngineProvider injectFirst>
@@ -47,7 +46,7 @@ const App = () => {
           </StyledEngineProvider>
         </EditorProvider>
       </NotesProvider>
-    </Provider>
+    </AuthProvider>
   );
 };
 

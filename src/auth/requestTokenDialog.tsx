@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { connect } from "react-redux";
-import type { ConnectedProps } from "react-redux";
 import {
   Alert,
   Button,
@@ -12,36 +10,22 @@ import {
   DialogTitle,
   TextField,
 } from "@mui/material";
-import {
-  clearError,
-  clearToken,
-  fetchToken,
-  livenessCheck,
-} from "../state/auth/actions";
-import type { RootState } from "../state/store";
+import { useAuth } from "../state/auth/authContext";
+import { useAuthActions } from "../state/auth/useAuthActions";
 import { handleFunction } from "../libs/eventUtil";
 import { authText } from "../libs/text";
 import styles from "./requestTokenDialog.module.scss";
 
 let abortCtrlPostCredentials: AbortController | null = null;
 const title = "Sign in with credentials";
-type OwnProps = {
+type Props = {
   isOpen: boolean;
   onClose?: () => void;
 };
-type Props = ConnectedProps<typeof connector> & OwnProps;
-const RequestTokenDialog = ({
-  clearTokenError,
-  clearTokenUser,
-  error,
-  fetchUserToken,
-  isAuthLive,
-  isOpen,
-  isProcessingRequest,
-  livenessTokenCheck,
-  onClose,
-  token,
-}: Props) => {
+const RequestTokenDialog = ({ isOpen, onClose }: Props) => {
+  const { error, isFetching, isLive, token } = useAuth();
+  const { clearError, clearToken, fetchToken, livenessCheck } =
+    useAuthActions();
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
 
@@ -59,26 +43,26 @@ const RequestTokenDialog = ({
   }
 
   useEffect(() => {
-    if (isOpen && !isAuthLive) {
-      livenessTokenCheck();
+    if (isOpen && !isLive) {
+      livenessCheck();
     }
-  }, [isAuthLive, isOpen, livenessTokenCheck]);
+  }, [isLive, isOpen, livenessCheck]);
 
   const handleActionClick = () => {
     if (token) {
-      clearTokenUser();
+      clearToken();
     } else {
       abortCtrlPostCredentials?.abort();
       abortCtrlPostCredentials = new AbortController();
       const config = { signal: abortCtrlPostCredentials.signal };
       const credentials = { username, password };
-      fetchUserToken(credentials, config);
+      fetchToken(credentials, config);
     }
   };
 
   const handleClose = () => {
-    if (!isProcessingRequest) {
-      clearTokenError();
+    if (!isFetching) {
+      clearError();
       setPassword("");
       setUsername("");
       handleFunction(onClose);
@@ -97,17 +81,15 @@ const RequestTokenDialog = ({
         <DialogTitle>{title}</DialogTitle>
         <DialogContent>
           <div className={styles.dialogContentContainer}>
-            {isProcessingRequest && (
+            {isFetching && (
               <CircularProgress className={styles.progress} size={80} />
             )}
-            {!isProcessingRequest && (
-              <Alert severity={status}>{authText[status]}</Alert>
-            )}
+            {!isFetching && <Alert severity={status}>{authText[status]}</Alert>}
           </div>
 
           <TextField
             autoFocus
-            disabled={isProcessingRequest || !!token}
+            disabled={isFetching || !!token}
             fullWidth={true}
             id="username"
             label="Username"
@@ -119,7 +101,7 @@ const RequestTokenDialog = ({
             variant="standard"
           />
           <TextField
-            disabled={isProcessingRequest || !!token}
+            disabled={isFetching || !!token}
             fullWidth={true}
             id="password"
             label="Password"
@@ -133,7 +115,7 @@ const RequestTokenDialog = ({
         </DialogContent>
         <DialogActions>
           <Button
-            disabled={isProcessingRequest}
+            disabled={isFetching}
             onClick={handleClose}
             title={token ? "Close" : "Cancel"}
           >
@@ -141,7 +123,7 @@ const RequestTokenDialog = ({
           </Button>
           {token ? (
             <Button
-              disabled={isProcessingRequest}
+              disabled={isFetching}
               onClick={handleActionClick}
               title="clear"
             >
@@ -149,7 +131,7 @@ const RequestTokenDialog = ({
             </Button>
           ) : (
             <Button
-              disabled={isProcessingRequest || !username || !password}
+              disabled={isFetching || !username || !password}
               onClick={handleActionClick}
               title="sign in"
             >
@@ -162,18 +144,5 @@ const RequestTokenDialog = ({
   );
 };
 
-const mapStateToProps = (state: RootState) => ({
-  error: state.auth.error,
-  isAuthLive: state.auth.isLive,
-  isProcessingRequest: state.auth.isFetching,
-  token: state.auth.token,
-});
-const mapDispatchToProps = {
-  clearTokenError: clearError,
-  clearTokenUser: clearToken,
-  fetchUserToken: fetchToken,
-  livenessTokenCheck: livenessCheck,
-};
-const connector = connect(mapStateToProps, mapDispatchToProps);
 export type { Props };
-export default connector(RequestTokenDialog);
+export default RequestTokenDialog;

@@ -1,10 +1,9 @@
 import { useEffect } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import type { Note } from "../../libs/types";
+import { AuthProvider } from "../../state/auth/authContext";
 import { NotesProvider, useNotes } from "../../state/notes/notesContext";
-import { configureStore } from "../../state/store";
 import DisplayAllSection from "./displayAllSection";
 
 const notes: Note[] = [
@@ -40,14 +39,14 @@ describe("the sort order on the search page", () => {
     ["Title", "A to Z", "Z to A", ["Note A", "Note B"]],
   ])("%s: the label matches the order", (type, on, off, titles) => {
     render(
-      <Provider store={configureStore()}>
+      <AuthProvider>
         <NotesProvider>
           <LoadNotes />
           <MemoryRouter>
             <DisplayAllSection pageName="search" />
           </MemoryRouter>
         </NotesProvider>
-      </Provider>,
+      </AuthProvider>,
     );
 
     fireEvent.click(screen.getByLabelText(type));

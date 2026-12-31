@@ -1,6 +1,4 @@
 import { Fragment, useMemo, useState } from "react";
-import { connect } from "react-redux";
-import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
 import classNames from "classnames";
 import { FormControlLabel, Switch } from "@mui/material";
@@ -9,8 +7,8 @@ import { BookCard, BookTitleSection } from "../../components/displays/book";
 import { NavIcon } from "../../components/navbar";
 import { sortByCreatedDate as sortFunc } from "../../libs/sorts";
 import type { BookNote, Note } from "../../libs/types";
+import { useAuth } from "../../state/auth/authContext";
 import { useNotes } from "../../state/notes/notesContext";
-import type { RootState } from "../../state/store";
 import DownArrow from "@mui/icons-material/ArrowDropDown";
 import UpArrow from "@mui/icons-material/ArrowDropUp";
 import styles from "./bookSection.module.scss";
@@ -26,9 +24,9 @@ type BookMeta = Pick<
   | "publisher"
   | "title"
 > & { entryIds: string[]; id: string };
-type OwnProps = { pageTitle?: string };
-type Props = ConnectedProps<typeof connector> & OwnProps;
-const BookSection = ({ isUserSecured = false, pageTitle = "" }: Props) => {
+type Props = { pageTitle?: string };
+const BookSection = ({ pageTitle = "" }: Props) => {
+  const isUserSecured = !!useAuth().token;
   const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
   const [expandEntry, setExpandEntry] = useState<Record<string, boolean>>({});
@@ -200,10 +198,5 @@ const BookSection = ({ isUserSecured = false, pageTitle = "" }: Props) => {
   );
 };
 
-const mapStateToProps = (state: RootState) => ({
-  isUserSecured: !!state.auth.token,
-});
-const mapDispatchToProps = {};
-const connector = connect(mapStateToProps, mapDispatchToProps);
 export type { Props };
-export default connector(BookSection);
+export default BookSection;

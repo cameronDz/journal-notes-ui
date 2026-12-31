@@ -1,8 +1,7 @@
 import { useCallback } from "react";
-import { useStore } from "react-redux";
 import { useEditor } from "./editorContext";
+import { useAuth } from "../auth/authContext";
 import { useNotes } from "../notes/notesContext";
-import type { RootState } from "../store";
 import { baseApiConfig, baseApiUrl } from "../../libs/apiConfig";
 import { defaultEmptyObject, defaultUniqueArray } from "../../libs/defaults";
 import { addToIndex, saveNote as sendNote } from "../../libs/saveNote";
@@ -25,7 +24,7 @@ const useEditorActions = () => {
     unlistedNotes,
   } = useEditor();
   const { setIndex, setNotes } = useNotes();
-  const store = useStore<RootState>();
+  const { token } = useAuth();
 
   const clearNote = useCallback(() => setNote(null), [setNote]);
 
@@ -60,7 +59,6 @@ const useEditorActions = () => {
     async (request: Omit<SaveRequest, "token">): Promise<SaveResult> => {
       setIsSaving(true);
       try {
-        const { token } = store.getState().auth;
         const result = await sendNote({ ...request, token: token || "" });
         if (result.status === "saved" || result.status === "indexFailed") {
           setNotes((prev) =>
@@ -79,7 +77,7 @@ const useEditorActions = () => {
         setIsSaving(false);
       }
     },
-    [setIndex, setIsSaving, setNotes, setUnlistedNotes, store],
+    [setIndex, setIsSaving, setNotes, setUnlistedNotes, token],
   );
 
   const clearUnlistedNotes = useCallback(
@@ -91,7 +89,6 @@ const useEditorActions = () => {
     // Each index update replaces the whole index, so this also blocks saving.
     setIsSaving(true);
     try {
-      const { token } = store.getState().auth;
       const ids = unlistedNotes.map(({ id }) => id);
       setIndex(defaultUniqueArray(await addToIndex(ids, token || "")));
       clearUnlistedNotes();
@@ -100,7 +97,7 @@ const useEditorActions = () => {
     } finally {
       setIsSaving(false);
     }
-  }, [clearUnlistedNotes, setIndex, setIsSaving, store, unlistedNotes]);
+  }, [clearUnlistedNotes, setIndex, setIsSaving, token, unlistedNotes]);
 
   return {
     clearNote,

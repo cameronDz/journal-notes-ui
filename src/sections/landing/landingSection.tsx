@@ -1,6 +1,4 @@
 import { Fragment } from "react";
-import { connect } from "react-redux";
-import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
 import classNames from "classnames";
 import { ArticleCard } from "../../components/displays/article";
@@ -9,13 +7,13 @@ import RouteTitle from "../../components/routeTitle";
 import { latestArticle } from "../../libs/latestArticle";
 import { landingText } from "../../libs/text";
 import { journalTypes } from "../../libs/types";
+import { useAuth } from "../../state/auth/authContext";
 import { useNotes } from "../../state/notes/notesContext";
-import type { RootState } from "../../state/store";
 import styles from "./landingSection.module.scss";
 
-type OwnProps = { title?: string };
-type Props = ConnectedProps<typeof connector> & OwnProps;
-const LandingSection = ({ isUserSecured = false, title = "" }: Props) => {
+type Props = { title?: string };
+const LandingSection = ({ title = "" }: Props) => {
+  const isUserSecured = !!useAuth().token;
   const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
   const isLoading = isLoadingIndex || isLoadingNotes;
@@ -64,9 +62,5 @@ const LandingSection = ({ isUserSecured = false, title = "" }: Props) => {
   );
 };
 
-const mapStateToProps = (state: RootState) => ({
-  isUserSecured: !!state.auth.token,
-});
-const connector = connect(mapStateToProps, {});
 export type { Props };
-export default connector(LandingSection);
+export default LandingSection;

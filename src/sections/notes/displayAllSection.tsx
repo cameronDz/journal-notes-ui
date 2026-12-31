@@ -1,7 +1,5 @@
 import { useMemo, useState, Fragment } from "react";
 import type { ChangeEvent } from "react";
-import { connect } from "react-redux";
-import type { ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
 import { Grid } from "@mui/material";
 
@@ -14,8 +12,8 @@ import { journalTypes } from "../../libs/types";
 import type { Note } from "../../libs/types";
 import * as _sorts from "../../libs/sorts";
 import type { SortableNote } from "../../libs/sorts";
+import { useAuth } from "../../state/auth/authContext";
 import { useNotes } from "../../state/notes/notesContext";
-import type { RootState } from "../../state/store";
 import styles from "./displayAllSection.module.scss";
 
 type SortFunction = (a: SortableNote, b: SortableNote) => number;
@@ -26,13 +24,9 @@ const orderTypes = {
   title: "title",
 };
 
-type OwnProps = { pageName?: string; title?: string };
-type Props = ConnectedProps<typeof connector> & OwnProps;
-const DisplayAllSection = ({
-  isUserSecured = false,
-  pageName = "",
-  title = "",
-}: Props) => {
+type Props = { pageName?: string; title?: string };
+const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
+  const isUserSecured = !!useAuth().token;
   const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
 
@@ -260,10 +254,5 @@ const DisplayAllSection = ({
   );
 };
 
-const mapStateToProps = (state: RootState) => ({
-  isUserSecured: !!state.auth.token,
-});
-const mapDispatchToProps = {};
-const connector = connect(mapStateToProps, mapDispatchToProps);
 export type { Props };
-export default connector(DisplayAllSection);
+export default DisplayAllSection;
