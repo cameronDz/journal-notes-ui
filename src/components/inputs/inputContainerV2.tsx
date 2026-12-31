@@ -51,8 +51,7 @@ const InputContainerV2 = ({
           name={name}
           onUpdate={(update) => handleFunction(onUpdate, update)}
           options={options}
-          // @ts-expect-error -- a simple field's value is a string
-          value={value}
+          value={typeof value === "string" ? value : ""}
         />
       )}
       {listFields.indexOf(type) > -1 && (

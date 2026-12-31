@@ -22,11 +22,12 @@ import { downloadJson } from "../../libs/download";
 import { generateFormValues } from "../../libs/generateFormValues";
 import type { FormValues } from "../../libs/generateFormValues";
 import { transformValuesToCurrentVersion } from "../../libs/transformer";
+import { isNote } from "../../libs/parseNote";
 import { isSameNote } from "../../libs/saveNote";
 import type { SaveResult, StoredNote } from "../../libs/saveNote";
 import type { ListItem } from "../../components/inputs/listFieldV2";
 import { journalForms, journalTypes } from "../../libs/types";
-import type { BookNote, JournalType, Note } from "../../libs/types";
+import type { BookNote, JournalType } from "../../libs/types";
 import { useAuth } from "../../state/auth/authContext";
 import { useEditor } from "../../state/editor/editorContext";
 import { useEditorActions } from "../../state/editor/useEditorActions";
@@ -132,13 +133,16 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   // Loads the note only once: signing in again, for example to retry a failed
   // save, must not replace the user's text.
   if (!!editNote && typeof editNote === "object" && !hasLoadedNote) {
-    const loadedValues = cloneId
+    const loadedValues: FormValues = cloneId
       ? generateCloneValues(editNote as BookNote)
       : { ...editNote };
     setHasLoadedNote(true);
     setType(editNote.journalType ?? journalTypes.NONE);
-    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-    setValues({ ...transformValuesToCurrentVersion(loadedValues) });
+    setValues(
+      isNote(loadedValues)
+        ? { ...transformValuesToCurrentVersion(loadedValues) }
+        : loadedValues,
+    );
   }
 
   useEffect(() => {
@@ -184,10 +188,14 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   };
 
   const handleUploadClick = async () => {
-    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-    const note: Note = generateCardPayload();
+    const note = generateCardPayload();
+    if (!isNote(note)) {
+      downloadJson(note, "data");
+      setSaveError("noteFailed");
+      return;
+    }
     if (!isSameNote(note, storedNote)) {
-      downloadJson(note, note.id || "data");
+      downloadJson(note, note.id);
     }
     setSaveError(null);
     abortCtrlNoteSaveRef.current?.abort();
@@ -235,6 +243,12 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
     setValues(generateFormValues(getInputs(newType), remaining));
   };
 
+  const previewNote = generateCardPayload();
+  const hasPreview =
+    isNote(previewNote) &&
+    (previewNote.journalType === journalTypes.ARTICLE ||
+      previewNote.journalType === journalTypes.BOOK);
+
   return (
     <Fragment>
       <UnsavedChangesDialog
@@ -268,7 +282,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         onUpdate={handleUpdate}
       />
       <Grid container spacing={0}>
-        {(type === journalTypes.ARTICLE || type === journalTypes.BOOK) && (
+        {hasPreview && (
           <Grid size={12}>
             <div style={{ fontSize: "20px", marginBottom: "12px" }}>
               Card Preview
@@ -278,21 +292,11 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
                 sm: 12,
               }}
             >
-              {type === journalTypes.ARTICLE && (
-                <ArticleCard
-                  // @ts-expect-error -- form values aren't checked
-                  // (BACKLOG.md).
-                  articleData={generateCardPayload()}
-                  show={true}
-                />
+              {previewNote.journalType === journalTypes.ARTICLE && (
+                <ArticleCard articleData={previewNote} show={true} />
               )}
-              {type === journalTypes.BOOK && (
-                <BookCard
-                  // @ts-expect-error -- form values aren't checked
-                  // (BACKLOG.md).
-                  noteData={generateCardPayload()}
-                  show={true}
-                />
+              {previewNote.journalType === journalTypes.BOOK && (
+                <BookCard noteData={previewNote} show={true} />
               )}
             </Grid>
           </Grid>
