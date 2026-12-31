@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.2 2026-12-31]
+
+### Added
+
+- `BACKLOG.md`: simplify the `test` command
+
+### Changed
+
+- The test helper `writes` is renamed `writeRequests`: it lists the requests sent and doesn't write anything
+
 ## [4.4.1 2026-12-31]
 
 Fixes how the editor saves notes.

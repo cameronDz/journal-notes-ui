@@ -14,7 +14,7 @@ import {
   titleField,
   typeTitle,
   writePaths,
-  writes,
+  writeRequests,
 } from "../../testUtils/editorApp";
 
 describe("# Editor: saving an edited note, and leaving", () => {
@@ -27,7 +27,7 @@ describe("# Editor: saving an edited note, and leaving", () => {
     typeTitle("Edited title");
     await save();
 
-    await waitFor(() => expect(writes()).toHaveLength(1));
+    await waitFor(() => expect(writeRequests()).toHaveLength(1));
     expect(saveButton()).toBeDisabled();
     expect(titleField()).toHaveValue("Edited title");
     expect(window.location.hash).toBe("#/edit-v2?id=old-note");
@@ -70,7 +70,7 @@ describe("# Editor: saving an edited note, and leaving", () => {
     await openEditor("#/create-v2");
     typeTitle("New title");
     await save();
-    await waitFor(() => expect(writes()).toHaveLength(2));
+    await waitFor(() => expect(writeRequests()).toHaveLength(2));
 
     clickNav("view");
     await screen.findByText(/Old title/);

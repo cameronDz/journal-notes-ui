@@ -85,12 +85,13 @@ const hold = () => {
 };
 
 // The requests that write a note or the index, in order.
-const writes = () =>
+const writeRequests = () =>
   api.calls.filter(({ method, path }) => {
     return method === "PUT" || path.startsWith("/upload/");
   });
-const writePaths = () => writes().map((call) => `${call.method} ${call.path}`);
-const lastWrite = () => writes()[writes().length - 1];
+const writePaths = () =>
+  writeRequests().map((call) => `${call.method} ${call.path}`);
+const lastWrite = () => writeRequests()[writeRequests().length - 1];
 
 const saveButton = () => screen.getByTitle("Save note");
 const titleField = () => screen.getByLabelText("Title");
@@ -167,5 +168,5 @@ export {
   titleField,
   typeTitle,
   writePaths,
-  writes,
+  writeRequests,
 };
