@@ -8,6 +8,9 @@ type EditorState = {
   isLoadingNote: boolean;
   isSaving: boolean;
   note: Note | null;
+  // Stored, but missing from the index: its update failed after the user left
+  // the editor.
+  unlistedNotes: Note[];
 };
 
 const initialState: EditorState = {
@@ -15,6 +18,7 @@ const initialState: EditorState = {
   isLoadingNote: false,
   isSaving: false,
   note: null,
+  unlistedNotes: [],
 };
 
 // @ts-expect-error -- the {} fallback for a null state gives newState a partial
@@ -57,6 +61,15 @@ const reducer: Reducer<EditorState, EditorAction> = (
     case types.SAVE_NOTE_COMPLETED:
       newState = { ...(state ? state : {}) };
       newState.isSaving = false;
+      break;
+
+    case types.ADD_UNLISTED_NOTE:
+      newState = { ...(state ? state : {}) };
+      newState.unlistedNotes = [...state.unlistedNotes, action.note];
+      break;
+    case types.CLEAR_UNLISTED_NOTES:
+      newState = { ...(state ? state : {}) };
+      newState.unlistedNotes = [];
       break;
 
     default:

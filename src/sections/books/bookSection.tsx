@@ -38,7 +38,6 @@ const BookSection = ({
   const [prevNotes, setPrevNotes] = useState(notes);
   const [showEntry, setShowEntry] = useState(true);
   const [showResources, setShowResources] = useState(false);
-  const updatedNotesKeys: Record<string, boolean> = {};
 
   if (notes !== prevNotes) {
     setPrevNotes(notes);
@@ -186,11 +185,6 @@ const BookSection = ({
                   <Fragment key={id}>
                     <BookCard
                       hasBorder={true}
-                      isButtonMisc={
-                        !updatedNotesKeys[id] &&
-                        isUserSecured &&
-                        data.bookId !== meta[bookId].bookId
-                      }
                       isChild={isChild}
                       isClonableV2={isUserSecured}
                       isEditableV2={isUserSecured}

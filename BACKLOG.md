@@ -10,33 +10,22 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 In this order. The details are in the sections below.
 
-1. An index update that fails after leaving the editor isn't reported.
-2. `bookSection`'s misc button never shows: remove it.
-3. Type cleanups, in one PR: `journalForms[journalTypes.NONE]`, `sortByCreatedDate`'s `""` default, and `Array.isArray` on `readonly` arrays.
-4. Remove Redux and move state management to React context.
-5. Explore the UI with Playwright.
+1. Remove Redux and move state management to React context.
+2. Explore the UI with Playwright.
 
 ## Bugs
 
 ### Libraries (`src/libs/`)
 
-- **`journalForms[journalTypes.NONE]` is `undefined`** (`libs/types.ts`). `journalTypes.NONE` is `""`, but the matching form's key is `NONE`. The editor reads it with `?.`. Indexing `journalForms` with a `JournalType` is a type error until it is narrowed to a `NoteJournalType`, so the editor's `journalForms?.[type]` is marked with `@ts-expect-error` (E2). Found in T-B.
 - **Old video game notes are stored as articles.** Until 4.3.2 the VIDEO_GAME form saved its notes with `journalType: "ARTICLE"`, and those notes stay that way. Decide whether to find and correct them in storage; they can be recognised by fields only that form has (`system`, `playedDate`, `plotSynopsis`). Found in T-B.
-- **`sortByCreatedDate` uses `""` for missing notes** (`libs/sorts.ts`). It works (`"".createdDate` is `undefined`) but doesn't fit the type. Found in T-B.
 
 ### Redux state (`src/state/`)
 
-- **An index update that fails after leaving the editor isn't reported** (`libs/saveNote.ts`, `sections/editor/editorSectionV2.tsx`). Leaving during the upload cancels it, but once a new note is stored its index update continues in the background. If that fails, the note is stored but not listed, and nothing says so. The downloaded JSON copy has its ID. Found 2026-12-31.
-- **Data from the storage API isn't checked.** Notes and note IDs are trusted to have the right shape, though stored notes keep the shape of the `_version` they were saved with. The three places where they enter typed state (`getNote`'s note in `state/editor/actions.ts`, and `fetchArticles`' index and `fetchEntireListPayload`'s list in `state/notes/actions.ts`) are marked with `@ts-expect-error`. Found in T-C.
+- **Data from the storage API isn't checked.** Notes and note IDs are trusted to have the right shape, though stored notes keep the shape of the `_version` they were saved with. The four places where they enter typed code (`getNote`'s note in `state/editor/actions.ts`, `fetchArticles`' index and `fetchEntireListPayload`'s list in `state/notes/actions.ts`, and `addToIndex`'s list in `libs/saveNote.ts`) are marked with `@ts-expect-error`. Found in T-C.
 
 ### Pages (`src/auth/`, `src/sections/`)
 
-- **`bookSection`'s misc button never shows** (`sections/books/bookSection.tsx`). `isButtonMisc` needs `data.bookId !== meta[bookId].bookId`, but every entry under a book has that `bookId`, and `updatedNotesKeys` is never filled. Found in E1, by reading, not by tsc.
 - **Form values aren't checked** (`libs/generateFormValues.ts`, `sections/editor/`). The editor's values are a `Record<string, unknown>` built from the form schema, and are trusted to make a `Note`. The places where they are used as one are marked with `@ts-expect-error`: the clone's values, the saved note (`handleUploadClick`) and the card previews; and the values `inputContainerV2` passes to its fields (D2). Found in E2.
-
-### Type checking
-
-- **`Array.isArray` turns `readonly` arrays into `any[]`** (TypeScript issue #17002). TypeScript declares `Array.isArray(arg: any): arg is any[]`, so narrowing a `readonly T[] | null` gives `any[]`, and a callback over it gets `any` with no error. This is a type gap, not a runtime bug. The editor form annotates the `map` callback's parameter (`journalFormV2`: `(input: FormInput, index) => ...`); `ListBulletpoints`' `points.map` callback still gets `any`. `tagsDisplay`, `generateFormValues` and `generateTagList` narrow `readonly` arrays too, but read only `.length`. The likely fix: a type-only global overload in a `.d.ts` (`interface ArrayConstructor { isArray(arg: unknown): arg is readonly unknown[]; }`), then removing the per-site annotations. Found in E2.
 
 ## Features and improvements
 

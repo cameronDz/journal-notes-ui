@@ -1,7 +1,13 @@
-import { journalForms } from "./types";
+import { journalForms, journalTypes } from "./types";
 
 describe("journalForms tests", () => {
-  const forms = Object.entries(journalForms).filter(([key]) => key !== "NONE");
+  const forms = Object.entries(journalForms).filter(([key]) => !!key);
+
+  it("every journal type has a form", () => {
+    expect(Object.keys(journalForms).sort()).toEqual(
+      Object.values(journalTypes).sort(),
+    );
+  });
 
   it.each(forms)("%s notes are saved with their own type", (key, form) => {
     const input = form.inputs?.find(({ name }) => name === "journalType");

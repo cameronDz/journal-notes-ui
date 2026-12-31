@@ -41,7 +41,7 @@ const send = async (path: string, config: RequestInit, token = "") => {
 
 // The update replaces the whole stored index, so it is built from a list fetched
 // just before it, never from one that failed to load or may be out of date.
-const addToIndex = async (id: string, token: string) => {
+const addToIndex = async (ids: string[], token: string) => {
   const response = await send("/object/index", {
     cache: "no-store",
     method: "GET",
@@ -52,7 +52,8 @@ const addToIndex = async (id: string, token: string) => {
   if (!Array.isArray(list)) {
     throw new Error("The index has no list");
   }
-  const index: string[] = [...new Set([...list, id])];
+  // @ts-expect-error -- the list's items aren't checked (BACKLOG.md).
+  const index: string[] = [...new Set([...list, ...ids])];
   const body = JSON.stringify({ list: index });
   await send("/update/index", { body, method: "PUT" }, token);
   return index;
@@ -84,11 +85,11 @@ const saveNote = async ({
     return { status: "saved" };
   }
   try {
-    return { status: "saved", index: await addToIndex(note.id, token) };
+    return { status: "saved", index: await addToIndex([note.id], token) };
   } catch {
     return { status: "indexFailed" };
   }
 };
 
-export { isSameNote, saveNote };
+export { addToIndex, isSameNote, saveNote };
 export type { SaveRequest, SaveResult, StoredNote };

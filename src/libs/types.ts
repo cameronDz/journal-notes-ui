@@ -82,10 +82,11 @@ type JournalForm = {
   name: string;
 };
 
-type JournalForms = { NONE: { inputs?: undefined; name?: undefined } } & Record<
-  NoteJournalType,
-  JournalForm
->;
+type JournalForms = Record<
+  typeof journalTypes.NONE,
+  { inputs?: undefined; name?: undefined }
+> &
+  Record<NoteJournalType, JournalForm>;
 
 // Notes come from the API unchecked, in the shape of the `_version` they were
 // saved with, so any field but `id` and `journalType` may be missing.
@@ -283,7 +284,7 @@ const defaultInputs: FormInput[] = [
 ];
 
 const journalForms: JournalForms = {
-  NONE: {},
+  [journalTypes.NONE]: {},
   ARTICLE: {
     inputs: [
       {
