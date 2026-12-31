@@ -10,10 +10,8 @@ import { NavIcon } from "../../components/navbar";
 import { sortByCreatedDate as sortFunc } from "../../libs/sorts";
 import type { BookNote, Note } from "../../libs/types";
 import type { RootState } from "../../state/store";
-import {
-  ArrowDropDown as DownArrow,
-  ArrowDropUp as UpArrow,
-} from "@mui/icons-material";
+import DownArrow from "@mui/icons-material/ArrowDropDown";
+import UpArrow from "@mui/icons-material/ArrowDropUp";
 import styles from "./bookSection.module.scss";
 
 type BookMeta = Pick<

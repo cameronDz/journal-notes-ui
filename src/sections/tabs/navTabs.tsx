@@ -63,23 +63,20 @@ const NavTabs = ({
   isLoadingEditNote = false,
   isLoadingNoteIndex = false,
   isLoadingNoteNotes = false,
-  isProcessingEditIndex = false,
-  isProcessingEditNote = false,
+  isSavingNote = false,
 }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const isLoadEdit = isLoadingEditIndex || isLoadingEditNote;
     const isLoadNote = isLoadingNoteIndex || isLoadingNoteNotes;
-    const isProcEdit = isProcessingEditIndex || isProcessingEditNote;
-    setIsLoading(isLoadEdit || isLoadNote || isProcEdit);
+    setIsLoading(isLoadEdit || isLoadNote || isSavingNote);
   }, [
     isLoadingEditIndex,
     isLoadingEditNote,
     isLoadingNoteIndex,
     isLoadingNoteNotes,
-    isProcessingEditIndex,
-    isProcessingEditNote,
+    isSavingNote,
   ]);
 
   return (
@@ -161,8 +158,7 @@ const mapStateToProps = (state: RootState) => ({
   isLoadingEditNote: state.editor.isLoadingNote,
   isLoadingNoteIndex: state.notes.isLoadingIndex,
   isLoadingNoteNotes: state.notes.isLoadingNotes,
-  isProcessingEditIndex: state.editor.isProcessingIndex,
-  isProcessingEditNote: state.editor.isProcessingNote,
+  isSavingNote: state.editor.isSaving,
 });
 const connector = connect(mapStateToProps);
 export type { Props };

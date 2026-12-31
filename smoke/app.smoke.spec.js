@@ -198,6 +198,27 @@ test.describe("# Production bundle smoke tests", () => {
     await expect(page.getByText("Note Review Creator (V2)")).toBeVisible();
   });
 
+  test("## a failed save shows an error and keeps the text", async ({
+    page,
+  }) => {
+    await page.route(/\/upload\//, (route) => route.fulfill({ status: 500 }));
+    await page.goto("#/create-v2");
+    await signIn(page);
+    const title = page.getByLabel("Title", { exact: true });
+    await title.fill("Unsaved title");
+    await page.getByTitle("Save note").click();
+    await expect(page.getByText("Couldn't save the note.")).toBeVisible();
+    await expect(title).toHaveValue("Unsaved title");
+    await expect(title).toBeEnabled();
+    // Chrome logs the stubbed 500 itself. Only that one message is allowed.
+    expect(errors).toEqual([
+      expect.stringMatching(
+        /^console\.error: Failed to load resource: .* status of 500 /,
+      ),
+    ]);
+    errors = [];
+  });
+
   // The card buttons navigate with a pathname and a search, and the editor
   // then reads the id back out of the URL hash.
   const cardButtons = [

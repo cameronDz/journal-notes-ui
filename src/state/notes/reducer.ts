@@ -59,6 +59,7 @@ const reducer: Reducer<NotesState, NotesAction> = (
       break;
     case types.GET_NOTE_INDEX_SUCCESS:
       newState = { ...(state ? state : {}) };
+      newState.errorIndex = null;
       newState.index = defaultUniqueArray(action.index);
       break;
     case types.GET_NOTE_INDEX_ERROR:

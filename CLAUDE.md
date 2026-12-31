@@ -27,7 +27,7 @@ On startup the app loads only the newest 25 notes (`partialLoadCount`). The "loa
 pnpm install
 pnpm start             # `webpack serve --open`: dev server with HMR on :8080 (also on the LAN), opens the browser
 pnpm typecheck         # tsc --noEmit: type-checks the .ts and .tsx files (JavaScript is not checked)
-pnpm test              # jest (jsdom). The full suite takes about 10 s
+pnpm test              # jest (jsdom). The full suite takes about 20 s
 pnpm test -- src/libs  # run a subset by path
 pnpm run build:prod    # production bundle in dist/ (publicPath "/journal-notes-ui/")
 pnpm run test:smoke    # Playwright smoke test of dist/ in installed Chrome (build first)
@@ -41,7 +41,7 @@ Webpack resolves `.js`, `.jsx`, `.ts` and `.tsx`, and Babel compiles all four (`
 
 ## Lint and formatting
 
-Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` (`eslint .`) covers the whole repo, `scripts/`, `smoke/` and the root config files included, and passes with 36 existing warnings across 17 files and no errors. `indent` (`SwitchCase: 0`) disagrees with Prettier on `switch` bodies, so it is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
+Lint config: `eslint.config.mjs` (ESLint 10; espree parses `.js` and `.mjs`, typescript-eslint's parser `.ts` and `.tsx`). Plugins: `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` 7, `eslint-plugin-import-x` (its resolver reads `exports`, so ESM-only packages such as `react-router` resolve) and `eslint-plugin-prettier`. `pnpm lint` (`eslint .`) covers the whole repo, `scripts/`, `smoke/` and the root config files included, and passes with 33 existing warnings across 17 files and no errors. `indent` (`SwitchCase: 0`) disagrees with Prettier on `switch` bodies, so it is off for `.ts` and `.tsx`, where `prettier/prettier` checks indentation. `no-undef` is off for `.ts` and `.tsx` too: tsc reports undefined names, and the rule doesn't know DOM types such as `RequestInit`. Don't mass-fix them in an unrelated change. The React Compiler rules `react-hooks/set-state-in-effect`, `react-hooks/globals` and `react-hooks/immutability`, and `no-useless-assignment`, are turned down to warnings because existing code breaks them; don't add new breaks.
 
 - Run eslint and prettier **only on the files you change**, and leave those files clean.
 - Style: Prettier 3 defaults: 2-space indent, double quotes, semicolons, and trailing commas wherever a list spans lines, function arguments and parameters included (`trailingComma: "all"`). Prettier 3 also skips files listed in `.gitignore`.
@@ -113,12 +113,15 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 - The editor is `editorSectionV2.tsx`, `journalFormV2.tsx`, `inputContainerV2.tsx` and `listFieldV2.tsx` (routes `/create-v2` and `/edit-v2`, each with an optional `?id=` to clone or edit). The original V1 editor was removed in 4.4.0.
 - `legacyPaths` in `sections/tabs/navTabs.tsx` redirects V1's `/create`, `/edit` and `/clone` links and keeps their `?id=`, so saved links keep working.
-- Saving a note downloads a JSON copy of it (`libs/download.ts`), uploads it, and adds its ID to the index when it is new.
+- Saving a note downloads a JSON copy of it (`libs/download.ts`), then runs `saveNote` (`libs/saveNote.ts`, no Redux): it uploads the note and, if the note is new, adds its ID to the index. `PUT /update/index` replaces the whole index, so build it only from a list fetched just before, never from `state.notes.index`. The editor keeps the text and shows an error if either step fails.
 
 ## Testing
 
 - Tests sit next to their source as `*.test.ts` or `*.test.tsx`. Jest's `rootDir` is `src`.
 - `jest.config.js` sets `transform` to `require.resolve("babel-jest")`, so tests compile with the project's Babel 8. Leave it: Jest's default, and the bare name `"babel-jest"`, load the copy under `jest-config`, which runs Babel 7.
+- `pnpm test` runs Jest with `--experimental-vm-modules`, because `react-router` ships only ES modules; plain `jest` can't load a test that imports it. `jest.setup.js` adds the `TextEncoder` it needs.
+- To test what the user sees and which requests are sent, use `src/testUtils/editorApp.tsx`: it renders the whole app against a fake of both APIs. Each such test takes a second or more, so spread them over files, which Jest runs in parallel.
+- Import MUI icons by path (`@mui/icons-material/Cached`): their index makes Jest load thousands of modules.
 - `testEnvironment: "jsdom"` comes from the `jest-environment-jsdom` dev dependency, which Jest no longer bundles. Keep it on the same version as `jest`. `@testing-library/jest-dom` (in `setupFilesAfterEnv`) adds the DOM matchers.
 - Use `toHaveBeenCalledTimes` and `toHaveBeenCalledWith`: Jest 30 removed the `toBeCalled*` aliases.
 - On Windows, Jest 30 needs the Microsoft Visual C++ 2015+ Redistributable (`winget install --id Microsoft.VCRedist.2015+.x64 -e`) for its native resolver. Without it every run fails with a misleading "Module … in the setupFilesAfterEnv option was not found".
@@ -138,4 +141,4 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). To add a page, add an e
 
 - **`BACKLOG.md`** holds every known bug and planned change: bugs by area, features, tooling, dependencies to watch, and migrations considered but not planned. Add a bug there when you find one you aren't fixing, and remove an item in the PR that finishes it. A bug fix is a patch version. Closely related fixes (the same code, or one depends on the other) may share a PR; unrelated ones get their own. A refactor or conversion never fixes a bug on the side: a PR that only restructures code must not change behaviour. `@ts-expect-error` reasons for known bugs end with `(BACKLOG.md)`.
 - A multi-PR plan lives in `docs/` while it runs: one PR at a time, each step its own commit validated on its own, with a status table updated in each PR. Delete the plan when it is complete, and move anything still open to the backlog. The finished plans (React 18 and MUI v5, every dependency to its latest major, the TypeScript conversion, and the quick wins) are in git history and `CHANGELOG.md`.
-- The production bundle is about 570 KiB (`bundle.js` 583,792 bytes at 4.4.0), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.
+- The production bundle is about 570 KiB (`bundle.js` 583,508 bytes at 4.4.1), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.
