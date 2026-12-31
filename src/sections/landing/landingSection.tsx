@@ -14,7 +14,8 @@ import styles from "./landingSection.module.scss";
 type Props = { title?: string };
 const LandingSection = ({ title = "" }: Props) => {
   const isUserSecured = !!useAuth().token;
-  const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
+  const { errorIndex, errorNotes, isLoadingIndex, isLoadingNotes, notes } =
+    useNotes();
   const navigate = useNavigate();
   const isLoading = isLoadingIndex || isLoadingNotes;
 
@@ -27,7 +28,12 @@ const LandingSection = ({ title = "" }: Props) => {
     }
   };
 
-  const text = isLoading ? landingText.loading : landingText.textNoArticles;
+  let text = landingText.textNoArticles;
+  if (isLoading) {
+    text = landingText.loading;
+  } else if (errorIndex || errorNotes) {
+    text = landingText.loadFailed;
+  }
   const note = latestArticle(notes);
   return (
     <Fragment>

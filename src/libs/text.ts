@@ -21,6 +21,7 @@ const genericText = {
 const landingText = {
   header: "Journal Notes Overview",
   loading: "Loading latest articles for preview.",
+  loadFailed: "Couldn't load the latest articles.",
   textNoArticles: "No articles found to display.",
   textOverview:
     "Write and browse notes on articles, books, podcasts and other media.",

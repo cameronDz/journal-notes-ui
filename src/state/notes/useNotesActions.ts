@@ -34,6 +34,8 @@ const useNotesActions = () => {
       setErrorNotes(null);
       setIsLoadingNotes(true);
       const notes: Note[] = [];
+      const failedIds: string[] = [];
+      let failure: unknown = null;
       try {
         for (const ids of idLists) {
           try {
@@ -56,11 +58,18 @@ const useNotesActions = () => {
               return;
             }
             console.error("Error fetching notes:", { ids, error });
+            failedIds.push(...ids);
+            failure = error || "GENERAL ERROR";
           }
         }
-        setErrorNotes(null);
-        setIsLoadedAll(!apiConfig.limit);
-        setNotes(defaultUniqueArray(notes));
+        setErrorNotes(failure);
+        setIsLoadedAll(!apiConfig.limit && !failure);
+        setNotes((prev) =>
+          defaultUniqueArray([
+            ...notes,
+            ...prev.filter(({ id }) => failedIds.includes(id)),
+          ]),
+        );
       } catch (error) {
         setErrorNotes(error || "GENERAL ERROR");
       } finally {
