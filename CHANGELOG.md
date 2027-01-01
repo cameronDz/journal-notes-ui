@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The smoke test compares screenshots of five pages at two widths. They are created and compared only in CI, on Linux
-- `BACKLOG.md`: separate files for large packages (React, React DOM, MUI), notes without a type open as an empty form, giving the untyped interview its type, and removing nine test entries from storage
+- `BACKLOG.md`: separate files for large packages (React, React DOM, MUI), notes without a type open as an empty form, giving the untyped interview its type, upgrading the 87 untyped articles, and removing nine test entries from storage
 
 ### Changed
 
