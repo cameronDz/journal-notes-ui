@@ -122,6 +122,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
     };
   }, []);
 
+  const isIdMissing = !isNew && !editId;
   const isNoteMissing = (!!editId || !!cloneId) && !hasLoadedNote;
 
   const loadForm = useCallback(() => {
@@ -148,7 +149,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   }, [isNoteMissing, isUserSecured, loadForm]);
 
   const isDisabled =
-    isLoadingNote || isNoteMissing || isSaving || !isUserSecured;
+    isIdMissing || isLoadingNote || isNoteMissing || isSaving || !isUserSecured;
 
   const clearForm = () => {
     setValues(generateFormValues(getInputs(type)));
@@ -247,11 +248,16 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         <JournalFormRadioSelect
           availableTypes={availableTypes}
           currentType={type}
-          isDisabled={isSaving || (isDirty && isNew)}
+          isDisabled={isIdMissing || isSaving || (isDirty && isNew)}
           onTypeChange={handleChangeType}
         />
       </div>
-      {!isUserSecured && (
+      {isIdMissing && (
+        <Alert severity="info">
+          No note is open. To edit a note, use the edit button on its card.
+        </Alert>
+      )}
+      {!isUserSecured && !isIdMissing && (
         <Alert severity="error">
           Must log in with user credentials in order to create journal notes.
         </Alert>

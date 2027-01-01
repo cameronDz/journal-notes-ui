@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.10 2027-01-01]
+
+### Added
+
+- `BACKLOG.md`: check that every note in the S3 bucket is listed in the index
+
+### Fixed
+
+- The edit page without a note's ID disables its form and says that no note is open. Before, the empty form could be saved as a new note that was never listed
+
+`bundle.js` goes from 639,466 to 639,600 bytes
+
 ## [4.5.9 2026-12-31]
 
 ### Added

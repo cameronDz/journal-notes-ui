@@ -118,7 +118,7 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a dat
 ### Editor
 
 - The editor is `editorSectionV2.tsx`, `journalFormV2.tsx`, `inputContainerV2.tsx` and `listFieldV2.tsx` (routes `/create-v2` and `/edit-v2`, each with an optional `?id=` to clone or edit). The original V1 editor was removed in 4.4.0.
-- `editorSectionV2` owns the form's values, and `journalFormV2` only shows them and reports changes. `useLoadNote` loads the note to edit or clone; its state is the page's own, not shared.
+- `editorSectionV2` owns the form's values, and `journalFormV2` only shows them and reports changes. `useLoadNote` loads the note to edit or clone; its state is the page's own, not shared. `/edit-v2` without an `?id=` keeps the form disabled.
 - `navTabs` gives the editor a `key` made of the path and search, so each address gets a new form. Don't reset the editor's state by hand on navigation.
 - Leaving with unsaved changes (`isDirty`) shows `unsavedChangesDialog` through `useBlocker`, or the browser's own message on a reload (`beforeunload`). A new kind of input must report each change, unfinished drafts included (`onDraftChange` in `listFieldV2`). `clearForm` sets `isFormClearedRef` so that saving and resetting don't ask.
 - `legacyPaths` in `sections/tabs/navTabs.tsx` redirects V1's `/create`, `/edit` and `/clone` links and keeps their `?id=`, so saved links keep working.
@@ -150,4 +150,4 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a dat
 
 - **`BACKLOG.md`** holds every known bug and planned change: bugs by area, features, tooling, dependencies to watch, and migrations considered but not planned. Add a bug there when you find one you aren't fixing, and remove an item in the PR that finishes it. A bug fix is a patch version. Closely related fixes (the same code, or one depends on the other) may share a PR; unrelated ones get their own. A refactor or conversion never fixes a bug on the side: a PR that only restructures code must not change behaviour. `@ts-expect-error` reasons for known bugs end with `(BACKLOG.md)`.
 - A multi-PR plan lives in `docs/` while it runs: one PR at a time, each step its own commit validated on its own, with a status table updated in each PR. Delete the plan when it is complete, and move anything still open to the backlog. The finished plans (React 18 and MUI v5, every dependency to its latest major, the TypeScript conversion, the quick wins, and the move from Redux to React context) are in git history and `CHANGELOG.md`.
-- The production bundle is about 629 KiB (`bundle.js` 639,466 bytes at 4.5.9), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.
+- The production bundle is about 629 KiB (`bundle.js` 639,600 bytes at 4.5.10), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.

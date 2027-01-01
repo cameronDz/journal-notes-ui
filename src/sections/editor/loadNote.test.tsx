@@ -36,6 +36,20 @@ describe("Editor: loading a note", () => {
     expect(saveButton()).toBeEnabled();
   });
 
+  it("the edit page without an ID disables the form", async () => {
+    await openApp("#/edit-v2");
+    expect(screen.getByText(/no note is open/i)).toBeVisible();
+    expect(saveButton()).toBeDisabled();
+    expect(titleField()).toBeDisabled();
+    screen.getAllByRole("radio").forEach((radio) => {
+      expect(radio).toBeDisabled();
+    });
+
+    clickNav("create-v2");
+    await waitFor(() => expect(saveButton()).toBeEnabled());
+    expect(screen.queryByText(/no note is open/i)).toBeNull();
+  });
+
   it("a new note's form doesn't show the last note's error", async () => {
     api.overrides["GET /object/old-note"] = [{ status: 500 }];
     await openApp("#/edit-v2?id=old-note");
