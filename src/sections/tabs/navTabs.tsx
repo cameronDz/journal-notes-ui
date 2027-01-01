@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { Grid, LinearProgress } from "@mui/material";
+import { Grid } from "@mui/material";
+import LoadingBar from "../../components/loadingBar";
 import { BookSection } from "../books";
 import { EditorSectionV2 } from "../editor";
 import { LandingSection } from "../landing";
@@ -56,11 +57,10 @@ const Redirect = ({ to }: { to: string }) => {
 };
 
 const NavTabs = () => {
-  const { isLoadingNote, isSaving } = useEditor();
+  const { isSaving } = useEditor();
   const { isLoadingIndex, isLoadingNotes } = useNotes();
   const { pathname, search } = useLocation();
-  const isLoading =
-    isLoadingNote || isLoadingIndex || isLoadingNotes || isSaving;
+  const isLoading = isLoadingIndex || isLoadingNotes || isSaving;
   // The editor reads the note's ID only when it mounts, so a new address needs a
   // new editor. Without the key, React would keep the previous note in the form.
   const editorKey = `${pathname}${search}`;
@@ -68,12 +68,7 @@ const NavTabs = () => {
   return (
     <div className={classNames(styles.contentRoot)}>
       <div className={classNames(styles.contentTop)}>
-        {isLoading && (
-          <LinearProgress
-            className={classNames(styles.contentLoader)}
-            classes={{ bar: styles.contentLoaderBar }}
-          />
-        )}
+        {isLoading && <LoadingBar />}
       </div>
       <Grid className={classNames(styles.gridWrapper)} container spacing={0}>
         <Grid

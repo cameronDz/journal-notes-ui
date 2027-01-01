@@ -19,7 +19,7 @@ const JournalFormRadioSelect = ({
   onTypeChange,
 }: Props) => {
   const buttons = [];
-  const length = availableTypes?.length || 0;
+  const length = availableTypes.length;
   for (let idx = 0; idx < length; idx++) {
     if (availableTypes[idx]) {
       const label = availableTypes[idx].replace(/_/g, " ");

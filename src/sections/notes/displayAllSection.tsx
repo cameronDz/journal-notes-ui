@@ -63,11 +63,7 @@ const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
 
   const filterFunction = (article: Note) => {
     let isPassingFilter = !!article;
-    if (
-      !!isPassingFilter &&
-      Array.isArray(tagsFilter) &&
-      tagsFilter.length !== 0
-    ) {
+    if (!!isPassingFilter && tagsFilter.length !== 0) {
       if (Array.isArray(article.tags)) {
         const { length } = tagsFilter;
         for (let idx = 0; idx < length; idx++) {
@@ -86,11 +82,8 @@ const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
     return isPassingFilter;
   };
 
-  const handleChangeOrderType = (
-    event: Partial<ChangeEvent<HTMLInputElement>> = {},
-  ) => {
-    const newType = (event?.target?.value ||
-      "title") as keyof typeof orderTypes;
+  const handleChangeOrderType = (event: ChangeEvent<HTMLInputElement>) => {
+    const newType = event.target.value as keyof typeof orderTypes;
     setOrderType(orderTypes[newType]);
   };
 
@@ -113,7 +106,7 @@ const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
   };
 
   const handleClickAddCurrentAvailableFilter = () => {
-    if (!!filterTagAvailable && !!filterTagAvailable[0]) {
+    if (filterTagAvailable[0]) {
       const filters = [...tagsFilter, filterTagAvailable[0]];
       setTagsFilter([...new Set(filters)].sort());
       setFilterTagAvailable([]);
@@ -121,7 +114,7 @@ const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
   };
 
   const handleClickV2Btn = (data: { id?: string } = {}, type = "") => {
-    const id = data?.id || "";
+    const id = data.id || "";
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = type === "clone" ? "/create-v2" : "/edit-v2";
@@ -130,7 +123,7 @@ const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
   };
 
   const handleClickRemoveCurrentSelectedFilter = () => {
-    if (!!filterTagSelected && !!filterTagSelected[0]) {
+    if (filterTagSelected[0]) {
       setTagsFilter([
         ...tagsFilter.filter((tag) => tag !== filterTagSelected[0]),
       ]);

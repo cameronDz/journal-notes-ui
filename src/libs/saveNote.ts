@@ -1,4 +1,5 @@
 import { baseApiUrl, disableSave } from "./apiConfig";
+import { isString } from "./parseNote";
 import type { Note } from "./types";
 
 // A note that storage holds, or may hold, although its save didn't finish. When
@@ -52,11 +53,11 @@ const addToIndex = async (ids: string[], token: string) => {
   if (!Array.isArray(list)) {
     throw new Error("The index has no list");
   }
-  // @ts-expect-error -- the list's items aren't checked (BACKLOG.md).
-  const index: string[] = [...new Set([...list, ...ids])];
+  // Not filtered: the update would delete whatever is left out.
+  const index: unknown[] = [...new Set([...list, ...ids])];
   const body = JSON.stringify({ list: index });
   await send("/update/index", { body, method: "PUT" }, token);
-  return index;
+  return index.filter(isString);
 };
 
 // To retry after "indexFailed", pass the uploaded note as storedNote. After

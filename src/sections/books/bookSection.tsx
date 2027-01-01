@@ -41,11 +41,11 @@ const BookSection = ({ pageTitle = "" }: Props) => {
   }
 
   const meta = useMemo(() => {
-    const clonedNotes: Note[] = JSON.parse(JSON.stringify(notes || [])).sort(
+    const clonedNotes: Note[] = JSON.parse(JSON.stringify(notes)).sort(
       sortFunc,
     );
     const metaData: Record<string, BookMeta> = {};
-    const length = clonedNotes?.length || 0;
+    const length = clonedNotes.length;
     for (let idx = 0; idx < length; idx++) {
       if (clonedNotes[idx].journalType === "BOOK") {
         const {
@@ -129,7 +129,7 @@ const BookSection = ({ pageTitle = "" }: Props) => {
         </div>
       </section>
       {Object.keys(meta).map((bookId) => {
-        const entries = meta[bookId].entryIds.length || 0;
+        const entries = meta[bookId].entryIds.length;
         const isChild = entries > 1;
         return (
           <section key={bookId} className={classNames(styles.paddingB6)}>

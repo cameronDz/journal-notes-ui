@@ -27,6 +27,9 @@ const listFields: InputType[] = [
   inputTypes.TEXT_AREA_LIST,
   inputTypes.TEXT_FIELD_LIST,
 ];
+const isListItem = (item: unknown): item is ListItem =>
+  typeof item === "string" || (!!item && typeof item === "object");
+
 const InputContainerV2 = ({
   elementName = "",
   isDisabled = true,
@@ -48,8 +51,7 @@ const InputContainerV2 = ({
           name={name}
           onUpdate={(update) => handleFunction(onUpdate, update)}
           options={options}
-          // @ts-expect-error -- a simple field's value is a string
-          value={value}
+          value={typeof value === "string" ? value : ""}
         />
       )}
       {listFields.indexOf(type) > -1 && (
@@ -57,8 +59,7 @@ const InputContainerV2 = ({
           elementName={elementName}
           inputType={type}
           isDisabled={isDisabled}
-          // @ts-expect-error -- a list field's value is an array
-          items={value}
+          items={Array.isArray(value) ? value.filter(isListItem) : []}
           label={title}
           name={name}
           onDraftChange={onDraftChange}

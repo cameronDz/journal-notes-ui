@@ -6,6 +6,7 @@ import { parseHash } from "../../libs/parseHash";
 import { Alert, Grid } from "@mui/material";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
+import LoadingBar from "../../components/loadingBar";
 import RetryAlert from "../../components/retryAlert";
 import RouteTitle from "../../components/routeTitle";
 import StandardButton from "../../components/standardButton";
@@ -13,24 +14,22 @@ import UnsavedChangesDialog from "../../components/unsavedChangesDialog";
 import JournalFormV2 from "./journalFormV2";
 import JournalFormRadioSelect from "./journalFormRadioSelect";
 import { generateDateString } from "../../libs/date";
-import {
-  defaultEmptyString,
-  defaultEventEmptyString,
-  defaultUniqueArray,
-} from "../../libs/defaults";
+import { defaultEmptyString, defaultUniqueArray } from "../../libs/defaults";
 import { downloadJson } from "../../libs/download";
 import { generateFormValues } from "../../libs/generateFormValues";
 import type { FormValues } from "../../libs/generateFormValues";
 import { transformValuesToCurrentVersion } from "../../libs/transformer";
+import { isNote } from "../../libs/parseNote";
 import { isSameNote } from "../../libs/saveNote";
 import type { SaveResult, StoredNote } from "../../libs/saveNote";
 import type { ListItem } from "../../components/inputs/listFieldV2";
 import { journalForms, journalTypes } from "../../libs/types";
-import type { BookNote, JournalType, Note } from "../../libs/types";
+import type { BookNote, JournalType } from "../../libs/types";
 import { useAuth } from "../../state/auth/authContext";
 import { useEditor } from "../../state/editor/editorContext";
 import { useEditorActions } from "../../state/editor/useEditorActions";
 import { generateTimeString } from "../../libs/time";
+import { useLoadNote } from "./useLoadNote";
 import styles from "./editorSection.module.scss";
 
 type Props = { isNew?: boolean; pageTitle?: string };
@@ -42,7 +41,7 @@ const buttonTitleUpload = "Save note";
 const cloneKey = "/create-v2?id";
 const editKey = "/edit-v2?id";
 
-const getInputs = (type: JournalType) => journalForms?.[type]?.inputs;
+const getInputs = (type: JournalType) => journalForms[type].inputs;
 
 // Only BookCard offers Clone, so the note cloned is a BOOK note.
 const generateCloneValues = (note: BookNote) => {
@@ -72,19 +71,15 @@ const saveErrorText: Record<SaveError, string> = {
 
 const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   const isUserSecured = !!useAuth().token;
-  const {
-    errorLoadNote,
-    isLoadingNote,
-    isSaving,
-    note: editNote,
-  } = useEditor();
-  const { clearNote, getNote, saveNote } = useEditorActions();
+  const { isSaving } = useEditor();
+  const { saveNote } = useEditorActions();
+  const { errorLoadNote, isLoadingNote, loadNote } = useLoadNote();
   const navigate = useNavigate();
   // Read once: navTabs gives each address its own editor.
   const [{ cloneId, editId }] = useState(() => {
-    const parsedHash = parseHash(location?.hash);
-    const editId = parsedHash?.[editKey] || "";
-    return { cloneId: editId ? "" : parsedHash?.[cloneKey] || "", editId };
+    const parsedHash = parseHash(location.hash);
+    const editId = parsedHash[editKey] || "";
+    return { cloneId: editId ? "" : parsedHash[cloneKey] || "", editId };
   });
   const [formKey, setFormKey] = useState(0);
   const [hasLoadedNote, setHasLoadedNote] = useState(false);
@@ -95,7 +90,6 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   const [values, setValues] = useState<FormValues>(() =>
     generateFormValues(getInputs(journalTypes.ARTICLE)),
   );
-  const abortCtrlNoteGetRef = useRef<AbortController | null>(null);
   const abortCtrlNoteSaveRef = useRef<AbortController | null>(null);
   const isFormClearedRef = useRef(false);
 
@@ -124,43 +118,34 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
 
   useEffect(() => {
     return () => {
-      abortCtrlNoteGetRef.current?.abort();
       abortCtrlNoteSaveRef.current?.abort();
     };
   }, []);
 
-  // Loads the note only once: signing in again, for example to retry a failed
-  // save, must not replace the user's text.
-  if (!!editNote && typeof editNote === "object" && !hasLoadedNote) {
-    const loadedValues = cloneId
-      ? generateCloneValues(editNote as BookNote)
-      : { ...editNote };
-    setHasLoadedNote(true);
-    setType(editNote.journalType);
-    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-    setValues({ ...transformValuesToCurrentVersion(loadedValues) });
-  }
-
-  useEffect(() => {
-    if (editNote) {
-      clearNote();
-    }
-  }, [clearNote, editNote]);
-
   const isNoteMissing = (!!editId || !!cloneId) && !hasLoadedNote;
 
-  const loadNote = useCallback(() => {
-    abortCtrlNoteGetRef.current?.abort();
-    abortCtrlNoteGetRef.current = new AbortController();
-    const { signal } = abortCtrlNoteGetRef.current;
-    getNote(editId || cloneId, { signal });
-  }, [cloneId, editId, getNote]);
+  const loadForm = useCallback(() => {
+    loadNote(editId || cloneId, (note) => {
+      const loadedValues: FormValues = cloneId
+        ? generateCloneValues(note as BookNote)
+        : { ...note };
+      setHasLoadedNote(true);
+      setType(note.journalType ?? journalTypes.NONE);
+      setValues(
+        isNote(loadedValues)
+          ? { ...transformValuesToCurrentVersion(loadedValues) }
+          : loadedValues,
+      );
+    });
+  }, [cloneId, editId, loadNote]);
 
+  // Loads the note only once: signing in again, for example to retry a failed
+  // save, must not replace the user's text.
   useEffect(() => {
     if (isUserSecured && isNoteMissing) {
-      loadNote();
+      loadForm();
     }
-  }, [isNoteMissing, isUserSecured, loadNote]);
+  }, [isNoteMissing, isUserSecured, loadForm]);
 
   const isDisabled =
     isLoadingNote || isNoteMissing || isSaving || !isUserSecured;
@@ -184,10 +169,14 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   };
 
   const handleUploadClick = async () => {
-    // @ts-expect-error -- form values aren't checked (BACKLOG.md).
-    const note: Note = generateCardPayload();
+    const note = generateCardPayload();
+    if (!isNote(note)) {
+      downloadJson(note, "data");
+      setSaveError("noteFailed");
+      return;
+    }
     if (!isSameNote(note, storedNote)) {
-      downloadJson(note, note.id || "data");
+      downloadJson(note, note.id);
     }
     setSaveError(null);
     abortCtrlNoteSaveRef.current?.abort();
@@ -227,13 +216,19 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   };
 
   const handleChangeType = (event: ChangeEvent<HTMLInputElement>) => {
-    const newType = defaultEventEmptyString(event) as JournalType;
+    const newType = event.target.value as JournalType;
     const remaining = { ...values };
     delete remaining.journalType;
     delete remaining._version;
     setType(newType);
     setValues(generateFormValues(getInputs(newType), remaining));
   };
+
+  const previewNote = generateCardPayload();
+  const hasPreview =
+    isNote(previewNote) &&
+    (previewNote.journalType === journalTypes.ARTICLE ||
+      previewNote.journalType === journalTypes.BOOK);
 
   return (
     <Fragment>
@@ -242,6 +237,11 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         onDiscard={() => blocker.proceed?.()}
         onKeepEditing={() => blocker.reset?.()}
       />
+      {isLoadingNote && (
+        <div className={styles.loadingBar}>
+          <LoadingBar />
+        </div>
+      )}
       <RouteTitle title={pageTitle} />
       <div className={styles.radioContainer}>
         <JournalFormRadioSelect
@@ -257,7 +257,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         </Alert>
       )}
       {isUserSecured && isNoteMissing && !!errorLoadNote && (
-        <RetryAlert onRetry={loadNote}>Couldn't load the note.</RetryAlert>
+        <RetryAlert onRetry={loadForm}>Couldn't load the note.</RetryAlert>
       )}
       <JournalFormV2
         key={formKey}
@@ -268,7 +268,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
         onUpdate={handleUpdate}
       />
       <Grid container spacing={0}>
-        {(type === journalTypes.ARTICLE || type === journalTypes.BOOK) && (
+        {hasPreview && (
           <Grid size={12}>
             <div style={{ fontSize: "20px", marginBottom: "12px" }}>
               Card Preview
@@ -278,21 +278,11 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
                 sm: 12,
               }}
             >
-              {type === journalTypes.ARTICLE && (
-                <ArticleCard
-                  // @ts-expect-error -- form values aren't checked
-                  // (BACKLOG.md).
-                  articleData={generateCardPayload()}
-                  show={true}
-                />
+              {previewNote.journalType === journalTypes.ARTICLE && (
+                <ArticleCard articleData={previewNote} show={true} />
               )}
-              {type === journalTypes.BOOK && (
-                <BookCard
-                  // @ts-expect-error -- form values aren't checked
-                  // (BACKLOG.md).
-                  noteData={generateCardPayload()}
-                  show={true}
-                />
+              {previewNote.journalType === journalTypes.BOOK && (
+                <BookCard noteData={previewNote} show={true} />
               )}
             </Grid>
           </Grid>

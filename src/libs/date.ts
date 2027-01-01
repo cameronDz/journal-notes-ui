@@ -3,11 +3,12 @@ const generateDateString = () => {
 };
 
 const getDateDisplay = (dateString: string | null = null) => {
+  if (!dateString) {
+    return "";
+  }
   let display = "";
-  // @ts-expect-error -- new Date(null) is the epoch; the dateString check below
-  // discards it.
   const date = new Date(dateString);
-  if (dateString && isValidDate(date)) {
+  if (isValidDate(date)) {
     const year = date.getUTCFullYear();
     const day = date.getUTCDate();
     const month = dateFullMonths[date.getUTCMonth()];

@@ -25,16 +25,16 @@ const ArticleOverview = ({
   const link = display && url ? <a href={url}>{display}</a> : display;
   const sourceDisplay = link && (
     <Fragment>
-      <i>{overviewText?.source}</i>
-      {genericText?.colonSpace}
+      <i>{overviewText.source}</i>
+      {genericText.colonSpace}
       {link}
-      {genericText?.period}
+      {genericText.period}
     </Fragment>
   );
 
   const publishDateDisplay = publishDate || "";
   const hasDisplay = !!sourceDisplay || !!publishDateDisplay;
-  const comma = (!!author && hasDisplay && genericText?.comma) || "";
+  const comma = (!!author && hasDisplay && genericText.comma) || "";
   const authorDisplay = !!author && (
     <Fragment>
       {author}
@@ -48,8 +48,8 @@ const ArticleOverview = ({
         {authorDisplay} {sourceDisplay} {publishDateDisplay}
       </div>
       <div className={classNames(styles.overviewSimple)}>
-        <strong>{overviewText?.resources}</strong>
-        {genericText?.colonSpace}
+        <strong>{overviewText.resources}</strong>
+        {genericText.colonSpace}
         <i>{createdDate}</i>
       </div>
       <div className={classNames(styles.overviewDescription)}>

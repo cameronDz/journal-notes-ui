@@ -30,6 +30,34 @@ describe("ListFieldV2 tests", () => {
     expect(onUpdate).toHaveBeenCalledWith(["changed"]);
   });
 
+  it("Update keeps an entry's other values", () => {
+    const onUpdate = jest.fn();
+    const items = [{ comment: "one", createDate: "2026-01-01" }];
+    render(
+      <ListFieldV2
+        elementName="comment"
+        items={items}
+        label="Tags"
+        onUpdate={onUpdate}
+      />,
+    );
+    fireEvent.click(button("1. one"));
+    type("changed");
+    fireEvent.click(button("Update Tags"));
+    expect(onUpdate).toHaveBeenCalledWith([
+      { comment: "changed", createDate: "2026-01-01" },
+    ]);
+  });
+
+  it("items that don't fit the field are listed without text", () => {
+    const { rerender } = render(
+      <ListFieldV2 elementName="comment" items={["text"]} label="Tags" />,
+    );
+    expect(button("1.")).toBeVisible();
+    rerender(<ListFieldV2 items={[{ comment: "text" }]} label="Tags" />);
+    expect(button("1.")).toBeVisible();
+  });
+
   it("the field's options apply while typing", () => {
     const options = { isTrimmed: true, isWhitespaceReplaced: true };
     render(<ListFieldV2 label="Tags" options={options} />);

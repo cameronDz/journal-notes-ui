@@ -231,6 +231,11 @@ type VideoGameNote = NoteBase & {
   timePlayed?: string;
 };
 
+// Saved before notes had a type, and shown as articles.
+type UntypedNote = Omit<ArticleNote, "journalType"> & {
+  journalType?: undefined;
+};
+
 type Note =
   | ArticleNote
   | AudioBookNote
@@ -239,6 +244,7 @@ type Note =
   | PaperNote
   | PersonalInterviewNote
   | PodcastNote
+  | UntypedNote
   | VideoGameNote;
 
 const defaultInputs: FormInput[] = [

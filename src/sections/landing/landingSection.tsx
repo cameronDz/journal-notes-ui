@@ -20,7 +20,7 @@ const LandingSection = ({ title = "" }: Props) => {
   const isLoading = isLoadingIndex || isLoadingNotes;
 
   const handleClickV2Btn = (data: { id?: string } = {}, type = "") => {
-    const id = data?.id || "";
+    const id = data.id || "";
     if (!!id && ["clone", "edit"].indexOf(type) > -1) {
       const search = `id=${id}`;
       const pathname = type === "clone" ? "/create-v2" : "/edit-v2";

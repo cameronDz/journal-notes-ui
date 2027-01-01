@@ -5,6 +5,7 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -45,8 +46,30 @@ jobs:
       - name: Build
         run: pnpm run build:prod
 
+      # To renew the screenshots, delete them on a draft PR, then commit the
+      # images from this artifact.
+      - name: Create missing screenshots
+        id: screenshots
+        if: github.event.pull_request.draft && hashFiles('smoke/__screenshots__/**') == ''
+        run: pnpm exec playwright test screenshots --update-snapshots=all
+
+      - name: Upload new screenshots
+        if: steps.screenshots.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: smoke/__screenshots__
+
       - name: Smoke test production bundle
         run: pnpm run test:smoke
+
+      - name: Upload smoke test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test-results
+          path: test-results
+          if-no-files-found: ignore
 
       - name: Setup Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'

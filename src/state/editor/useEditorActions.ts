@@ -3,67 +3,15 @@ import { useEditor } from "./editorContext";
 import { useAuth } from "../auth/authContext";
 import { useNotes } from "../notes/notesContext";
 import { useNotesActions } from "../notes/useNotesActions";
-import { baseApiConfig, baseApiUrl } from "../../libs/apiConfig";
-import { defaultEmptyObject, defaultUniqueArray } from "../../libs/defaults";
+import { defaultUniqueArray } from "../../libs/defaults";
 import { addToIndex, saveNote as sendNote } from "../../libs/saveNote";
 import type { SaveRequest, SaveResult } from "../../libs/saveNote";
 
-// Shared by every component that calls useEditorActions.
-let lastNoteRequest = 0;
-
 const useEditorActions = () => {
-  const {
-    setErrorLoadNote,
-    setIsLoadingNote,
-    setIsSaving,
-    setNote,
-    setUnlistedNotes,
-    unlistedNotes,
-  } = useEditor();
+  const { setIsSaving, setUnlistedNotes, unlistedNotes } = useEditor();
   const { setIndex } = useNotes();
   const { storeNote } = useNotesActions();
   const { token } = useAuth();
-
-  const clearNote = useCallback(() => setNote(null), [setNote]);
-
-  const getNote = useCallback(
-    async (id: string, config: RequestInit = {}) => {
-      const request = ++lastNoteRequest;
-      const { signal } = config;
-      setErrorLoadNote(null);
-      setIsLoadingNote(true);
-      try {
-        const response = await window.fetch(`${baseApiUrl}/object/${id}`, {
-          ...baseApiConfig,
-          ...defaultEmptyObject(config),
-          headers: { "Content-Type": "application/json" },
-          method: "GET",
-        });
-        if (!response.ok) {
-          throw new Error();
-        }
-        const data: { payload?: unknown } | null = await response.json();
-        if (signal?.aborted) {
-          return;
-        }
-        if (!data?.payload || typeof data.payload !== "object") {
-          throw new Error("The reply has no note");
-        }
-        // @ts-expect-error -- the payload isn't checked to be a note (BACKLOG.md).
-        setNote(data.payload);
-      } catch (error) {
-        if (!signal?.aborted) {
-          setNote(null);
-          setErrorLoadNote(error || "GENERAL ERROR");
-        }
-      } finally {
-        if (request === lastNoteRequest) {
-          setIsLoadingNote(false);
-        }
-      }
-    },
-    [setErrorLoadNote, setIsLoadingNote, setNote],
-  );
 
   const saveNote = useCallback(
     async (request: Omit<SaveRequest, "token">): Promise<SaveResult> => {
@@ -108,9 +56,7 @@ const useEditorActions = () => {
   }, [clearUnlistedNotes, setIndex, setIsSaving, token, unlistedNotes]);
 
   return {
-    clearNote,
     clearUnlistedNotes,
-    getNote,
     listUnlistedNotes,
     saveNote,
   };

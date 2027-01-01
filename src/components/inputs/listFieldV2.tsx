@@ -3,7 +3,6 @@ import classNames from "classnames";
 import { Button as MuiButton } from "@mui/material";
 import StandardButton from "../standardButton";
 import SimpleTextField from "./simpleTextField";
-import { defaultDuplicateArray, defaultUniqueArray } from "../../libs/defaults";
 import { handleFunction } from "../../libs/eventUtil";
 import { inputTypes } from "../../libs/types";
 import type { InputType, ListOptions } from "../../libs/types";
@@ -52,9 +51,13 @@ const ListFieldV2 = ({
     setDisplay("");
   }
 
-  const getItemValue = (item: ListItem): string =>
-    // @ts-expect-error -- with an elementName the items are entries, else strings
-    elementName ? item?.[elementName] || "" : item;
+  const getItemValue = (item: ListItem) => {
+    if (typeof item === "string") {
+      return elementName ? "" : item;
+    }
+    const value = item[elementName];
+    return typeof value === "string" ? value : "";
+  };
 
   const handleDraftChange = (draft: string) => {
     setDisplay(draft);
@@ -67,13 +70,13 @@ const ListFieldV2 = ({
   };
 
   const handleAdd = () => {
-    let clone = defaultDuplicateArray(safeItems);
+    let clone = [...safeItems];
     if (elementName) {
       clone.push({ createDate: new Date(), [elementName]: display });
     } else {
       clone.push(display);
       if (options?.isUniqueSimpleList) {
-        clone = defaultUniqueArray(clone);
+        clone = [...new Set(clone)];
       }
     }
     handleFunction(onUpdate, clone);
@@ -85,10 +88,11 @@ const ListFieldV2 = ({
     if (selectedIndex === null) {
       return;
     }
-    const clone = defaultDuplicateArray(safeItems);
+    const clone = [...safeItems];
+    const item = clone[selectedIndex];
+    const entry = typeof item === "string" ? {} : item;
     clone[selectedIndex] = elementName
-      ? // @ts-expect-error -- with an elementName the items are entries, else strings
-        { ...clone[selectedIndex], [elementName]: display }
+      ? { ...entry, [elementName]: display }
       : display;
     handleFunction(onUpdate, clone);
     setDisplay("");
@@ -99,7 +103,7 @@ const ListFieldV2 = ({
     if (selectedIndex === null) {
       return;
     }
-    const clone = defaultDuplicateArray(safeItems);
+    const clone = [...safeItems];
     clone.splice(selectedIndex, 1);
     handleFunction(onUpdate, clone);
     setDisplay("");

@@ -4,19 +4,11 @@
   background-color: $color-white;
   flex-grow: 1;
   min-height: 100%;
+  position: relative;
 }
 
 .contentTop {
   min-height: 8px;
-}
-
-.contentLoader {
-  background-color: $color-light-brown;
-  padding-top: 1px;
-}
-
-.contentLoaderBar {
-  background-color: $color-dark-brown;
 }
 
 .gridWrapper {

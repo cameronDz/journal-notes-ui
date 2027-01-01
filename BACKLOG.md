@@ -18,14 +18,10 @@ The details are in the sections below.
 
 - **Old video game notes are stored as articles.** Until 4.3.2 the VIDEO_GAME form saved its notes with `journalType: "ARTICLE"`, and those notes stay that way. Decide whether to find and correct them in storage; they can be recognised by fields only that form has (`system`, `playedDate`, `plotSynopsis`). Found in T-B.
 
-### State (`src/state/`)
-
-- **Data from the storage API isn't checked.** Notes and note IDs are trusted to have the right shape, though stored notes keep the shape of the `_version` they were saved with. The four places where they enter typed code (`getNote`'s note in `state/editor/useEditorActions.ts`, `fetchArticles`' index and `fetchEntireListPayload`'s list in `state/notes/useNotesActions.ts`, and `addToIndex`'s list in `libs/saveNote.ts`) are marked with `@ts-expect-error`. Found in T-C.
-
 ### Pages (`src/auth/`, `src/sections/`)
 
 - **A note saved from the edit page without an ID is never listed** (`sections/editor/editorSectionV2.tsx`). The nav bar's "edit-v2" icon opens `/edit-v2` with no `?id=`, where the form is empty and enabled. Saving sends `PUT /update/<new id>` and reports success, but the ID is never added to the index. Found while fixing the edit page's load errors.
-- **Form values aren't checked** (`libs/generateFormValues.ts`, `sections/editor/`). The editor's values are a `Record<string, unknown>` built from the form schema, and are trusted to make a `Note`. The places where they are used as one are marked with `@ts-expect-error`: the clone's values, the saved note (`handleUploadClick`) and the card previews; and the values `inputContainerV2` passes to its fields (D2). Found in E2.
+- **Notes without a type open as an empty form** (`sections/editor/editorSectionV2.tsx`). 97 of the 1,318 stored notes (2026-12-31) have no `journalType`. The pages show them as articles, but the edit page has no form for them. One is an interview and nine are test entries (see "Stored notes"); the other 87 are articles. Upgrading them in storage, as listed there, fixes this. Found while checking the data from the storage API.
 
 ## Features and improvements
 
@@ -33,13 +29,116 @@ The details are in the sections below.
 - [ ] **Cards support every journal type.** From the README's TODO list ("Upgrade cards to support multiple types").
 - [ ] **Move the journal types and form schema to the storage API**, so forms can change without a release. From the README's TODO list.
 
+## Stored notes
+
+Changes to the data in storage. Back up each note first. `PUT /update/index` replaces the whole index, so build it from a list fetched just before.
+
+- [ ] **Give the untyped interview its type.** Note `20c9090e-bdf0-4aa2-b5d4-2a367fc053f1` is a real interview with no `journalType`. The `PERSONAL_INTERVIEW` type and its form already exist and have all of this note's fields, so no new type is needed: set the note's `journalType` to `PERSONAL_INTERVIEW` and keep the rest. Then check that it opens in the editor with its text. Interviews have no `title`, so their cards show no heading, interviewee or context: add a card for the type, here or with "Cards support every journal type".
+- [ ] **Upgrade the 87 untyped articles to the current ARTICLE version** (`1.1.1`). Saved from 2019 to 2021, before notes had a type; each links to an article. For each note, set `journalType` to `ARTICLE` and `_version` to `1.1.1`, add an empty `definitions` list, and rename `createdDate` to `createDate` in the entries of `comments` and `quotes`, as newer notes have it. Keep everything else, the `id` and the note's own `createdDate` included. The tags need no change. These are updates (`PUT /update/:id`), so the index stays as it is. Then check that no stored note is left without a type, and remove `UntypedNote` from `libs/types.ts` and the missing type from `isNote`. The IDs, oldest first:
+  - `23a0d273-6850-4c47-aa3f-570559d522a6`
+  - `379c7733-9fc5-41f2-b9b3-5dd76e7e2101`
+  - `435ba482-2bf2-49c5-a473-a599ee03877f`
+  - `4a3d439b-0ec0-4ed8-808f-99038646ab4d`
+  - `5c23c240-3126-4de4-9d26-f0177572af45`
+  - `b5241f66-ec5d-4f37-b365-474e346adcaf`
+  - `d46afe38-8bd9-4073-888d-181e53a93b2b`
+  - `49956bb4-e16f-44f0-9e75-39f33097a6fa`
+  - `e82470a6-1cea-439b-9bf8-286369a32131`
+  - `eae468c2-d410-4b57-8eb3-fad0dc31dcc6`
+  - `00ec4875-e863-4eab-9347-90aa36c49a5c`
+  - `24b706e7-0de6-44a1-9107-af12d54489a3`
+  - `58912f2d-ad84-4ba3-8864-8256c6ce285c`
+  - `72fafa6d-abe0-42b7-b526-2b78c89e3a7f`
+  - `e98eb812-a987-4b1a-b364-7507ae776328`
+  - `2bf2438e-adc3-43d2-ad69-401d14da55d2`
+  - `df5e0be5-9130-4dbe-8cee-ec22da66e012`
+  - `e0b22c64-b399-47ec-a939-069e33df253d`
+  - `5a544650-808f-470c-9826-7537cd347232`
+  - `9f95aed0-b855-4726-bb9f-e462cf48acd4`
+  - `38e11dfb-7285-40e7-b33c-b9a0ee0e0604`
+  - `156e7b96-7085-482c-bec3-1ee9c9f3f085`
+  - `27e34f96-bfd0-40f7-86ed-b5fab5c87b59`
+  - `6ed136b7-5864-4dd3-b232-b08b8a789842`
+  - `db7d76a7-a330-448b-b12b-91295e48dc85`
+  - `fd8d3a1f-ef8c-433c-95d0-0cc2fe70d298`
+  - `7346b0bd-ff93-4b4a-a859-42154574d4b3`
+  - `a800a149-28a3-489d-8cf2-4f00bf78f663`
+  - `e832c014-8d0e-4f75-a219-03bf9cddbb14`
+  - `f0419c5e-5b07-4f59-bffa-33ddaf015f1f`
+  - `fe254c5f-e32d-45ac-bd6f-87e1ef64fce5`
+  - `6d1986db-6eac-42fc-9d3c-604ee72ac2c5`
+  - `053cc4d4-274c-475b-bb04-f628f2b64565`
+  - `0a1593cd-06b2-40dc-be73-8d58a05b5573`
+  - `0e925cf8-80f3-473b-a3d6-6d3e445e4ca8`
+  - `1f25c1d7-c8e7-4c25-a1f3-8c1cf61a4645`
+  - `78ab5cc1-bd51-4a25-8e2e-26c4eb467264`
+  - `ce57f40a-0663-4b13-ac72-addf8139ac68`
+  - `170c7576-f4b0-4e53-8c26-f2469654f53d`
+  - `af408e78-bea9-44b1-973f-cec6dd31a689`
+  - `b2c9ca00-6a53-4a6f-b8d4-0ad49573bba5`
+  - `537854f0-a267-4fe7-b9fb-233cbdd33654`
+  - `a1238453-83a7-4275-bcad-05c9f5c9d5c8`
+  - `d754d7cf-c8c7-4c00-a501-a49019687349`
+  - `132d9ee7-d65c-42d2-9107-6adc889869a4`
+  - `64090db4-8d0b-40e3-bdab-ba0e8acecd58`
+  - `876e6333-609e-450f-9248-6019f640cdf7`
+  - `9064fdd7-fe6a-4c44-b4b6-471a5cbd34b0`
+  - `de7a50ff-d86f-4aa9-b525-4896ad110ab6`
+  - `3df72d13-4ef6-461c-96a1-a5e7689b271e`
+  - `5574b7e9-ec0c-4ab2-a191-73597f3341d6`
+  - `b5a33efa-53a9-421c-bed5-a87e365e825b`
+  - `e37f887e-bbdd-4023-aaa7-fb9529546013`
+  - `6a6efb1d-a3b3-4e7f-9ce8-bc6120884917`
+  - `8ea7824a-45e1-4215-b64a-8134b1c5aca6`
+  - `b999be20-d4f7-4f29-ae7b-4a7c5a51448e`
+  - `fc004757-06f3-417f-abe5-f36b2a55dd3b`
+  - `6bdbc369-9b5d-4800-bb01-d85fafbba8b3`
+  - `15b151fa-5e4b-4482-9211-bf503c4252ab`
+  - `93ce095a-d079-4ee5-97c1-ba3f38641e6f`
+  - `ed0350ee-239e-4bda-9ce6-ee9c8cb87395`
+  - `0368c30d-a790-4f36-9027-09fe7b5f4dff`
+  - `b8dea96c-92a8-4987-8034-39e8b95109ce`
+  - `d0a2605e-4c17-4fce-a0fa-fdcb544df85c`
+  - `f1f849a3-063d-4eda-83e3-1b00c77ee320`
+  - `29c9473c-ab15-4abe-ac43-f8401a6764cd`
+  - `5ac41f3f-d107-4273-a2d7-d5a646b68192`
+  - `e92f8ab0-c63a-4369-84db-e199b59505f3`
+  - `21bb2a79-6e73-4fcf-b5c3-2a27c66906ac`
+  - `a4b110fa-3e87-438d-af6c-456c14c6fb7f`
+  - `bdc77e7b-2110-4634-a502-3eca55f836e7`
+  - `010edaf1-ce83-4158-8e66-9e66791e77d3`
+  - `b339ff6c-a6e8-4abe-8fee-22e543c3cfae`
+  - `2b8195df-021b-404d-87eb-25c49f61a47b`
+  - `4fb1c744-de98-408e-8bbc-f5b5b5448b23`
+  - `60dd322e-8ea0-431f-8a5d-1ff2925ac7f2`
+  - `9f58cd35-add6-4a01-b4ce-7354e6edb25c`
+  - `a617359f-16b7-47f7-ae31-3468d71faf60`
+  - `bee96a10-e1c1-48a5-86b8-eb532afdcb4c`
+  - `02fae842-710e-4fde-bea7-794706ae139f`
+  - `a330d34f-d634-449e-b5f2-3b29399b36e9`
+  - `ded65d5f-dad2-4c89-be23-06084cc24c9e`
+  - `0d53e4f7-4ba1-4c04-ad4d-448f81bf5d8c`
+  - `c7b17fbe-70e0-45c1-9c35-895fb67409ad`
+  - `e93476ad-3de4-4a2f-9ea5-ca34c50ad738`
+  - `fba64fe4-7ed2-42c3-a2f0-f0ce9b83ba75`
+  - `83f712eb-e5f8-4cb7-90ef-10ea7ddcc7ce`
+- [ ] **Remove the nine test entries.** Notes from September and October 2021 with no real content. First take their IDs out of the index, then delete the objects from S3. The storage API that this app uses has no delete, so the S3 part is done outside this repo. In this order, the index never lists a note that is gone.
+  - `1db0246a-dba1-4f14-860c-5c509eca6efc`
+  - `33144f4d-f387-4ff7-8b1c-43bb70ec8597`
+  - `3432a645-7ae1-4e72-9e79-a4d96facd686`
+  - `4a675b36-d793-45a3-b00b-0362bf67dd94`
+  - `57799db6-7a19-4047-84c9-6360768ca56e`
+  - `581c2ef5-96c2-4140-a137-b6fbcbf68486`
+  - `5a474870-52a4-4fe5-a77b-f69f24412a47`
+  - `9c95275f-d751-4951-9651-a36121688858`
+  - `ddb5ffc7-55fd-4487-8afd-1247d8d9cae5`
+
 ## Tooling and code health
 
-- [ ] **Resolve every `@ts-expect-error`.** Check each against the bugs above, then fix the bug or document it. Some suppressions in tests cover deliberately invalid inputs; keep those tests' intent.
-- [ ] **Move the note-loading state into the editor page.** `note`, `isLoadingNote` and `errorLoadNote` (`state/editor/editorContext.tsx`) are only about the note being opened, so they don't need to be shared. `navTabs` reads `isLoadingNote` for the progress bar, which has to be solved first.
-- [ ] **Remove guards the types made unnecessary.** Typed as generics, `handleFunction` and the `default*` helpers show calls that can't fail. Removing them changes code, so it is its own PR. Candidates: `defaultEventEmptyString(event)` in `simpleTextField` and in the editor's radio handler (the value is always a string); `defaultDuplicateArray(safeItems)` in `listFieldV2` and `defaultUniqueArray(clone)` in it too (always arrays); `?.` on module constants (`genericText` and `overviewText` in `articleOverview`); `Array.isArray(icons)` and `icon &&` on `leftNavBar`'s constant list; `availableTypes?.length` in `journalFormRadioSelect` (a required prop); `?.` on `event` in the sign-in dialog's handlers and `displayAllSection`'s `handleChangeOrderType`, and on `data` in the pages' `handleClickBtn` and `handleClickV2Btn`; `notes || []`, `clonedNotes?.length || 0` and `entryIds.length || 0` in `bookSection`; `Array.isArray(tagsFilter)` and `!!filterTagAvailable` in `displayAllSection`; and in the editor, `?.` on `location`, `parsedHash` and `journalForms`. Keep the `default*` calls on `editNote`'s fields: the note comes from the API unchecked. Every `handleFunction` call in `components/` takes an optional prop, so those stay.
-- [ ] **Simplify the `test` command** (`package.json`). It starts Jest through `node` with `--experimental-vm-modules`, only because the editor save tests render the whole app and so load `react-router`, which ships only ES modules. Running `jest` directly fails on those files, and the flag is experimental in Node. This may mean refactoring the tests so they don't load `react-router` (render the editor alone, with the router mocked), at the cost of not testing navigation there; the smoke test covers some of it. Converting `react-router` with Babel isn't enough by itself: one of its files uses `import.meta`.
-- [ ] **Screenshot baselines in the smoke test** (`toHaveScreenshot`), generated in CI because Windows and Linux render differently.
+- [ ] **Separate files for large packages** (React, React DOM, MUI), from our own minified build or a CDN. On GitHub Pages this saves visitors no download: every deploy changes the ETag of every file, so browsers fetch unchanged ones again. It pays off only if the files come from a CDN at runtime (jsDelivr lets browsers keep them for a year, and can serve files from this repo), which makes the app depend on that CDN, or if the site moves to a host with configurable cache headers. Measured 2026-12-31 (4.5.8):
+  - React 19 and MUI 9 publish no minified browser files. jsDelivr's generated ones for MUI are 108 files (1.2 MB) and pull in three more versions of React, which can break hooks. `umd-react` on npm is an unofficial rebuild.
+  - Our own webpack build of only React and React DOM works best: a 221 KB file next to a 419 KB `bundle.js`, with the same total download. The rest of the app uses it through `externals`. Adding the MUI parts in use makes it 484 KB, and it needs a rebuild for each new MUI component. Both pass the smoke tests.
+  - If the file is committed, CI must check that it matches `package.json`, and the build must fail if React also ends up in `bundle.js`.
 
 ## To watch
 

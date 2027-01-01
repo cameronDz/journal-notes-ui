@@ -21,6 +21,11 @@ describe("latestArticle tests", () => {
     expect(latestArticle([undated, older])).toBe(older);
   });
 
+  it("without any dates, gets the last article", () => {
+    const last: typeof undated = { id: "last" };
+    expect(latestArticle([undated, last])).toBe(last);
+  });
+
   it("skips null entries", () => {
     expect(latestArticle([null, null, older, null, newer, null])).toBe(newer);
   });

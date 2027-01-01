@@ -13,18 +13,16 @@ const generateTimeString = (dateString: string | null = null) => {
 };
 
 const getValidDate = (dateString: string | null = null) => {
-  let val;
-  // @ts-expect-error -- new Date(null) is the epoch; the dateString check below
-  // discards it.
-  const date = new Date(dateString);
-  if (dateString && isValidDate(date)) {
-    const offset = date.getTimezoneOffset() * 60_000;
-    const utcDate = new Date(date.toUTCString());
-    return new Date(utcDate.getTime() - offset);
-  } else {
-    val = new Date();
+  if (!dateString) {
+    return new Date();
   }
-  return val;
+  const date = new Date(dateString);
+  if (!isValidDate(date)) {
+    return new Date();
+  }
+  const offset = date.getTimezoneOffset() * 60_000;
+  const utcDate = new Date(date.toUTCString());
+  return new Date(utcDate.getTime() - offset);
 };
 
 export { generateTimeString, timing };

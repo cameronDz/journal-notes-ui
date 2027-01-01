@@ -56,21 +56,15 @@ const LeftNavBar = ({ isDisabled = false, onClick = null }: Props) => {
   return (
     <Fragment>
       <div className={classNames(styles.navBarRoot)}>
-        {Array.isArray(icons) &&
-          icons.map((icon) => {
-            return (
-              icon && (
-                <Fragment key={icon.name}>
-                  <NavIcon
-                    icon={icon.icon}
-                    isDisabled={icon.isDisabledable && isDisabled}
-                    name={icon.name}
-                    onClick={(event) => handleFunction(onClick, event)}
-                  />
-                </Fragment>
-              )
-            );
-          })}
+        {icons.map((icon) => (
+          <NavIcon
+            key={icon.name}
+            icon={icon.icon}
+            isDisabled={icon.isDisabledable && isDisabled}
+            name={icon.name}
+            onClick={(event) => handleFunction(onClick, event)}
+          />
+        ))}
       </div>
     </Fragment>
   );
