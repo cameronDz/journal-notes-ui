@@ -45,7 +45,7 @@ describe("Editor: loading a note", () => {
       expect(radio).toBeDisabled();
     });
 
-    clickNav("create-v2");
+    clickNav("create");
     await waitFor(() => expect(saveButton()).toBeEnabled());
     expect(screen.queryByText(/no note is open/i)).toBeNull();
   });
@@ -54,7 +54,7 @@ describe("Editor: loading a note", () => {
     api.overrides["GET /object/old-note"] = [{ status: 500 }];
     await openApp("#/edit-v2?id=old-note");
     await screen.findByText(loadError);
-    clickNav("create-v2");
+    clickNav("create");
     await waitFor(() => expect(saveButton()).toBeEnabled());
     expect(screen.queryByText(loadError)).toBeNull();
   });

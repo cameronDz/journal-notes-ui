@@ -2,9 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import LeftNavBar from "./leftNavBar";
 
 describe("LeftNavBar tests", () => {
-  it("find icons by role, eight total", async () => {
+  it("find icons by role, seven total", async () => {
     render(<LeftNavBar />);
-    expect(await screen.findAllByRole("button")).toHaveLength(8);
+    expect(await screen.findAllByRole("button")).toHaveLength(7);
   });
 
   it("find icon by title and click, callback sends back name", async () => {

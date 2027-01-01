@@ -8,6 +8,7 @@ import styles from "./navIcon.module.scss";
 type Props = {
   icon?: ReactNode;
   isDisabled?: boolean;
+  label?: string;
   name?: string;
   onClick?: ((name: string) => void) | null;
   size?: SvgIconProps["fontSize"];
@@ -16,6 +17,7 @@ const NavIcon = ({
   icon = null,
   isDisabled = false,
   name = "",
+  label = name,
   onClick = null,
   size = "large",
 }: Props) => {
@@ -30,7 +32,7 @@ const NavIcon = ({
       <IconButton
         className={classNames(styles.iconButton, disabledClass)}
         onClick={handleClick}
-        title={name}
+        title={label}
         size="large"
       >
         <SvgIcon fontSize={size}>{icon}</SvgIcon>

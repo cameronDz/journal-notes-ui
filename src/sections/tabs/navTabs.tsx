@@ -34,12 +34,12 @@ const pages = [
   },
   {
     name: "create-v2",
-    title: "Note Review Creator (V2)",
+    title: "Note Review Creator",
     index: 4,
   },
   {
     name: "edit-v2",
-    title: "Note Review Editor (V2)",
+    title: "Note Review Editor",
     index: 5,
   },
 ];
@@ -132,6 +132,7 @@ const NavTabs = () => {
               {Object.entries(legacyPaths).map(([path, to]) => (
                 <Route key={path} path={path} element={<Redirect to={to} />} />
               ))}
+              <Route path="*" element={<Navigate replace to="/home" />} />
             </Routes>
           </Panel>
         </Grid>

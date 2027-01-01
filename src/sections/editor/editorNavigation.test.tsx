@@ -24,7 +24,7 @@ describe("Editor: moving between editor pages", () => {
 
   it("going from edit to create empties the form and saves a new note", async () => {
     await openEditorOfOldNote();
-    clickNav("create-v2");
+    clickNav("create");
     await waitFor(() => expect(titleField()).toHaveValue(""));
     expect(window.location.hash).toBe("#/create-v2");
 
@@ -53,6 +53,6 @@ describe("Editor: moving between editor pages", () => {
     await waitFor(() => expect(titleField()).toHaveValue("Old title"));
     window.location.hash = "#/create-v2";
     await waitFor(() => expect(titleField()).toHaveValue(""));
-    expect(screen.getByText("Note Review Creator (V2)")).toBeVisible();
+    expect(screen.getByText("Note Review Creator")).toBeVisible();
   });
 });

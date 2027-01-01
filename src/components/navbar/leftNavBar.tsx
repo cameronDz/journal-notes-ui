@@ -4,7 +4,6 @@ import BookOutlined from "@mui/icons-material/BookOutlined";
 import Cached from "@mui/icons-material/Cached";
 import DescriptionTwoTone from "@mui/icons-material/DescriptionTwoTone";
 import PostAdd from "@mui/icons-material/PostAdd";
-import EditOutlined from "@mui/icons-material/EditOutlined";
 import HomeTwoTone from "@mui/icons-material/HomeTwoTone";
 import SearchTwoTone from "@mui/icons-material/SearchTwoTone";
 import VpnKey from "@mui/icons-material/VpnKey";
@@ -31,11 +30,8 @@ const icons = [
   },
   {
     icon: <PostAdd />,
+    label: "create",
     name: "create-v2",
-  },
-  {
-    icon: <EditOutlined />,
-    name: "edit-v2",
   },
   {
     icon: <VpnKey />,
@@ -61,6 +57,7 @@ const LeftNavBar = ({ isDisabled = false, onClick = null }: Props) => {
             key={icon.name}
             icon={icon.icon}
             isDisabled={icon.isDisabledable && isDisabled}
+            label={icon.label}
             name={icon.name}
             onClick={(event) => handleFunction(onClick, event)}
           />

@@ -38,13 +38,13 @@ describe("Editor: unsaved changes", () => {
     typeTitle("Edited title");
     expect(unload().defaultPrevented).toBe(true);
 
-    clickNav("create-v2");
+    clickNav("create");
     fireEvent.click(await screen.findByText("Keep editing"));
     await waitFor(expectNoDialog);
     expect(window.location.hash).toBe("#/edit-v2?id=old-note");
     expect(titleField()).toHaveValue("Edited title");
 
-    clickNav("create-v2");
+    clickNav("create");
     await discardChanges();
     await waitFor(() => expect(titleField()).toHaveValue(""));
     expect(window.location.hash).toBe("#/create-v2");
@@ -54,7 +54,7 @@ describe("Editor: unsaved changes", () => {
 
   it("the browser's Back button asks too", async () => {
     await openApp("#/view");
-    clickNav("create-v2");
+    clickNav("create");
     typeTitle("New title");
     window.history.back();
     await screen.findByText(dialogTitle);

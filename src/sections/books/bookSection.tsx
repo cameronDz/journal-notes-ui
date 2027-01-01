@@ -141,7 +141,7 @@ const BookSection = ({ pageTitle = "" }: Props) => {
                 <div className={classNames(styles.block, styles.width72)}>
                   <NavIcon
                     icon={expandEntry[bookId] ? <UpArrow /> : <DownArrow />}
-                    name={expandEntry[bookId] ? "expand" : "collapse"}
+                    name={expandEntry[bookId] ? "collapse" : "expand"}
                     onClick={() => handleClickShowEntries(bookId)}
                   />
                 </div>

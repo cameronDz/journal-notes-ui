@@ -71,9 +71,11 @@ test.describe("Production bundle smoke tests", () => {
 
   test("the nav icons route to their pages", async ({ page }) => {
     await page.goto("#/home");
-    for (const name of ["view", "search", "books", "create-v2", "home"]) {
+    const routes = { create: "create-v2" };
+    for (const name of ["view", "search", "books", "create", "home"]) {
       await page.getByRole("button", { name, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`#/${name}$`));
+      const route = routes[name] || name;
+      await expect(page).toHaveURL(new RegExp(`#/${route}$`));
     }
   });
 
@@ -113,10 +115,16 @@ test.describe("Production bundle smoke tests", () => {
     });
   }
 
+  test("an unknown address opens the home page", async ({ page }) => {
+    await page.goto("#/nope");
+    await expect(page).toHaveURL(/#\/home$/);
+    await expect(page.getByText("Notes Overview")).toBeVisible();
+  });
+
   test("/#/create redirects to /#/create-v2", async ({ page }) => {
     await page.goto("#/create");
     await expect(page).toHaveURL(/#\/create-v2$/);
-    await expect(page.getByText("Note Review Creator (V2)")).toBeVisible();
+    await expect(page.getByText("Note Review Creator")).toBeVisible();
   });
 
   test("a failed save shows an error and keeps the text", async ({ page }) => {
@@ -141,7 +149,7 @@ test.describe("Production bundle smoke tests", () => {
   test("leaving with unsaved text asks first", async ({ page }) => {
     await page.goto("#/view");
     await signIn(page);
-    await page.getByRole("button", { name: "create-v2", exact: true }).click();
+    await page.getByRole("button", { name: "create", exact: true }).click();
     const title = page.getByLabel("Title", { exact: true });
     await title.fill("Unsaved title");
 
@@ -184,10 +192,10 @@ test.describe("Production bundle smoke tests", () => {
   }
 
   const cardButtons = [
-    ["home", "Edit Note V2", "edit-v2", smokeNote],
-    ["view", "Edit Note V2", "edit-v2", smokeNote],
-    ["books", "Edit Note V2", "edit-v2", smokeBook],
-    ["books", "Clone Note V2", "create-v2", smokeBook],
+    ["home", "Edit Note", "edit-v2", smokeNote],
+    ["view", "Edit Note", "edit-v2", smokeNote],
+    ["books", "Edit Note", "edit-v2", smokeBook],
+    ["books", "Clone Note", "create-v2", smokeBook],
   ];
 
   for (const [from, button, route, note] of cardButtons) {
@@ -196,8 +204,7 @@ test.describe("Production bundle smoke tests", () => {
       await page.goto(`#/${from}`);
       await signIn(page);
       if (from === "books") {
-        // The book's arrow is titled "collapse" while its entries are hidden.
-        const expand = { name: "collapse", exact: true };
+        const expand = { name: "expand", exact: true };
         await page.getByRole("button", expand).first().click();
       }
       const card = page.locator(".MuiCard-root", { hasText: note.title });
