@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.1 2027-01-01]
+
+### Added
+
+- `docs/data-plan.md`: an analysis of the stored notes, the S3 bucket and how long the notes take to load, with a recommendation and proposed steps
+- `utils/check-bucket.mjs`: compares the S3 bucket with the index
+- `utils/delete-notes.mjs`: backs up and deletes notes that aren't in the index
+- `utils/upgrade-articles.mjs`: gives the 87 untyped articles the current ARTICLE format
+- `BACKLOG.md`: book details that differ, tags with more than one spelling, small corrections to single notes, and old notes that an edit upgrades by only one version
+
+### Changed
+
+- `docs/ui-plan.md`: long lists come before loading all notes, with new measurements
+
+### Removed
+
+- `BACKLOG.md`: the finished data analysis, the finished check of the bucket against the index, and the old video game notes saved as articles. No stored note has the fields of that form
+
 ## [4.6.0 2027-01-01]
 
 ### Added

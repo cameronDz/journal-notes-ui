@@ -130,6 +130,7 @@ export default [
   },
   {
     files: [
+      "utils/**/*.mjs",
       "webpack/**/*.mjs",
       "scripts/**/*.js",
       "smoke/**/*.js",
@@ -143,7 +144,7 @@ export default [
     },
   },
   {
-    files: ["webpack/**/*.mjs", "*.config.{js,mjs}"],
+    files: ["utils/**/*.mjs", "webpack/**/*.mjs", "*.config.{js,mjs}"],
     rules: {
       "no-console": "off",
     },

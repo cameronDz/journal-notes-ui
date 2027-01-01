@@ -1,6 +1,6 @@
 # UI plan
 
-Improvements found by exploring the app with Playwright on 2027-01-01 (4.5.10), at 375 and 1280 px wide, with a copy of the 1,318 stored notes. Nothing below step 1 is decided yet: agree on a step before starting it.
+Improvements found by exploring the app with Playwright on 2027-01-01 (4.5.10), at 375 and 1280 px wide, with a copy of the 1,318 stored notes. Nothing below step 1 is decided yet: agree on a step before starting it. Steps 2, 4 and 5 follow `docs/data-plan.md`, which sets their order.
 
 One PR at a time. Each PR updates the status table, and renews the screenshots if the look changes (`CLAUDE.md`, Testing). When the plan is done or dropped, delete this file and move anything still open to `BACKLOG.md`.
 
@@ -9,24 +9,21 @@ One PR at a time. Each PR updates the status table, and renews the screenshots i
 | Step | What                                                                                                         | Status        |
 | ---- | ------------------------------------------------------------------------------------------------------------ | ------------- |
 | 1    | Tooltips, unknown addresses, V2 wording, current page, top bar with title and sign-in status, edit icon gone | Done in 4.6.0 |
-| 2    | Say when only some notes are loaded                                                                          | On hold       |
+| 2    | Load the other notes in the background, and say how many are loaded                                          | Proposed      |
 | 3    | Names and navigation                                                                                         | Proposed      |
-| 4    | Long lists                                                                                                   | Proposed      |
-| 5    | Search                                                                                                       | Proposed      |
+| 4    | Long lists (before step 2)                                                                                   | Proposed      |
+| 5    | Search (after steps 4 and 2)                                                                                 | Proposed      |
 | 6    | Cards                                                                                                        | Proposed      |
 | 7    | Editor                                                                                                       | Proposed      |
 | 8    | Further exploration                                                                                          | Proposed      |
 
 ## Proposed steps
 
-### 2. Say when only some notes are loaded
+### 2. Load the other notes in the background, and say how many are loaded
 
-The app starts with the newest 25 notes, and no page says so. Books shows "Total Books: 2" until load-all, then 82, and one book goes from 19 notes to 26. Search and its tags cover only the loaded notes.
+The app starts with the newest 25 notes, and no page says so. Books shows "Total Books: 2" until load-all, then 82, and one book goes from 19 notes to 26. Search offers 8 of the 367 tags.
 
-On hold until the data is analysed ("Analyse the data in the app" in `BACKLOG.md`). The analysis decides between these, and may change steps 4 and 5:
-
-- Show "25 of 1,318 notes loaded" with a "Load all" button on Books, Search and the Notes List.
-- Load everything by itself on Books and Search.
+The analysis (`docs/data-plan.md`) recommends loading the other notes by itself after the first 25, with "25 of 1,318 notes loaded" on Books, Search and the Notes List until it is done. A "Load all" button alone isn't enough: load-all took 50 to 78 s. It needs step 4 first, and its details are in step 2 of the data plan.
 
 ### 3. Names and navigation
 
@@ -38,13 +35,15 @@ On hold until the data is analysed ("Analyse the data in the app" in `BACKLOG.md
 
 ### 4. Long lists
 
-After load-all, the Notes List is about 292,000 px tall with 30,000 elements. Changing the sort order took 0.8 s and leaving Search took 2.3 s, measured with other pages running at the same time, so measure again first.
+After load-all, the Notes List is about 292,000 px tall with 30,000 elements. Measured again on 2027-01-01 with nothing else running: showing all notes takes 0.6 s on the Notes List and 0.7 s on Search, and changing the sort order 0.5 s. With the processor slowed down 4 times, like a phone, they take 3.8, 3.8 and 3.0 s. Leaving Search takes 0.1 s, not the 2.3 s measured first.
+
+This comes before step 2: with the notes loading by themselves, the freeze would come without a click.
 
 - Show the notes in batches ("Show more"), or render only the visible ones. Batches are simpler and need no new dependency.
 
 ### 5. Search
 
-- Add a text search over title, author, description, comments and quotes. There is none today. It needs step 2 to be useful, and step 4 to be fast.
+- Add a text search over title, author, description, comments and quotes. There is none today. It needs step 2 to be useful, and step 4 to be fast. It can run in the browser: looking through the text of all 1,318 notes takes about 10 ms, so the storage API needs no search.
 - Add a tag with one click, and show the chosen tags as chips that a click removes. Today a tag must be selected and then added with a button.
 - Show how many notes match.
 
