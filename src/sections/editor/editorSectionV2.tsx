@@ -123,7 +123,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   }, []);
 
   const isIdMissing = !isNew && !editId;
-  const isNoteMissing = (!!editId || !!cloneId) && !hasLoadedNote;
+  const isNotePending = (!!editId || !!cloneId) && !hasLoadedNote;
 
   const loadForm = useCallback(() => {
     loadNote(editId || cloneId, (note) => {
@@ -143,13 +143,13 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
   // Loads the note only once: signing in again, for example to retry a failed
   // save, must not replace the user's text.
   useEffect(() => {
-    if (isUserSecured && isNoteMissing) {
+    if (isUserSecured && isNotePending) {
       loadForm();
     }
-  }, [isNoteMissing, isUserSecured, loadForm]);
+  }, [isNotePending, isUserSecured, loadForm]);
 
   const isDisabled =
-    isIdMissing || isLoadingNote || isNoteMissing || isSaving || !isUserSecured;
+    isIdMissing || isLoadingNote || isNotePending || isSaving || !isUserSecured;
 
   const clearForm = () => {
     setValues(generateFormValues(getInputs(type)));
@@ -262,7 +262,7 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
           Must log in with user credentials in order to create journal notes.
         </Alert>
       )}
-      {isUserSecured && isNoteMissing && !!errorLoadNote && (
+      {isUserSecured && isNotePending && !!errorLoadNote && (
         <RetryAlert onRetry={loadForm}>Couldn't load the note.</RetryAlert>
       )}
       <JournalFormV2
