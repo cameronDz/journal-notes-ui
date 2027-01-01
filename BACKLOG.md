@@ -21,13 +21,29 @@ The details are in the sections below.
 ### Pages (`src/auth/`, `src/sections/`)
 
 - **A note saved from the edit page without an ID is never listed** (`sections/editor/editorSectionV2.tsx`). The nav bar's "edit-v2" icon opens `/edit-v2` with no `?id=`, where the form is empty and enabled. Saving sends `PUT /update/<new id>` and reports success, but the ID is never added to the index. Found while fixing the edit page's load errors.
-- **Notes without a type open as an empty form** (`sections/editor/editorSectionV2.tsx`). 97 of the 1,318 stored notes (2026-12-31) have no `journalType`. The pages show them as articles, but the edit page has no form for them. Decide whether to give them a type in storage or to edit them as articles. Found while checking the data from the storage API.
+- **Notes without a type open as an empty form** (`sections/editor/editorSectionV2.tsx`). 97 of the 1,318 stored notes (2026-12-31) have no `journalType`. The pages show them as articles, but the edit page has no form for them. One is an interview and nine are test entries (see "Stored notes"); the other 87 look like articles. Decide whether to set those to `ARTICLE` in storage or to edit untyped notes as articles. Found while checking the data from the storage API.
 
 ## Features and improvements
 
 - [ ] **Explore the UI with Playwright** and suggest improvements.
 - [ ] **Cards support every journal type.** From the README's TODO list ("Upgrade cards to support multiple types").
 - [ ] **Move the journal types and form schema to the storage API**, so forms can change without a release. From the README's TODO list.
+
+## Stored notes
+
+Changes to the data in storage. Back up each note first. `PUT /update/index` replaces the whole index, so build it from a list fetched just before.
+
+- [ ] **Give the untyped interview its type.** Note `20c9090e-bdf0-4aa2-b5d4-2a367fc053f1` is a real interview with no `journalType`. The `PERSONAL_INTERVIEW` type and its form already exist and have all of this note's fields, so no new type is needed: set the note's `journalType` to `PERSONAL_INTERVIEW` and keep the rest. Then check that it opens in the editor with its text. Interviews have no `title`, so their cards show no heading, interviewee or context: add a card for the type, here or with "Cards support every journal type".
+- [ ] **Remove the nine test entries.** Notes from September and October 2021 with no real content. First take their IDs out of the index, then delete the objects from S3. The storage API that this app uses has no delete, so the S3 part is done outside this repo. In this order, the index never lists a note that is gone.
+  - `1db0246a-dba1-4f14-860c-5c509eca6efc`
+  - `33144f4d-f387-4ff7-8b1c-43bb70ec8597`
+  - `3432a645-7ae1-4e72-9e79-a4d96facd686`
+  - `4a675b36-d793-45a3-b00b-0362bf67dd94`
+  - `57799db6-7a19-4047-84c9-6360768ca56e`
+  - `581c2ef5-96c2-4140-a137-b6fbcbf68486`
+  - `5a474870-52a4-4fe5-a77b-f69f24412a47`
+  - `9c95275f-d751-4951-9651-a36121688858`
+  - `ddb5ffc7-55fd-4487-8afd-1247d8d9cae5`
 
 ## Tooling and code health
 
