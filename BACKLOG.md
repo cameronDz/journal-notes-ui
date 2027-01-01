@@ -20,7 +20,6 @@ The details are in the sections below.
 
 ### Pages (`src/auth/`, `src/sections/`)
 
-- **A note saved from the edit page without an ID is never listed** (`sections/editor/editorSectionV2.tsx`). The nav bar's "edit-v2" icon opens `/edit-v2` with no `?id=`, where the form is empty and enabled. Saving sends `PUT /update/<new id>` and reports success, but the ID is never added to the index. Found while fixing the edit page's load errors.
 - **Notes without a type open as an empty form** (`sections/editor/editorSectionV2.tsx`). 97 of the 1,318 stored notes (2026-12-31) have no `journalType`. The pages show them as articles, but the edit page has no form for them. One is an interview and nine are test entries (see "Stored notes"); the other 87 are articles. Upgrading them in storage, as listed there, fixes this. Found while checking the data from the storage API.
 
 ## Features and improvements
@@ -33,6 +32,7 @@ The details are in the sections below.
 
 Changes to the data in storage. Back up each note first. `PUT /update/index` replaces the whole index, so build it from a list fetched just before.
 
+- [ ] **Check that every note in the S3 bucket is listed in the index.** A note that isn't listed never shows in the app; known causes are a failed index update and saving from `/edit-v2` without an ID (possible until 4.5.10). List the bucket's keys with the AWS CLI (`aws s3api list-objects-v2`; read-only access is enough), fetch the index (`GET /object/index`), and compare them both ways: objects that aren't listed, and listed IDs with no object. Leave out objects that aren't notes, such as the index itself, and look for duplicate IDs in the index. The check changes nothing: read each unlisted note, then decide whether to add its ID to the index or delete it.
 - [ ] **Give the untyped interview its type.** Note `20c9090e-bdf0-4aa2-b5d4-2a367fc053f1` is a real interview with no `journalType`. The `PERSONAL_INTERVIEW` type and its form already exist and have all of this note's fields, so no new type is needed: set the note's `journalType` to `PERSONAL_INTERVIEW` and keep the rest. Then check that it opens in the editor with its text. Interviews have no `title`, so their cards show no heading, interviewee or context: add a card for the type, here or with "Cards support every journal type".
 - [ ] **Upgrade the 87 untyped articles to the current ARTICLE version** (`1.1.1`). Saved from 2019 to 2021, before notes had a type; each links to an article. For each note, set `journalType` to `ARTICLE` and `_version` to `1.1.1`, add an empty `definitions` list, and rename `createdDate` to `createDate` in the entries of `comments` and `quotes`, as newer notes have it. Keep everything else, the `id` and the note's own `createdDate` included. The tags need no change. These are updates (`PUT /update/:id`), so the index stays as it is. Then check that no stored note is left without a type, and remove `UntypedNote` from `libs/types.ts` and the missing type from `isNote`. The IDs, oldest first:
   - `23a0d273-6850-4c47-aa3f-570559d522a6`
