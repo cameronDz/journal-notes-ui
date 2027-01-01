@@ -1,43 +1,42 @@
 # Data plan
 
-How the app should load and show its notes, from an analysis of the stored notes, the S3 bucket and the real storage API on 2027-01-01 (4.6.0). The analysis changed nothing. No step is started, and the decisions below come first.
+How the app should load and show its notes, from an analysis of the stored notes, the S3 bucket and the real storage API on 2027-01-01 (4.6.0). The analysis changed nothing, and no step is started.
 
-**The storage API's code stays as it is.** The app can use new JSON files in the bucket: the API returns any of them by name (`GET /object/:key`) and a signed-in app can save them (`PUT /update/:key`), as it does with `index`.
+Decided on 2027-01-01:
+
+- **The storage API's code stays as it is.**
+- **No combined file of all notes for now,** so nothing needs rebuilding. The idea is kept under "Extra files in the bucket".
+- **Versioning stays off for the bucket.**
 
 One PR at a time. Each PR updates the status table. When the plan is done or dropped, delete this file and move anything still open to `BACKLOG.md`.
 
 ## Recommendation
 
-**Put a copy of all notes in one extra file in the bucket, and load it in the background after the newest 25.** Say how many notes are loaded until it arrives. Each note's own file stays the original, and the combined file can be rebuilt from them at any time.
+**Load the other notes in the background after the newest 25, four batches at a time, from the files that exist today.** Say how many notes are loaded until all are there.
 
 - **Only Home is right with 25 notes.** Books shows 2 of 82 books, and Search offers 8 of 367 tags. A message would be honest, but the pages would stay wrong.
-- **The wait comes from the number of files, not their size.** Load-all took 50 to 78 s on a fast connection, and 96 to 98% of that was waiting for the API, which opens the notes one at a time. One file is one read.
-- **All notes fit in one file.** They are 4.1 MB, and grow by about 0.7 MB a year. Loading the file should take 1 to 3 s on a fast connection and about 21 s on a slow one (estimated). Step 2 measures it before the app depends on it.
-- **The app never rewrites the big file.** It only adds an ID to a short list of edited notes, and a script rebuilds the big file now and then.
+- **Four batches at a time take 16 s instead of 50 to 78 s** (measured once, from Node). The API opens the notes of a batch one at a time, but answers several batches at once.
+- **The wait is in the background.** The first 25 notes show as soon as today, and the newest notes arrive first.
+- **It gets slower as notes are added:** about 19 s at the end of 2027 and 30 s at the end of 2031 (estimated). If that is too slow, compare the options again.
 - **Long lists come first.** With all notes, Search and the Notes List freeze for 0.6 to 0.7 s on this computer and for almost 4 s on a processor 4 times slower. Loading by itself would cause that freeze without a click.
 
 ## Status
 
-| Step | What                                                             | Where         | Status   |
-| ---- | ---------------------------------------------------------------- | ------------- | -------- |
-| 1    | Show long lists in batches                                       | App           | Proposed |
-| 2    | Script that builds the combined file, and measure loading it     | utils/        | Proposed |
-| 3    | Record edited notes when saving                                  | App           | Proposed |
-| 4    | Load the other notes in the background, and show how many loaded | App           | Proposed |
-| 5    | Measure again, and split the combined file if phones need it     | utils/ or app | Proposed |
-| 6    | Text search                                                      | App           | Proposed |
+| Step | What                                                             | Status   |
+| ---- | ---------------------------------------------------------------- | -------- |
+| 1    | Show long lists in batches                                       | Proposed |
+| 2    | Load the other notes in the background, and show how many loaded | Proposed |
+| 3    | Measure again                                                    | Proposed |
+| 4    | Text search                                                      | Proposed |
 
-Step 4 needs the other three before it.
+Step 2 needs step 1, and step 4 needs both. All of them change only the app.
 
 ## Decisions to make
 
 1. **Load all notes by themselves?** Recommended: yes. The alternative is the "Load all" button with a count, which leaves Books and Search incomplete until it is clicked.
-2. **When should the background load start?** Recommended: right after the first 25, on every page, so that Books and Search are often ready when opened. Starting when Books, Search or the Notes List opens saves 4.1 MB on visits that use only Home or the editor, which matters most on mobile data.
-3. **One combined file, or a summary and a text file?** Recommended: one file first. Two files help only on slow connections (see "Extra files in the bucket").
-4. **How is the combined file rebuilt?** Recommended: by hand with a script, about once a month. Missing a rebuild makes the load slower, but not wrong, as long as notes are edited only in the app.
-5. **Batches or only the visible notes (step 1)?** Recommended: batches ("Show more"). They need no new dependency.
-6. **Turn on versioning for the bucket?** Recommended: yes, before correcting any stored notes. It is off, so S3 can't restore a note that was overwritten or deleted.
-7. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". They are independent of this plan.
+2. **When should the background load start?** Recommended: right after the first 25, on every page, because 16 s is long to wait once Books or Search is open. Starting when Books, Search or the Notes List opens saves 4.1 MB and the API's work on visits that use only Home or the editor, which matters most on mobile data.
+3. **Batches or only the visible notes (step 1)?** Recommended: batches ("Show more"). They need no new dependency.
+4. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". They are independent of this plan.
 
 ## Findings
 
@@ -177,39 +176,30 @@ Measured on the copy of all notes.
 
 ### Extra files in the bucket
 
+**Not planned for now** (decided on 2027-01-01). Kept in case loading gets too slow: the API returns any JSON file in the bucket by name (`GET /object/:key`), so one file could replace 1,318 reads.
+
 | File                                        | Size now     | Reads | What it gives                                                        |
 | ------------------------------------------- | ------------ | ----: | -------------------------------------------------------------------- |
-| **All notes, as they are**                  | 4,079 KB     |     1 | Everything: complete pages, opened cards and text search             |
+| All notes, as they are                      | 4,079 KB     |     1 | Everything: complete pages, opened cards and text search             |
 | Summaries: no lists, empty fields, versions | 786 KB       |     1 | Closed cards, tags, sorting and Books. Opening a card needs the rest |
 | Text: only the lists                        | about 3.2 MB |     1 | Loaded after the summaries, for opened cards and search              |
-| Books: one entry for each of the 82         | 26 KB        |     1 | Only the list of books. The app can make it from either file above   |
-| One file per year                           | up to 1.3 MB |     8 | Newest year first. Useful only if one file becomes too slow          |
+| Books: one entry for each of the 82         | 26 KB        |     1 | Only the list of books                                               |
+| One file per year                           | up to 1.3 MB |     8 | Newest year first                                                    |
 
-On the slow connection, the summaries would take about 4 s and all notes about 21 s (estimated from 1.6 Mbit/s). Start with one file, and split it in step 5 only if phones need it.
-
-**Keeping it correct without changing the API.** Two files, next to `index`:
-
-- `notes-all`: `{ "builtAt": ..., "list": [notes] }`, written only by the script.
-- `notes-edited`: `{ "list": [ids] }`, the notes edited since then.
-
-To load, the app reads `index` and `notes-edited` first, and `notes-all` last. It uses `notes-all` for the IDs in the index, and fetches with `POST /objects` only those that are missing from it (new notes) or listed as edited. A note removed from the index disappears by itself.
-
-To save an edit, the app adds the ID to `notes-edited` **before** it updates the note. If the save then fails, the only cost is one extra fetch. New notes need nothing, because the index already shows them.
-
-At the pace of 2026 (225 new notes and about 35 later edits a year), a month adds about 20 notes to fetch, which takes about 1 s. Without `notes-all`, the app loads in batches as it does today.
+One file with all notes should load in 1 to 3 s on a fast connection and about 21 s on a slow one (estimated). It would need a script that rebuilds it now and then, and a second file listing the notes edited since, which the app adds to before it saves an edit.
 
 ## Options compared
 
-| Option                                  | Fixes                                                          | Cost                                                | Risks                                                                                                   |
-| --------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| A. Keep 25 and say so                   | Honesty only. Books and Search stay incomplete                 | Small                                               | Load-all still takes 50 to 78 s                                                                         |
-| B. Load today's files in the background | Every page is complete, after 16 s (4 batches at a time)       | Medium: the pages must stay usable while notes load | Gets slower with every note, and keeps the API busy on each visit                                       |
-| **C. B, from one combined file**        | Every page is complete, after 1 to 3 s (estimated)             | Medium: B, a script, and the list of edits          | An edit made outside the app, by a script for example, shows only after a rebuild. 4.1 MB on each visit |
-| D. Summaries and text in two files      | As C, and cards appear sooner on slow connections              | Medium to large: notes arrive in two parts          | As C, and cards opened before the text arrives                                                          |
-| E. Keep a copy in the browser           | Every page is complete at once, from the second visit on       | Large: storage, updates, and clearing it            | Must download all notes again after each rebuild, or it can miss edits. Not needed if C is fast enough  |
-| F. Change the storage API               | The cause of the wait: read several notes at once and compress | Not an option for now                               | The API isn't changed in this plan                                                                      |
+| Option                                      | Fixes                                                          | Cost                                                | Risks                                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| A. Keep 25 and say so                       | Honesty only. Books and Search stay incomplete                 | Small                                               | Load-all still takes 50 to 78 s                                                          |
+| **B. Load today's files in the background** | Every page is complete, after 16 s (4 batches at a time)       | Medium: the pages must stay usable while notes load | Gets slower with every note, and keeps the API busy and downloads 4.1 MB on each visit   |
+| C. B, from one combined file                | Every page is complete, after 1 to 3 s (estimated)             | Medium: B, a script, and the list of edits          | Not for now: it must be rebuilt regularly                                                |
+| D. Summaries and text in two files          | As C, and cards appear sooner on slow connections              | Medium to large: notes arrive in two parts          | Not for now, as C                                                                        |
+| E. Keep a copy in the browser               | Every page is complete at once, from the second visit on       | Large: storage, updates, and clearing it            | Can't tell which notes were edited on another device, unless it downloads them all again |
+| F. Change the storage API                   | The cause of the wait: read several notes at once and compress | Not an option for now                               | The API isn't changed in this plan                                                       |
 
-Recommended: C. For E, IndexedDB wrote all notes in 0.06 s and read them in 0.07 s (measured once in Chrome), so it stays possible later.
+Recommended: B. For E, IndexedDB wrote all notes in 0.06 s and read them in 0.07 s (measured once in Chrome), so it stays possible later.
 
 ## Proposed steps
 
@@ -217,35 +207,24 @@ Recommended: C. For E, IndexedDB wrote all notes in 0.06 s and read them in 0.07
 
 Step 4 of `docs/ui-plan.md`. Show the first notes on Search and the Notes List, with a "Show more" button. Sorting and filtering still use all loaded notes. Aim for a re-sort under 0.1 s here, with all notes loaded.
 
-### 2. Build the combined file, and measure it
-
-- Add a script to `utils/` that reads `notes-edited`, then the index and the notes it lists, and writes `notes-all`. It previews by default, like the others. The first run also creates an empty `notes-edited`, which step 3 needs.
-- Last, it removes from `notes-edited` the IDs it read at the start, unless the file changed in the meantime.
-- Measure `GET /object/notes-all` on a fast and a slow connection. If it takes more than about 5 s on the fast one, stop and compare again with option B.
-- Teach `utils/check-bucket.sh` that the two files aren't notes.
-
-### 3. Record edited notes when saving
-
-Add the ID to `notes-edited` before `PUT /update/:id`, from a list fetched just before, as `addToIndex` does. If that fails, don't save the note, and show the usual error. The step changes nothing that the user sees.
-
-### 4. Load the other notes in the background
+### 2. Load the other notes in the background
 
 Step 2 of `docs/ui-plan.md`.
 
-- After the first 25, load as described in "Extra files in the bucket".
+- After the first 25, load the rest in batches of 100, newest first, 4 at a time.
 - Show "25 of 1,318 notes loaded" on Books, Search and the Notes List until all are there. If some fail, keep the count and the retry message.
-- If `notes-all` is missing or invalid, load in batches of 100, newest first, 4 at a time.
 - Remove the load-all icon, or keep it only to load again.
 - **Keep the pages usable.** Today `isLoadingNotes` hides every list during a load, and each change to `notes` clears Search's tag filter and closes the opened books. Neither may happen during a background load.
 - Notes saved during the load must survive it, as `storeNote` does now.
+- Check that opening or saving a note in the editor isn't noticeably slower while the batches load.
 
-### 5. Measure again
+### 3. Measure again
 
-Repeat the measurements, on a real phone too. If closed cards take too long there, split `notes-all` into summaries and text. Then delete this plan.
+Repeat the measurements in Chrome, on a real phone too. If the load is too slow, compare the options again.
 
-### 6. Text search
+### 4. Text search
 
-Step 5 of `docs/ui-plan.md`, in the browser. Turning every note into lowercase text took 9 ms, and looking through it 0.5 ms (measured once in Node). With 174 tags used once, consider sorting the tag list by use.
+Step 5 of `docs/ui-plan.md`, in the browser. Turning every note into lowercase text took 9 ms, and looking through it 0.5 ms (measured once in Node). With 174 tags used once, consider sorting the tag list by use. Then delete this plan.
 
 ### Considered, not planned
 

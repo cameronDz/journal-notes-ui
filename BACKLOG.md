@@ -32,9 +32,8 @@ The details are in the sections below.
 
 ## Stored notes
 
-Changes to the data in storage. Back up each note first. `PUT /update/index` replaces the whole index, so build it from a list fetched just before.
+Changes to the data in storage. Back up each note first: the bucket has no versioning, by choice, so that copy is the only way back. `PUT /update/index` replaces the whole index, so build it from a list fetched just before.
 
-- [ ] **Turn on versioning for the S3 bucket**, before any change below. It is off (2027-01-01), so S3 can't restore a note that was overwritten or deleted.
 - [ ] **Delete the three notes that aren't in the index.** They never show in the app and have no content (read on 2027-01-01): two empty book forms and a test entry. `utils/delete-notes.sh` backs them up and deletes them.
   - `7695b00a-58e8-4422-9a13-4073196d4439`
   - `f5e7006a-4b89-4275-b616-59fdd7d1dadd`
