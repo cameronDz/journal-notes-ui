@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { AppHeader } from ".";
+import AppHeader from "./appHeader";
 
 describe("AppHeader tests", () => {
   it.each([

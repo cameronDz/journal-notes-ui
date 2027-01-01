@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { useNavigate } from "react-router";
-import classNames from "classnames";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
 import { latestArticle } from "../../libs/latestArticle";
@@ -38,7 +37,7 @@ const LandingSection = () => {
       <div>{landingText.textOverview}</div>
       <div>
         {(isLoading || !note) && (
-          <span className={classNames(styles.simpleLandingText)}>{text}</span>
+          <span className={styles.simpleLandingText}>{text}</span>
         )}
         {!isLoading && !!note && (
           <Fragment>

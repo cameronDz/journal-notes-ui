@@ -107,12 +107,12 @@ const BookSection = () => {
         <h4 className={classNames(styles.inlineBlock, styles.marginR12)}>
           Total Books:
         </h4>
-        <span className={classNames(styles.inlineBlock)}>
+        <span className={styles.inlineBlock}>
           {Object.keys(meta).length || "0"}
         </span>
         <div className={classNames(styles.inlineBlock, styles.margin12)}>
           <FormControlLabel
-            className={classNames(styles.padding2)}
+            className={styles.padding2}
             control={
               <Switch
                 checked={showEntry}
@@ -129,8 +129,8 @@ const BookSection = () => {
         const entries = meta[bookId].entryIds.length;
         const isChild = entries > 1;
         return (
-          <section key={bookId} className={classNames(styles.paddingB6)}>
-            <div className={classNames(styles.flex)}>
+          <section key={bookId} className={styles.paddingB6}>
+            <div className={styles.flex}>
               <div className={classNames(styles.inlineBlock, styles.margin12)}>
                 <div className={classNames(styles.block, styles.width72)}>
                   {`Notes: ${entries}`}

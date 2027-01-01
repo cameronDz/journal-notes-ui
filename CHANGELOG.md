@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The nav bar's edit icon, which opened the edit page with no note. Notes are edited from their cards
 
-`bundle.js` goes from 639,600 to 639,477 bytes
+`bundle.js` goes from 639,600 to 639,375 bytes
 
 ## [4.5.10 2027-01-01]
 

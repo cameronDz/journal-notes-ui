@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import classNames from "classnames";
 import BookOutlined from "@mui/icons-material/BookOutlined";
 import Cached from "@mui/icons-material/Cached";
 import DescriptionTwoTone from "@mui/icons-material/DescriptionTwoTone";
@@ -56,7 +55,7 @@ const LeftNavBar = ({
 }: Props) => {
   return (
     <Fragment>
-      <div className={classNames(styles.navBarRoot)}>
+      <div className={styles.navBarRoot}>
         {icons.map((icon) => (
           <NavIcon
             key={icon.name}

@@ -56,6 +56,7 @@ After load-all, the Notes List is about 292,000 px tall with 30,000 elements. Ch
 
 ### 7. Editor
 
+- Tidy the journal type buttons on a phone. The eight radio buttons, each with its label above it, wrap into four or five uneven rows that don't line up, and push the form down. Use a dropdown on narrow screens, or a two-column grid with each label beside its button.
 - Show "Update" and "Remove" on a list field only when an entry is selected. Today each list shows three disabled buttons.
 - Keep Save in view. On a phone the article form is about 2,500 px tall, with Save at the end.
 - Hide the card preview until the form has some text.

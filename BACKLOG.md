@@ -135,6 +135,7 @@ Changes to the data in storage. Back up each note first. `PUT /update/index` rep
 
 ## Tooling and code health
 
+- [ ] **Remove `classNames()` around a single class** in the remaining components (`components/displays/`, `filters/`, `footer/`, `inputs/listFieldV2.tsx`, `standardButton.tsx`, `sections/tabs/panel.tsx`). `className={styles.x}` does the same.
 - [ ] **Separate files for large packages** (React, React DOM, MUI), from our own minified build or a CDN. On GitHub Pages this saves visitors no download: every deploy changes the ETag of every file, so browsers fetch unchanged ones again. It pays off only if the files come from a CDN at runtime (jsDelivr lets browsers keep them for a year, and can serve files from this repo), which makes the app depend on that CDN, or if the site moves to a host with configurable cache headers. Measured 2026-12-31 (4.5.8):
   - React 19 and MUI 9 publish no minified browser files. jsDelivr's generated ones for MUI are 108 files (1.2 MB) and pull in three more versions of React, which can break hooks. `umd-react` on npm is an unofficial rebuild.
   - Our own webpack build of only React and React DOM works best: a 221 KB file next to a 419 KB `bundle.js`, with the same total download. The rest of the app uses it through `externals`. Adding the MUI parts in use makes it 484 KB, and it needs a rebuild for each new MUI component. Both pass the smoke tests.

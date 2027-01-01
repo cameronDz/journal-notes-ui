@@ -73,7 +73,7 @@ src/
 
 Conventions:
 
-- **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={classNames(styles.x)}`. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. MUI injects its styles first (`StyledEngineProvider injectFirst`), so module rules win at equal specificity. Style with SCSS modules, not `styled()` or `sx`. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
+- **Styles** live in a `<component>.module.scss` CSS module next to the component, imported as `import styles from "./<component>.module.scss"` and used as `className={styles.x}`. Use `classNames()` only to combine classes or add one conditionally, never around a single class. Class names are camelCase. Shared values come from `@use ".../styles/variables" as *;`. MUI injects its styles first (`StyledEngineProvider injectFirst`), so module rules win at equal specificity. Style with SCSS modules, not `styled()` or `sx`. In Jest, `.scss` imports map to `identity-obj-proxy`, so `styles.x` is `"x"`.
 - **Avoid `!important` and `:global`** in new styles. Put a module class on the MUI component with `className`, or use its props, instead of reaching into MUI's internal class names.
 - **MUI theme** (`libs/theme.ts`): overrides that keep the Material-UI v4 look under MUI v5 and later (v4 palette, grey default Buttons, v4 input and dialog spacing). Set `variant="standard"` on `TextField`, `Select` and `FormControl`; MUI defaults to `outlined`. Pass input and label props through `slotProps` (`slotProps={{ inputLabel: ... }}`): the `InputLabelProps`-style props are deprecated, and v9 removes some of them along with classes such as `inputMultiline`.
 - **React 18 batches state updates**, including those in timeouts and promises, and renders them later. Don't rely on a `setTimeout` running after a render.
@@ -87,7 +87,7 @@ Conventions:
   - After an `await`, update from the previous value (`setNotes((prev) => ...)`): a value read before it may be out of date. The token is the one from when the action started.
 - **HTTP** uses `window.fetch` directly (axios was removed). Callers pass an `AbortController` signal in `config`, kept in a module-level `let abortCtrl...` variable or, in the editor, a ref.
 - **Defensive helpers:** use `defaultEmptyString`, `defaultUniqueArray`, `defaultEmptyObject` (`libs/defaults.ts`) and `handleFunction(fn, ...args)` (`libs/eventUtil.ts`) instead of inline null checks.
-- **Barrel files:** most folders have an index file that re-exports their components (`index.ts`).
+- **Barrel files:** many folders have an `index.ts` that re-exports their components. Don't add one for a single component: import it from its file (`components/header/appHeader`).
 
 ### TypeScript
 
@@ -150,4 +150,4 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a dat
 
 - **`BACKLOG.md`** holds every known bug and planned change: bugs by area, features, tooling, dependencies to watch, and migrations considered but not planned. Add a bug there when you find one you aren't fixing, and remove an item in the PR that finishes it. A bug fix is a patch version. Closely related fixes (the same code, or one depends on the other) may share a PR; unrelated ones get their own. A refactor or conversion never fixes a bug on the side: a PR that only restructures code must not change behaviour. `@ts-expect-error` reasons for known bugs end with `(BACKLOG.md)`.
 - A multi-PR plan lives in `docs/` while it runs: one PR at a time, each step its own commit validated on its own, with a status table updated in each PR. Delete the plan when it is complete, and move anything still open to the backlog. The finished plans (React 18 and MUI v5, every dependency to its latest major, the TypeScript conversion, the quick wins, and the move from Redux to React context) are in git history and `CHANGELOG.md`.
-- The production bundle is about 629 KiB (`bundle.js` 639,477 bytes at 4.6.0), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.
+- The production bundle is about 629 KiB (`bundle.js` 639,375 bytes at 4.6.0), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.

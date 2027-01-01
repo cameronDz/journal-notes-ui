@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Grid } from "@mui/material";
 import LoadingBar from "../../components/loadingBar";
@@ -34,11 +33,9 @@ const NavTabs = () => {
   const editorKey = `${pathname}${search}`;
 
   return (
-    <div className={classNames(styles.contentRoot)}>
-      <div className={classNames(styles.contentTop)}>
-        {isLoading && <LoadingBar />}
-      </div>
-      <Grid className={classNames(styles.gridWrapper)} container spacing={0}>
+    <div className={styles.contentRoot}>
+      <div className={styles.contentTop}>{isLoading && <LoadingBar />}</div>
+      <Grid className={styles.gridWrapper} container spacing={0}>
         <Grid
           size={{
             xs: 12,

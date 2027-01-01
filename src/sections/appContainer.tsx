@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useState, Fragment } from "react";
 import { useLocation, useNavigate } from "react-router";
-import classNames from "classnames";
 import { useAuth } from "../state/auth/authContext";
 import { useEditor } from "../state/editor/editorContext";
 import { useEditorActions } from "../state/editor/useEditorActions";
 import { useNotes } from "../state/notes/notesContext";
 import { useNotesActions } from "../state/notes/useNotesActions";
 import { AppFooter } from "../components/footer";
-import { AppHeader } from "../components/header";
+import AppHeader from "../components/header/appHeader";
 import { LeftNavBar } from "../components/navbar";
 import RetryAlert from "../components/retryAlert";
 import UnlistedNotesAlert from "../components/unlistedNotesAlert";
@@ -68,16 +67,16 @@ const AppContainer = () => {
 
   return (
     <Fragment>
-      <div className={classNames(styles.appWrapper)}>
-        <div className={classNames(styles.appNavBarWrapper)}>
+      <div className={styles.appWrapper}>
+        <div className={styles.appNavBarWrapper}>
           <LeftNavBar
             currentName={page?.name}
             onClick={handleIconClick}
             isDisabled={isLoadedAll || isLoading}
           />
         </div>
-        <div className={classNames(styles.appContentOuterWrapper)}>
-          <div className={classNames(styles.appContentInnerWrapper)}>
+        <div className={styles.appContentOuterWrapper}>
+          <div className={styles.appContentInnerWrapper}>
             <AppHeader isSignedIn={isUserSecured} title={page?.title} />
             {!isLoading && !!(errorIndex || errorNotes) && (
               <RetryAlert onRetry={() => loadNotes(isLimited)}>
@@ -89,7 +88,7 @@ const AppContainer = () => {
             <NavTabs />
           </div>
         </div>
-        <div className={classNames(styles.appFooter)}>
+        <div className={styles.appFooter}>
           <AppFooter />
         </div>
       </div>
