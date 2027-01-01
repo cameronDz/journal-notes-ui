@@ -1,40 +1,43 @@
 # Data plan
 
-How the app should load and show its notes, from an analysis of all 1,318 stored notes and the real storage API on 2027-01-01 (4.6.0). The analysis changed nothing. No step is started, and the decisions below come first.
+How the app should load and show its notes, from an analysis of the stored notes, the S3 bucket and the real storage API on 2027-01-01 (4.6.0). The analysis changed nothing. No step is started, and the decisions below come first.
+
+**The storage API's code stays as it is.** The app can use new JSON files in the bucket: the API returns any of them by name (`GET /object/:key`) and a signed-in app can save them (`PUT /update/:key`), as it does with `index`.
 
 One PR at a time. Each PR updates the status table. When the plan is done or dropped, delete this file and move anything still open to `BACKLOG.md`.
 
 ## Recommendation
 
-**Keep starting with the newest 25 notes, then load the rest in the background, and say how many are loaded.** Do two things with it: show long lists in batches first, and make the storage API read notes faster.
+**Put a copy of all notes in one extra file in the bucket, and load it in the background after the newest 25.** Say how many notes are loaded until it arrives. Each note's own file stays the original, and the combined file can be rebuilt from them at any time.
 
 - **Only Home is right with 25 notes.** Books shows 2 of 82 books, and Search offers 8 of 367 tags. A message would be honest, but the pages would stay wrong.
-- **All notes are small enough to load.** They are 4.1 MB, and grow by about 0.7 MB a year. The browser can search the text of all of them in about 10 ms.
-- **The wait comes from the storage API, not from the size.** Load-all took 50 to 78 s on a fast connection, and 96 to 98% of that was waiting for the API to answer. It reads the notes one at a time and opens a new S3 client for each. Summaries or pages would shrink the download, which is not the problem.
-- **The app alone can make it 3 to 5 times faster.** Asking for 4 batches at once took 16 s (1 run), with no change to the API.
+- **The wait comes from the number of files, not their size.** Load-all took 50 to 78 s on a fast connection, and 96 to 98% of that was waiting for the API, which opens the notes one at a time. One file is one read.
+- **All notes fit in one file.** They are 4.1 MB, and grow by about 0.7 MB a year. Loading the file should take 1 to 3 s on a fast connection and about 21 s on a slow one (estimated). Step 2 measures it before the app depends on it.
+- **The app never rewrites the big file.** It only adds an ID to a short list of edited notes, and a script rebuilds the big file now and then.
 - **Long lists come first.** With all notes, Search and the Notes List freeze for 0.6 to 0.7 s on this computer and for almost 4 s on a processor 4 times slower. Loading by itself would cause that freeze without a click.
-
-Don't keep a copy of the notes in the browser yet. It is the most complex option, and may not be needed once the API is faster. Step 4 decides.
 
 ## Status
 
 | Step | What                                                             | Where         | Status   |
 | ---- | ---------------------------------------------------------------- | ------------- | -------- |
-| 1    | Show long lists in batches                                       | This repo     | Proposed |
-| 2    | Read notes faster in the storage API                             | s3-access-api | Proposed |
-| 3    | Load the other notes in the background, and show how many loaded | This repo     | Proposed |
-| 4    | Measure again, and decide on a copy in the browser               | This repo     | Proposed |
-| 5    | Text search                                                      | This repo     | Proposed |
+| 1    | Show long lists in batches                                       | App           | Proposed |
+| 2    | Script that builds the combined file, and measure loading it     | utils/        | Proposed |
+| 3    | Record edited notes when saving                                  | App           | Proposed |
+| 4    | Load the other notes in the background, and show how many loaded | App           | Proposed |
+| 5    | Measure again, and split the combined file if phones need it     | utils/ or app | Proposed |
+| 6    | Text search                                                      | App           | Proposed |
 
-Step 3 needs step 1. Step 2 can be done at any time, and step 3 works without it.
+Step 4 needs the other three before it.
 
 ## Decisions to make
 
 1. **Load all notes by themselves?** Recommended: yes. The alternative is the "Load all" button with a count, which leaves Books and Search incomplete until it is clicked.
 2. **When should the background load start?** Recommended: right after the first 25, on every page, so that Books and Search are often ready when opened. Starting when Books, Search or the Notes List opens saves 4.1 MB on visits that use only Home or the editor, which matters most on mobile data.
-3. **Change the storage API (step 2)?** Recommended: yes. The change is small, but its repo was last pushed in August 2024 and uses Java 8 and Spring Boot 2.2, so a new deploy may need more work than the change itself.
-4. **Batches or only the visible notes (step 1)?** Recommended: batches ("Show more"). They need no new dependency.
-5. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". They are independent of this plan.
+3. **One combined file, or a summary and a text file?** Recommended: one file first. Two files help only on slow connections (see "Extra files in the bucket").
+4. **How is the combined file rebuilt?** Recommended: by hand with a script, about once a month. Missing a rebuild makes the load slower, but not wrong, as long as notes are edited only in the app.
+5. **Batches or only the visible notes (step 1)?** Recommended: batches ("Show more"). They need no new dependency.
+6. **Turn on versioning for the bucket?** Recommended: yes, before correcting any stored notes. It is off, so S3 can't restore a note that was overwritten or deleted.
+7. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". They are independent of this plan.
 
 ## Findings
 
@@ -152,21 +155,61 @@ Leaves out the untyped notes and test entries that are already in `BACKLOG.md`, 
 
 The problems worth fixing are in `BACKLOG.md`.
 
+### The bucket
+
+Read with the AWS CLI on 2027-01-01: names, sizes, dates, checksums and settings. `utils/check-bucket.sh` repeats the comparison with the index.
+
+- **The index is nearly complete.** The bucket holds 1,321 notes and the index lists 1,318. The three others have no content: two empty book forms and a test entry (`BACKLOG.md`). No listed note is missing, and no ID is listed twice.
+- **The API returns what is stored.** For 1,317 of the 1,318 notes, the checksum in S3 equals that of the API's reply. `9491e24d-60c7-4a32-af36-2d6f97cc1681` is 264 bytes larger in S3, for a reason not checked.
+- **S3's own dates are reliable.** Each of the 1,223 notes with an `updatedDate` was last saved within a day of it. The app can't see these dates, because the API doesn't return them.
+- **The bucket isn't public:** all four public access blocks are on.
+- **Versioning is off,** so there is no earlier copy of an overwritten or deleted note.
+
+### How the notes are structured
+
+Measured on the copy of all notes.
+
+- **One file per note suits editing, not reading.** A save touches one small file, and two notes can't overwrite each other. But every page except Home and the editor needs all the notes.
+- **The text is the data.** Comments, quotes, definitions and resources are 78% of the bytes, in 13,361 entries. Leaving out empty fields, versions and entry dates from a combined file would save only 16%, so it isn't worth a second format.
+- **Entry dates add 528 KB (13%).** Each comment or quote has its own date. No card shows it, and for 87% it is the note's own date. They have three formats: date and time, date only, and one `M-DD-YYYY`. Untyped notes name the field `createdDate`, and the others `createDate`.
+- **Book details are repeated in every note:** 7 fields in 1,098 notes, 300 KB, where a list of the 82 books would take 26 KB. The size doesn't matter, but the repetition is why 7 books have details that differ.
+- **Notes keep the shape they were saved with.** Books have 6 different sets of fields, and 937 of 1,098 share the newest. Articles have 5. The app reads them all, so only the untyped notes need an upgrade.
+
+### Extra files in the bucket
+
+| File                                        | Size now     | Reads | What it gives                                                        |
+| ------------------------------------------- | ------------ | ----: | -------------------------------------------------------------------- |
+| **All notes, as they are**                  | 4,079 KB     |     1 | Everything: complete pages, opened cards and text search             |
+| Summaries: no lists, empty fields, versions | 786 KB       |     1 | Closed cards, tags, sorting and Books. Opening a card needs the rest |
+| Text: only the lists                        | about 3.2 MB |     1 | Loaded after the summaries, for opened cards and search              |
+| Books: one entry for each of the 82         | 26 KB        |     1 | Only the list of books. The app can make it from either file above   |
+| One file per year                           | up to 1.3 MB |     8 | Newest year first. Useful only if one file becomes too slow          |
+
+On the slow connection, the summaries would take about 4 s and all notes about 21 s (estimated from 1.6 Mbit/s). Start with one file, and split it in step 5 only if phones need it.
+
+**Keeping it correct without changing the API.** Two files, next to `index`:
+
+- `notes-all`: `{ "builtAt": ..., "list": [notes] }`, written only by the script.
+- `notes-edited`: `{ "list": [ids] }`, the notes edited since then.
+
+To load, the app reads `index` and `notes-edited` first, and `notes-all` last. It uses `notes-all` for the IDs in the index, and fetches with `POST /objects` only those that are missing from it (new notes) or listed as edited. A note removed from the index disappears by itself.
+
+To save an edit, the app adds the ID to `notes-edited` **before** it updates the note. If the save then fails, the only cost is one extra fetch. New notes need nothing, because the index already shows them.
+
+At the pace of 2026 (225 new notes and about 35 later edits a year), a month adds about 20 notes to fetch, which takes about 1 s. Without `notes-all`, the app loads in batches as it does today.
+
 ## Options compared
 
-| Option                                     | Fixes                                                     | Cost                                                | Risks                                                                                                                          | Storage API work  |
-| ------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| A. Keep 25 and say so                      | Honesty only. Books and Search stay incomplete            | Small                                               | Load-all still takes 50 to 78 s                                                                                                | No                |
-| **B. Load the rest in the background**     | Every page is complete, after 16 s (4 batches at a time)  | Medium: the pages must stay usable while notes load | 4.1 MB on each visit. The freeze on long lists, unless step 1 is done first                                                    | No                |
-| C. Keep a copy in the browser              | Every page is complete at once, from the second visit on  | Large: storage, updates, and clearing it            | Shows old text: the index holds only IDs, so an edit made on another device can't be seen. The first visit is as slow as today | No, but see below |
-| D. The API returns summaries (no lists)    | Closed cards need 0.90 MB instead of 4.08 MB              | Large, in both repos                                | No faster unless the API stores the summaries, since it must still read every note. Text search and opened cards need the rest | Yes               |
-| E. The API returns pages                   | Little: the app already asks for the notes it wants by ID | Medium, in both repos                               | Books, tags and sorting need all notes, so they would need their own endpoints                                                 | Yes               |
-| **F. The API reads faster and compresses** | The cause of the wait, for load-all and for the first 25  | Small change, uncertain deploy                      | An old Java and Spring version. Reading many notes at once uses more memory on the dyno                                        | Yes               |
+| Option                                  | Fixes                                                          | Cost                                                | Risks                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A. Keep 25 and say so                   | Honesty only. Books and Search stay incomplete                 | Small                                               | Load-all still takes 50 to 78 s                                                                         |
+| B. Load today's files in the background | Every page is complete, after 16 s (4 batches at a time)       | Medium: the pages must stay usable while notes load | Gets slower with every note, and keeps the API busy on each visit                                       |
+| **C. B, from one combined file**        | Every page is complete, after 1 to 3 s (estimated)             | Medium: B, a script, and the list of edits          | An edit made outside the app, by a script for example, shows only after a rebuild. 4.1 MB on each visit |
+| D. Summaries and text in two files      | As C, and cards appear sooner on slow connections              | Medium to large: notes arrive in two parts          | As C, and cards opened before the text arrives                                                          |
+| E. Keep a copy in the browser           | Every page is complete at once, from the second visit on       | Large: storage, updates, and clearing it            | Must download all notes again after each rebuild, or it can miss edits. Not needed if C is fast enough  |
+| F. Change the storage API               | The cause of the wait: read several notes at once and compress | Not an option for now                               | The API isn't changed in this plan                                                                      |
 
-Recommended: B and F. For C:
-
-- **It fits:** IndexedDB wrote all notes in 0.06 s and read them in 0.07 s (measured once in Chrome). `localStorage` holds them today, but reaches its limit of about 5 million characters in about two years (estimated).
-- **Edits are the problem:** 245 notes were last edited on a later day than they were created, up to 291 notes back in the list. Fetching the newest 100 again would have caught 189 of them. Seeing every edit needs a change to the API, such as a last-modified date for each ID.
+Recommended: C. For E, IndexedDB wrote all notes in 0.06 s and read them in 0.07 s (measured once in Chrome), so it stays possible later.
 
 ## Proposed steps
 
@@ -174,38 +217,44 @@ Recommended: B and F. For C:
 
 Step 4 of `docs/ui-plan.md`. Show the first notes on Search and the Notes List, with a "Show more" button. Sorting and filtering still use all loaded notes. Aim for a re-sort under 0.1 s here, with all notes loaded.
 
-### 2. Read notes faster in the storage API
+### 2. Build the combined file, and measure it
 
-In the `s3-access-api` repo:
+- Add a script to `utils/` that reads `notes-edited`, then the index and the notes it lists, and writes `notes-all`. It previews by default, like the others. The first run also creates an empty `notes-edited`, which step 3 needs.
+- Last, it removes from `notes-edited` the IDs it read at the start, unless the file changed in the meantime.
+- Measure `GET /object/notes-all` on a fast and a slow connection. If it takes more than about 5 s on the fast one, stop and compare again with option B.
+- Teach `utils/check-bucket.sh` that the two files aren't notes.
 
-- Build one S3 client when the app starts and reuse it.
-- Read the notes of a request several at a time, and keep their order.
-- Compress JSON replies (`server.compression.enabled` and its MIME types in Spring Boot).
-- Leave out a note that can't be read, and report it, instead of failing the whole batch.
+### 3. Record edited notes when saving
 
-The gain isn't measured. All notes in a few seconds is a guess to check after the deploy, with the same requests as above. First check that the repo matches what is deployed, and that Heroku still builds it.
+Add the ID to `notes-edited` before `PUT /update/:id`, from a list fetched just before, as `addToIndex` does. If that fails, don't save the note, and show the usual error. The step changes nothing that the user sees.
 
-### 3. Load the other notes in the background
+### 4. Load the other notes in the background
 
 Step 2 of `docs/ui-plan.md`.
 
-- After the first 25, fetch the rest in batches of 100, newest first, 4 at a time.
+- After the first 25, load as described in "Extra files in the bucket".
 - Show "25 of 1,318 notes loaded" on Books, Search and the Notes List until all are there. If some fail, keep the count and the retry message.
+- If `notes-all` is missing or invalid, load in batches of 100, newest first, 4 at a time.
 - Remove the load-all icon, or keep it only to load again.
 - **Keep the pages usable.** Today `isLoadingNotes` hides every list during a load, and each change to `notes` clears Search's tag filter and closes the opened books. Neither may happen during a background load.
-- Update the pages a few times, not once per batch, since each update draws the page again.
 - Notes saved during the load must survive it, as `storeNote` does now.
 
-### 4. Measure again, and decide on a copy in the browser
+### 5. Measure again
 
-Repeat the measurements of step 3 with the API of step 2. If all notes still take more than about 5 s, plan a copy in IndexedDB, with a last-modified date from the API. If not, drop it. Then delete this plan.
+Repeat the measurements, on a real phone too. If closed cards take too long there, split `notes-all` into summaries and text. Then delete this plan.
 
-### 5. Text search
+### 6. Text search
 
 Step 5 of `docs/ui-plan.md`, in the browser. Turning every note into lowercase text took 9 ms, and looking through it 0.5 ms (measured once in Node). With 174 tags used once, consider sorting the tag list by use.
+
+### Considered, not planned
+
+- **A `books` file as the only place for book details,** so that they can't differ. It changes the book form, every card and all 1,098 notes. Correcting the 7 books, and copying the details when a book's note is cloned as today, costs far less.
+- **Removing entry dates or empty fields from the stored notes.** It saves 16% at most, and would lose data.
 
 ## How it was measured
 
 - All notes were fetched once with `GET /object/index` and `POST /objects`, and analysed in that copy with Node scripts. The notes and scripts aren't in the repo.
+- The bucket was only read. Two sets of notes were downloaded from it: the three that aren't in the index, to read them, and the 87 untyped articles, to preview their upgrade.
 - The API was used only to read. Loading all notes was timed 4 times in total: twice from Node, and twice from Chrome.
-- "Estimated" marks numbers that were calculated rather than measured. Not measured: a real phone or mobile network, a sleeping dyno more than once, the auth API, and the gain from step 2.
+- "Estimated" marks numbers that were calculated rather than measured. Not measured: a real phone or mobile network, a sleeping dyno more than once, the auth API, and loading one combined file.
