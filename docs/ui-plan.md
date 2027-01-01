@@ -9,7 +9,7 @@ One PR at a time. Each PR updates the status table, and renews the screenshots i
 | Step | What                                                                                                         | Status        |
 | ---- | ------------------------------------------------------------------------------------------------------------ | ------------- |
 | 1    | Tooltips, unknown addresses, V2 wording, current page, top bar with title and sign-in status, edit icon gone | Done in 4.6.0 |
-| 2    | Say when only some notes are loaded                                                                          | Proposed      |
+| 2    | Say when only some notes are loaded                                                                          | On hold       |
 | 3    | Names and navigation                                                                                         | Proposed      |
 | 4    | Long lists                                                                                                   | Proposed      |
 | 5    | Search                                                                                                       | Proposed      |
@@ -23,8 +23,10 @@ One PR at a time. Each PR updates the status table, and renews the screenshots i
 
 The app starts with the newest 25 notes, and no page says so. Books shows "Total Books: 2" until load-all, then 82, and one book goes from 19 notes to 26. Search and its tags cover only the loaded notes.
 
+On hold until the data is analysed ("Analyse the data in the app" in `BACKLOG.md`). The analysis decides between these, and may change steps 4 and 5:
+
 - Show "25 of 1,318 notes loaded" with a "Load all" button on Books, Search and the Notes List.
-- To decide: whether Books and Search should load everything by themselves.
+- Load everything by itself on Books and Search.
 
 ### 3. Names and navigation
 

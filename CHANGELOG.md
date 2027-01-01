@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The top bar shows the page's title and whether you are signed in
 - The nav bar marks the current page
 - `docs/ui-plan.md`: proposed UI improvements and what is left to explore
+- `BACKLOG.md`: analyse the data in the app, and remove needless `classNames()` calls and index files
 
 ### Changed
 
