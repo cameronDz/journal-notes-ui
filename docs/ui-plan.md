@@ -1,6 +1,6 @@
 # UI plan
 
-Improvements found by exploring the app with Playwright on 2027-01-01 (4.5.10), at 375 and 1280 px wide, with a copy of the 1,318 stored notes. Nothing below step 1 is decided yet: agree on a step before starting it. Steps 2, 4 and 5 follow `docs/data-plan.md`, which sets their order.
+Improvements found by exploring the app with Playwright on 2027-01-01 (4.5.10), at 375 and 1280 px wide, with a copy of the 1,318 stored notes. Steps marked Proposed aren't decided yet: agree on one before starting it. Steps 2, 4 and 5 follow `docs/data-plan.md`, which sets their order.
 
 One PR at a time. Each PR updates the status table, and renews the screenshots if the look changes (`CLAUDE.md`, Testing). When the plan is done or dropped, delete this file and move anything still open to `BACKLOG.md`.
 
@@ -11,7 +11,7 @@ One PR at a time. Each PR updates the status table, and renews the screenshots i
 | 1    | Tooltips, unknown addresses, V2 wording, current page, top bar with title and sign-in status, edit icon gone | Done in 4.6.0 |
 | 2    | Load the other notes in the background, and say how many are loaded                                          | Proposed      |
 | 3    | Names and navigation                                                                                         | Proposed      |
-| 4    | Long lists (before step 2)                                                                                   | Proposed      |
+| 4    | Long lists (before step 2)                                                                                   | Done in 4.7.0 |
 | 5    | Search (after steps 4 and 2)                                                                                 | Proposed      |
 | 6    | Cards                                                                                                        | Proposed      |
 | 7    | Editor                                                                                                       | Proposed      |
@@ -23,7 +23,7 @@ One PR at a time. Each PR updates the status table, and renews the screenshots i
 
 The app starts with the newest 25 notes, and no page says so. Books shows "Total Books: 2" until load-all, then 82, and one book goes from 19 notes to 26. Search offers 8 of the 367 tags.
 
-The analysis (`docs/data-plan.md`) recommends loading the other notes by itself after the first 25, with "25 of 1,318 notes loaded" on Books, Search and the Notes List until it is done. A "Load all" button alone isn't enough: load-all took 50 to 78 s. It needs step 4 first, and its details are in step 2 of the data plan.
+The analysis (`docs/data-plan.md`) recommends loading the other notes by itself after the first 25, with "25 of 1,318 notes loaded" on Books, Search and the Notes List until it is done. A "Load all" button alone isn't enough: load-all took 50 to 78 s. Step 4, which it needed first, is done. Its details are in step 2 of the data plan.
 
 ### 3. Names and navigation
 
@@ -35,7 +35,7 @@ The analysis (`docs/data-plan.md`) recommends loading the other notes by itself 
 
 ### 4. Long lists
 
-After load-all, the Notes List is about 292,000 px tall with 30,000 elements. Measured again on 2027-01-01 with nothing else running: showing all notes takes 0.6 s on the Notes List and 0.7 s on Search, and changing the sort order 0.5 s. With the processor slowed down 4 times, like a phone, they take 3.8, 3.8 and 3.0 s. Leaving Search takes 0.1 s, not the 2.3 s measured first.
+Done in 4.7.0: both pages show 50 notes at a time (new times in `docs/data-plan.md`, step 1). Before that, after load-all, the Notes List was about 292,000 px tall with 30,000 elements. Measured again on 2027-01-01 with nothing else running: showing all notes takes 0.6 s on the Notes List and 0.7 s on Search, and changing the sort order 0.5 s. With the processor slowed down 4 times, like a phone, they take 3.8, 3.8 and 3.0 s. Leaving Search takes 0.1 s, not the 2.3 s measured first.
 
 This comes before step 2: with the notes loading by themselves, the freeze would come without a click.
 

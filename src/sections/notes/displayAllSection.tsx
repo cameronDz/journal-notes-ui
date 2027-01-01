@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
 import { Grid } from "@mui/material";
 
+import StandardButton from "../../components/standardButton";
 import { FilterSortOrder, FilterTagSelector } from "../../components/filters";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
@@ -23,6 +24,8 @@ const orderTypes = {
   title: "title",
 };
 
+const batchSize = 50;
+
 type Props = { pageName?: string };
 const DisplayAllSection = ({ pageName = "" }: Props) => {
   const isUserSecured = !!useAuth().token;
@@ -37,6 +40,17 @@ const DisplayAllSection = ({ pageName = "" }: Props) => {
   const [orderType, setOrderType] = useState(orderTypes.createdDate);
   const [prevNotes, setPrevNotes] = useState(notes);
   const [tagsFilter, setTagsFilter] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState(batchSize);
+
+  const listKey = JSON.stringify([
+    pageName,
+    orderType,
+    checkedCreatedDate,
+    checkedPublishDate,
+    checkedTitle,
+    tagsFilter,
+  ]);
+  const [prevListKey, setPrevListKey] = useState(listKey);
 
   const isLoading = isLoadingIndex || isLoadingNotes;
   const tagsAvailable = useMemo(() => generateTagsFromList(notes), [notes]);
@@ -44,6 +58,11 @@ const DisplayAllSection = ({ pageName = "" }: Props) => {
   if (notes !== prevNotes) {
     setPrevNotes(notes);
     setTagsFilter([]);
+  }
+
+  if (listKey !== prevListKey) {
+    setPrevListKey(listKey);
+    setVisibleCount(batchSize);
   }
 
   const getSortFunction = (): SortFunction => {
@@ -146,6 +165,10 @@ const DisplayAllSection = ({ pageName = "" }: Props) => {
     }
   };
 
+  const listedNotes =
+    !isLoading && Array.isArray(notes)
+      ? notes.filter(filterFunction).sort(getSortFunction())
+      : [];
   const isView = pageName === "view";
   const minHeight = isView ? "120px" : null;
   const filterGridClass = `${styles.filterGridWrapper} ${
@@ -198,49 +221,54 @@ const DisplayAllSection = ({ pageName = "" }: Props) => {
             </Grid>
           </Grid>
         )}
-        {!isLoading &&
-          Array.isArray(notes) &&
-          notes
-            .filter(filterFunction)
-            .sort(getSortFunction())
-            .map((note) => {
-              return (
-                !!note && (
-                  <Fragment key={note.id}>
-                    {
-                      <Grid
-                        size={{
-                          sm: 12,
-                          md: isView ? 12 : 6,
-                        }}
-                      >
-                        {note.journalType === journalTypes.BOOK && (
-                          <BookCard
-                            isClonableV2={isUserSecured}
-                            isEditableV2={isUserSecured}
-                            minHeight={minHeight}
-                            noteData={note}
-                            onClickCloneV2={() =>
-                              handleClickV2Btn(note, "clone")
-                            }
-                            onClickEditV2={() => handleClickV2Btn(note, "edit")}
-                          />
-                        )}
-                        {note.journalType !== journalTypes.BOOK && (
-                          <ArticleCard
-                            articleData={note}
-                            isEditableV2={isUserSecured}
-                            minHeight={minHeight}
-                            onClickEditV2={() => handleClickV2Btn(note, "edit")}
-                          />
-                        )}
-                      </Grid>
-                    }
-                  </Fragment>
-                )
-              );
-            })}
+        {listedNotes.slice(0, visibleCount).map((note) => {
+          return (
+            !!note && (
+              <Fragment key={note.id}>
+                {
+                  <Grid
+                    size={{
+                      sm: 12,
+                      md: isView ? 12 : 6,
+                    }}
+                  >
+                    {note.journalType === journalTypes.BOOK && (
+                      <BookCard
+                        isClonableV2={isUserSecured}
+                        isEditableV2={isUserSecured}
+                        minHeight={minHeight}
+                        noteData={note}
+                        onClickCloneV2={() => handleClickV2Btn(note, "clone")}
+                        onClickEditV2={() => handleClickV2Btn(note, "edit")}
+                      />
+                    )}
+                    {note.journalType !== journalTypes.BOOK && (
+                      <ArticleCard
+                        articleData={note}
+                        isEditableV2={isUserSecured}
+                        minHeight={minHeight}
+                        onClickEditV2={() => handleClickV2Btn(note, "edit")}
+                      />
+                    )}
+                  </Grid>
+                }
+              </Fragment>
+            )
+          );
+        })}
       </Grid>
+      {listedNotes.length > visibleCount && (
+        <div className={styles.showMore}>
+          <p>
+            Showing {visibleCount.toLocaleString()} of{" "}
+            {listedNotes.length.toLocaleString()} notes
+          </p>
+          <StandardButton
+            label="Show more"
+            onClick={() => setVisibleCount((prev) => prev + batchSize)}
+          />
+        </div>
+      )}
     </Fragment>
   );
 };

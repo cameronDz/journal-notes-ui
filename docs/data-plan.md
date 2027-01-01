@@ -1,6 +1,6 @@
 # Data plan
 
-How the app should load and show its notes, from an analysis of the stored notes, the S3 bucket and the real storage API on 2027-01-01 (4.6.0). The analysis changed nothing, and no step is started.
+How the app should load and show its notes, from an analysis of the stored notes, the S3 bucket and the real storage API on 2027-01-01 (4.6.0). The analysis changed nothing, and the status table shows what has been done since.
 
 Decided on 2027-01-01:
 
@@ -22,12 +22,12 @@ One PR at a time. Each PR updates the status table. When the plan is done or dro
 
 ## Status
 
-| Step | What                                                             | Status   |
-| ---- | ---------------------------------------------------------------- | -------- |
-| 1    | Show long lists in batches                                       | Proposed |
-| 2    | Load the other notes in the background, and show how many loaded | Proposed |
-| 3    | Measure again                                                    | Proposed |
-| 4    | Text search                                                      | Proposed |
+| Step | What                                                             | Status        |
+| ---- | ---------------------------------------------------------------- | ------------- |
+| 1    | Show long lists in batches                                       | Done in 4.7.0 |
+| 2    | Load the other notes in the background, and show how many loaded | Proposed      |
+| 3    | Measure again                                                    | Proposed      |
+| 4    | Text search                                                      | Proposed      |
 
 Step 2 needs step 1, and step 4 needs both. All of them change only the app.
 
@@ -35,8 +35,7 @@ Step 2 needs step 1, and step 4 needs both. All of them change only the app.
 
 1. **Load all notes by themselves?** Recommended: yes. The alternative is the "Load all" button with a count, which leaves Books and Search incomplete until it is clicked.
 2. **When should the background load start?** Recommended: right after the first 25, on every page, because 16 s is long to wait once Books or Search is open. Starting when Books, Search or the Notes List opens saves 4.1 MB and the API's work on visits that use only Home or the editor, which matters most on mobile data.
-3. **Batches or only the visible notes (step 1)?** Recommended: batches ("Show more"). They need no new dependency.
-4. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". They are independent of this plan.
+3. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". They are independent of this plan.
 
 ## Findings
 
@@ -206,6 +205,17 @@ Recommended: B. For E, IndexedDB wrote all notes in 0.06 s and read them in 0.07
 ### 1. Show long lists in batches
 
 Step 4 of `docs/ui-plan.md`. Show the first notes on Search and the Notes List, with a "Show more" button. Sorting and filtering still use all loaded notes. Aim for a re-sort under 0.1 s here, with all notes loaded.
+
+Done in 4.7.0, 50 notes at a time. Measured again in Chrome with all 1,318 notes, 3 times each:
+
+| Action              |        Time |   4x slower |
+| ------------------- | ----------: | ----------: |
+| Open the Notes List | 0.05-0.06 s | 0.21-0.24 s |
+| Open Search         | 0.05-0.08 s | 0.29-0.34 s |
+| Search, re-sort     | 0.03-0.06 s | 0.19-0.37 s |
+| Show more (each)    | 0.03-0.06 s | 0.28-0.46 s |
+
+The tables under "Findings" show the times before this step.
 
 ### 2. Load the other notes in the background
 
