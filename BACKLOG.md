@@ -34,11 +34,7 @@ The details are in the sections below.
 Changes to the data in storage. Back up each note first. `PUT /update/index` replaces the whole index, so build it from a list fetched just before.
 
 - [ ] **Give the untyped interview its type.** Note `20c9090e-bdf0-4aa2-b5d4-2a367fc053f1` is a real interview with no `journalType`. The `PERSONAL_INTERVIEW` type and its form already exist and have all of this note's fields, so no new type is needed: set the note's `journalType` to `PERSONAL_INTERVIEW` and keep the rest. Then check that it opens in the editor with its text. Interviews have no `title`, so their cards show no heading, interviewee or context: add a card for the type, here or with "Cards support every journal type".
-- [ ] **Upgrade the 87 untyped articles to the current ARTICLE version** (`1.1.1`). Saved from 2019 to 2021, before notes had a type; each links to an article. For each note, set `journalType` to `ARTICLE` and `_version` to `1.1.1`, add an empty `definitions` list, and rename `createdDate` to `createDate` in the entries of `comments` and `quotes`, as newer notes have it. Keep everything else, the `id` and the note's own `createdDate` included. The tags need no change. These are updates (`PUT /update/:id`), so the index stays as it is. Then check that no stored note is left without a type, and remove `UntypedNote` from `libs/types.ts` and the missing type from `isNote`.
-
-  <details>
-      <summary>The 87 IDs, oldest first</summary>
-
+- [ ] **Upgrade the 87 untyped articles to the current ARTICLE version** (`1.1.1`). Saved from 2019 to 2021, before notes had a type; each links to an article. For each note, set `journalType` to `ARTICLE` and `_version` to `1.1.1`, add an empty `definitions` list, and rename `createdDate` to `createDate` in the entries of `comments` and `quotes`, as newer notes have it. Keep everything else, the `id` and the note's own `createdDate` included. The tags need no change. These are updates (`PUT /update/:id`), so the index stays as it is. Then check that no stored note is left without a type, and remove `UntypedNote` from `libs/types.ts` and the missing type from `isNote`. The IDs, oldest first:
   - `23a0d273-6850-4c47-aa3f-570559d522a6`
   - `379c7733-9fc5-41f2-b9b3-5dd76e7e2101`
   - `435ba482-2bf2-49c5-a473-a599ee03877f`
@@ -126,9 +122,6 @@ Changes to the data in storage. Back up each note first. `PUT /update/index` rep
   - `e93476ad-3de4-4a2f-9ea5-ca34c50ad738`
   - `fba64fe4-7ed2-42c3-a2f0-f0ce9b83ba75`
   - `83f712eb-e5f8-4cb7-90ef-10ea7ddcc7ce`
-
-  </details>
-
 - [ ] **Remove the nine test entries.** Notes from September and October 2021 with no real content. First take their IDs out of the index, then delete the objects from S3. The storage API that this app uses has no delete, so the S3 part is done outside this repo. In this order, the index never lists a note that is gone.
   - `1db0246a-dba1-4f14-860c-5c509eca6efc`
   - `33144f4d-f387-4ff7-8b1c-43bb70ec8597`
