@@ -60,11 +60,11 @@ Stack: TypeScript 6 (see TypeScript below), React 19 (`createRoot`), react-route
 src/
   index.tsx, app.tsx      entry; AuthProvider, NotesProvider, EditorProvider, hash router, MUI StyledEngineProvider and ThemeProvider
   sections/               page-level views
-    appContainer.tsx      layout: left nav, content, footer, sign-in dialog; initial note fetch
-    tabs/navTabs.tsx      route table (pages[] + <Routes>)
+    appContainer.tsx      layout: left nav, top bar (page title, sign-in status), content, footer, sign-in dialog; initial note fetch
+    tabs/navTabs.tsx      route table (<Routes>); pages.ts lists the pages and their titles
     editor/               create/edit form (see Editor below)
     notes/, books/, landing/
-  components/             reusable UI (displays/, filters/, inputs/, navbar/, footer/)
+  components/             reusable UI (displays/, filters/, inputs/, header/, navbar/, footer/)
   state/                  React context: auth/, editor/, notes/ (<slice>Context.tsx and use<Slice>Actions.ts)
   libs/                   pure helpers (dates, sorts, defaults, form generation, API config, MUI theme)
   styles/                 shared SCSS (`_variables.scss`: colors, nav bar size)
@@ -113,7 +113,7 @@ Every file in `src/` is `.ts` or `.tsx`.
 
 ### Routing
 
-Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a data router (`createHashRouter`) only because `useBlocker` needs one: its single `*` route renders the app, and the pages stay in `<Routes>`. Don't add loaders or actions without extending the `Request` stand-in in `jest.setup.js`. To add a page, add an entry to `pages` and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.tsx` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.tsx` if it should appear in the nav. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.ts`.
+Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a data router (`createHashRouter`) only because `useBlocker` needs one: its single `*` route renders the app, and the pages stay in `<Routes>`. Don't add loaders or actions without extending the `Request` stand-in in `jest.setup.js`. To add a page, add an entry to `pages` in `sections/tabs/pages.ts` (the top bar shows its `title`) and a `<Route path element>` inside the `<Routes>` in `sections/tabs/navTabs.tsx`; an address without a route opens `/home` (v7 routes match exactly, so there is no `exact`). Import from `react-router`, not `react-router-dom`. Navigate with `useNavigate()` (for example `navigate({ pathname, search })`) and read the current path with `useLocation()`. Add an icon in `components/navbar/leftNavBar.tsx` if it should appear in the nav: its `name` is the page's, and `label` is the tooltip if it differs. `appContainer.handleIconClick` routes to `/<icon name>`, except for the `sign-in` and `load-all` icons. Edit and clone IDs are read from `location.hash` with `libs/parseHash.ts`.
 
 ### Editor
 
@@ -150,4 +150,4 @@ Routes are hash-based (`/#/view`, `/#/edit-v2?id=<id>`). `app.tsx` creates a dat
 
 - **`BACKLOG.md`** holds every known bug and planned change: bugs by area, features, tooling, dependencies to watch, and migrations considered but not planned. Add a bug there when you find one you aren't fixing, and remove an item in the PR that finishes it. A bug fix is a patch version. Closely related fixes (the same code, or one depends on the other) may share a PR; unrelated ones get their own. A refactor or conversion never fixes a bug on the side: a PR that only restructures code must not change behaviour. `@ts-expect-error` reasons for known bugs end with `(BACKLOG.md)`.
 - A multi-PR plan lives in `docs/` while it runs: one PR at a time, each step its own commit validated on its own, with a status table updated in each PR. Delete the plan when it is complete, and move anything still open to the backlog. The finished plans (React 18 and MUI v5, every dependency to its latest major, the TypeScript conversion, the quick wins, and the move from Redux to React context) are in git history and `CHANGELOG.md`.
-- The production bundle is about 629 KiB (`bundle.js` 639,600 bytes at 4.5.10), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.
+- The production bundle is about 629 KiB (`bundle.js` 639,477 bytes at 4.6.0), which triggers webpack's size warnings. Record the size in the changelog when a PR changes it.

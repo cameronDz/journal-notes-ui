@@ -10,7 +10,7 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 The details are in the sections below.
 
-1. Explore the UI with Playwright.
+1. The UI improvements in `docs/ui-plan.md`.
 
 ## Bugs
 
@@ -24,7 +24,7 @@ The details are in the sections below.
 
 ## Features and improvements
 
-- [ ] **Explore the UI with Playwright** and suggest improvements.
+- [ ] **Improve the UI**, step by step: `docs/ui-plan.md`.
 - [ ] **Cards support every journal type.** From the README's TODO list ("Upgrade cards to support multiple types").
 - [ ] **Move the journal types and form schema to the storage API**, so forms can change without a release. From the README's TODO list.
 
