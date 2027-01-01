@@ -10,13 +10,14 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 The details are in the sections below.
 
-1. The UI improvements in `docs/ui-plan.md`.
+1. Loading and showing all notes: `docs/data-plan.md`, once its decisions are made.
+2. The other UI improvements in `docs/ui-plan.md`.
 
 ## Bugs
 
 ### Libraries (`src/libs/`)
 
-- **Old video game notes are stored as articles.** Until 4.3.2 the VIDEO_GAME form saved its notes with `journalType: "ARTICLE"`, and those notes stay that way. Decide whether to find and correct them in storage; they can be recognised by fields only that form has (`system`, `playedDate`, `plotSynopsis`). Found in T-B.
+- **Editing an old note upgrades it by one version only** (`transformer.ts`). `transformBookValues` and `transformArticleValues` compare the version the note had at the start, so a `1.0.0` note is saved as `1.1.0` and its tags aren't cleaned until a later edit. 88 books and articles are at `1.0.0` or have no `_version` (2027-01-01). Found while analysing the data.
 
 ### Pages (`src/auth/`, `src/sections/`)
 
@@ -25,12 +26,7 @@ The details are in the sections below.
 ## Features and improvements
 
 - [ ] **Improve the UI**, step by step: `docs/ui-plan.md`.
-- [ ] **Analyse the data in the app**, before deciding how the pages load and show it (`docs/ui-plan.md`, step 2, and the long lists and search that depend on it). It changes nothing: the result is a short write-up with a recommendation. On 2027-01-01 there were 1,318 notes, 1,098 of them about 82 books, and the app starts with the newest 25. Find out:
-  - **Size and growth:** how large the notes are, in total and per type, and how many are added each month.
-  - **Loading:** how long the first 25 and all notes take from the real API, with the Heroku dyno awake and asleep, on a fast and a slow connection.
-  - **What each page needs:** which fields Home, the Notes List, Search and Books use, and which pages are wrong or incomplete with only some notes.
-  - **Quality:** missing or inconsistent fields, tags and dates, and book details that differ between notes on the same book.
-  - **Options:** keep 25 and say so, load everything in the background, keep a copy in the browser, or have the storage API return summaries or pages.
+- [ ] **Load and show all notes**, step by step: `docs/data-plan.md`.
 - [ ] **Cards support every journal type.** From the README's TODO list ("Upgrade cards to support multiple types").
 - [ ] **Move the journal types and form schema to the storage API**, so forms can change without a release. From the README's TODO list.
 
@@ -128,6 +124,24 @@ Changes to the data in storage. Back up each note first. `PUT /update/index` rep
   - `e93476ad-3de4-4a2f-9ea5-ca34c50ad738`
   - `fba64fe4-7ed2-42c3-a2f0-f0ce9b83ba75`
   - `83f712eb-e5f8-4cb7-90ef-10ea7ddcc7ce`
+- [ ] **Correct the book details that differ between notes on the same book.** 7 of the 82 books (2027-01-01). Books shows the details of the book's newest note, so they can change with each new note. The `bookId`s:
+  - `pageCount`: `e9e1231f-9b17-48ed-ab83-541709d90886` (5 of 18 notes have a number from 7 to 12, and the others 254) and `3832923f-a690-4c98-bf7a-5d443356468c` (3 of 14 have a number from 10 to 22, and the others 254 or 257). The small numbers look like the pages read, not the book's length.
+  - `publisher`: the two above, `d68fe9ea-0854-4b2e-871c-3ef02b31a560`, `f6343256-1c5c-401e-87e3-52b1fb2776e0` and `5848761a-c05b-4a98-8598-40389a4ad948`. Each has two spellings or names.
+  - `publishDate`: `7d72a58b-735c-4c8d-b383-9ee29d2d6f26` (set in 5 of 10 notes) and `a8835332-fd3d-4e42-94a5-209e1cd3a652` (1 of 26). Copy it to the others.
+- [ ] **Merge tags that differ only in punctuation or plural.** 8 groups, 17 of the 367 tags (2027-01-01). A filter on one spelling misses the notes with the other. No tags differ only in case. These notes have the rarer spelling, one group per line:
+  - `00ec4875-e863-4eab-9347-90aa36c49a5c`, `72fafa6d-abe0-42b7-b526-2b78c89e3a7f`
+  - `132d9ee7-d65c-42d2-9107-6adc889869a4`, `ed0350ee-239e-4bda-9ce6-ee9c8cb87395`
+  - `23a0d273-6850-4c47-aa3f-570559d522a6`, `24b706e7-0de6-44a1-9107-af12d54489a3`, `5ac41f3f-d107-4273-a2d7-d5a646b68192`, `b5241f66-ec5d-4f37-b365-474e346adcaf`, `e98eb812-a987-4b1a-b364-7507ae776328`
+  - `3e5b1816-009c-405e-9550-073e90ef2fae`, `a800a149-28a3-489d-8cf2-4f00bf78f663`, `d644695e-7e6c-4140-9a9e-d06a87452eb4`
+  - `a5f38524-dad6-4130-96c6-2be403ddf649`
+  - `de7a50ff-d86f-4aa9-b525-4896ad110ab6`
+  - `755c4537-cc0d-49bc-bed2-9191e334ac59`, `8194dc74-eaa5-4446-9914-5534afcfcd61` (two notes have each spelling)
+  - `62569d2b-aa5f-4099-a9a4-ec41edf56aab`, `cc8b529f-16df-49a2-9604-7956a9700b5e` (three spellings, one note each)
+- [ ] **Small corrections to single notes** (2027-01-01):
+  - No end page: `1b627d88-6ea9-4144-aa4e-5267e49771a8`, `7f9e7de7-8055-4ece-a8ae-4de57c58dc13`.
+  - Read date after the note was created (2 to 18 days): `3e6433bb-e660-4395-847c-88d140474952`, `5b1f5454-b61d-486d-b4f8-afd5780bc906`, `b5b098c6-c96d-41fc-a4c9-b093c08f40db`, `64683276-149a-40f2-a21f-1b62590b3419`.
+  - A `url` without `https://`, so its link opens a page of this site: `789f5e71-dbe8-4eeb-bb4d-6ac1038e7dfd`.
+  - No tags: `17a80748-b87a-49f8-96a1-9998b97637e0`.
 - [ ] **Remove the nine test entries.** Notes from September and October 2021 with no real content. First take their IDs out of the index, then delete the objects from S3. The storage API that this app uses has no delete, so the S3 part is done outside this repo. In this order, the index never lists a note that is gone.
   - `1db0246a-dba1-4f14-860c-5c509eca6efc`
   - `33144f4d-f387-4ff7-8b1c-43bb70ec8597`

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.1 2027-01-01]
+
+### Added
+
+- `docs/data-plan.md`: an analysis of the stored notes and how long they take to load, with a recommendation and proposed steps
+- `BACKLOG.md`: book details that differ, tags with more than one spelling, small corrections to single notes, and old notes that an edit upgrades by only one version
+
+### Changed
+
+- `docs/ui-plan.md`: long lists come before loading all notes, with new measurements
+
+### Removed
+
+- `BACKLOG.md`: the finished data analysis, and the old video game notes saved as articles. No stored note has the fields of that form
+
 ## [4.6.0 2027-01-01]
 
 ### Added
