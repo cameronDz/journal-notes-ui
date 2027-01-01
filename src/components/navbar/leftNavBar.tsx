@@ -45,10 +45,15 @@ const icons = [
 ];
 
 type Props = {
+  currentName?: string;
   isDisabled?: boolean;
   onClick?: ((name: string) => void) | null;
 };
-const LeftNavBar = ({ isDisabled = false, onClick = null }: Props) => {
+const LeftNavBar = ({
+  currentName = "",
+  isDisabled = false,
+  onClick = null,
+}: Props) => {
   return (
     <Fragment>
       <div className={classNames(styles.navBarRoot)}>
@@ -56,6 +61,7 @@ const LeftNavBar = ({ isDisabled = false, onClick = null }: Props) => {
           <NavIcon
             key={icon.name}
             icon={icon.icon}
+            isCurrent={icon.name === currentName}
             isDisabled={icon.isDisabledable && isDisabled}
             label={icon.label}
             name={icon.name}

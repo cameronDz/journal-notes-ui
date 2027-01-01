@@ -7,6 +7,14 @@ describe("LeftNavBar tests", () => {
     expect(await screen.findAllByRole("button")).toHaveLength(7);
   });
 
+  it("marks only the current page's icon", () => {
+    render(<LeftNavBar currentName="create-v2" />);
+    expect(screen.getByRole("button", { current: "page" })).toHaveAttribute(
+      "title",
+      "create",
+    );
+  });
+
   it("find icon by title and click, callback sends back name", async () => {
     const mockFunc = jest.fn();
     const title = "sign-in";

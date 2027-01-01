@@ -1,3 +1,4 @@
 import NavTabs from "./navTabs";
+import { findPage } from "./pages";
 
-export { NavTabs };
+export { findPage, NavTabs };

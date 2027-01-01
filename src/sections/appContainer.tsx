@@ -7,10 +7,11 @@ import { useEditorActions } from "../state/editor/useEditorActions";
 import { useNotes } from "../state/notes/notesContext";
 import { useNotesActions } from "../state/notes/useNotesActions";
 import { AppFooter } from "../components/footer";
+import { AppHeader } from "../components/header";
 import { LeftNavBar } from "../components/navbar";
 import RetryAlert from "../components/retryAlert";
 import UnlistedNotesAlert from "../components/unlistedNotesAlert";
-import { NavTabs } from "./tabs";
+import { findPage, NavTabs } from "./tabs";
 import { RequestTokenDialog } from "../auth";
 import styles from "./appContainer.module.scss";
 
@@ -32,6 +33,7 @@ const AppContainer = () => {
   const [isLimited, setIsLimited] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const isLoading = isLoadingIndex || isLoadingNotes;
+  const page = findPage(location.pathname);
 
   const loadNotes = useCallback(
     (limit: boolean) => {
@@ -69,13 +71,14 @@ const AppContainer = () => {
       <div className={classNames(styles.appWrapper)}>
         <div className={classNames(styles.appNavBarWrapper)}>
           <LeftNavBar
+            currentName={page?.name}
             onClick={handleIconClick}
             isDisabled={isLoadedAll || isLoading}
           />
         </div>
         <div className={classNames(styles.appContentOuterWrapper)}>
           <div className={classNames(styles.appContentInnerWrapper)}>
-            <div className={classNames(styles.appHeaderBarWrapper)}></div>
+            <AppHeader isSignedIn={isUserSecured} title={page?.title} />
             {!isLoading && !!(errorIndex || errorNotes) && (
               <RetryAlert onRetry={() => loadNotes(isLimited)}>
                 {errorIndex

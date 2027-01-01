@@ -8,7 +8,6 @@ import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
 import LoadingBar from "../../components/loadingBar";
 import RetryAlert from "../../components/retryAlert";
-import RouteTitle from "../../components/routeTitle";
 import StandardButton from "../../components/standardButton";
 import UnsavedChangesDialog from "../../components/unsavedChangesDialog";
 import JournalFormV2 from "./journalFormV2";
@@ -32,7 +31,7 @@ import { generateTimeString } from "../../libs/time";
 import { useLoadNote } from "./useLoadNote";
 import styles from "./editorSection.module.scss";
 
-type Props = { isNew?: boolean; pageTitle?: string };
+type Props = { isNew?: boolean };
 
 const availableTypes = Object.values(journalTypes);
 const buttonTitleReset = "Clear note inputs";
@@ -69,7 +68,7 @@ const saveErrorText: Record<SaveError, string> = {
     "Couldn't save the note. Your text is still here, so you can try again.",
 };
 
-const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
+const EditorSectionV2 = ({ isNew = true }: Props) => {
   const isUserSecured = !!useAuth().token;
   const { isSaving } = useEditor();
   const { saveNote } = useEditorActions();
@@ -243,7 +242,6 @@ const EditorSectionV2 = ({ isNew = true, pageTitle }: Props) => {
           <LoadingBar />
         </div>
       )}
-      <RouteTitle title={pageTitle} />
       <div className={styles.radioContainer}>
         <JournalFormRadioSelect
           availableTypes={availableTypes}

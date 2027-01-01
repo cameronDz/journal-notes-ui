@@ -76,6 +76,8 @@ test.describe("Production bundle smoke tests", () => {
       await page.getByRole("button", { name, exact: true }).click();
       const route = routes[name] || name;
       await expect(page).toHaveURL(new RegExp(`#/${route}$`));
+      const icon = page.getByRole("button", { name, exact: true });
+      await expect(icon).toHaveAttribute("aria-current", "page");
     }
   });
 

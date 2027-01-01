@@ -2,7 +2,6 @@ import { Fragment, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import classNames from "classnames";
 import { FormControlLabel, Switch } from "@mui/material";
-import RouteTitle from "../../components/routeTitle";
 import { BookCard, BookTitleSection } from "../../components/displays/book";
 import { NavIcon } from "../../components/navbar";
 import { sortByCreatedDate as sortFunc } from "../../libs/sorts";
@@ -24,8 +23,7 @@ type BookMeta = Pick<
   | "publisher"
   | "title"
 > & { entryIds: string[]; id: string };
-type Props = { pageTitle?: string };
-const BookSection = ({ pageTitle = "" }: Props) => {
+const BookSection = () => {
   const isUserSecured = !!useAuth().token;
   const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
@@ -105,7 +103,6 @@ const BookSection = ({ pageTitle = "" }: Props) => {
 
   return (
     <section>
-      <RouteTitle title={pageTitle} />
       <section>
         <h4 className={classNames(styles.inlineBlock, styles.marginR12)}>
           Total Books:
@@ -198,5 +195,4 @@ const BookSection = ({ pageTitle = "" }: Props) => {
   );
 };
 
-export type { Props };
 export default BookSection;

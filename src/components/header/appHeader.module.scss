@@ -1,0 +1,33 @@
+@use "../../styles/variables" as *;
+
+.headerRoot {
+  align-items: center;
+  background-color: $color-dark-blue;
+  box-sizing: border-box;
+  color: $color-white;
+  display: flex;
+  font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+  gap: 12px;
+  height: $app-nav-bar-size;
+  justify-content: space-between;
+  padding: 0 24px;
+
+  @media (max-width: 599px) {
+    padding: 0 8px;
+  }
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+
+  @media (max-width: 599px) {
+    font-size: 18px;
+  }
+}
+
+.status {
+  font-size: 14px;
+  white-space: nowrap;
+}
