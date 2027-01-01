@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.0 2027-01-01]
+
+### Added
+
+- The top bar shows the page's title and whether you are signed in
+- The nav bar marks the current page
+- `docs/ui-plan.md`: proposed UI improvements and what is left to explore
+- `BACKLOG.md`: analyse the data in the app, and remove needless `classNames()` calls and index files
+
+### Changed
+
+- No text in the app shows "V2". The addresses keep it, so saved links work
+- The nav bar's "create-v2" tooltip is now "create"
+
+### Fixed
+
+- The arrow on a book says "expand" when the book is closed and "collapse" when it is open. They were the wrong way round
+- An unknown address opens the home page. Before, the page was blank
+
+### Removed
+
+- The nav bar's edit icon, which opened the edit page with no note. Notes are edited from their cards
+
+`bundle.js` goes from 639,600 to 639,375 bytes
+
 ## [4.5.10 2027-01-01]
 
 ### Added

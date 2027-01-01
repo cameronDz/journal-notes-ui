@@ -1,9 +1,7 @@
 import { Fragment } from "react";
 import { useNavigate } from "react-router";
-import classNames from "classnames";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
-import RouteTitle from "../../components/routeTitle";
 import { latestArticle } from "../../libs/latestArticle";
 import { landingText } from "../../libs/text";
 import { journalTypes } from "../../libs/types";
@@ -11,8 +9,7 @@ import { useAuth } from "../../state/auth/authContext";
 import { useNotes } from "../../state/notes/notesContext";
 import styles from "./landingSection.module.scss";
 
-type Props = { title?: string };
-const LandingSection = ({ title = "" }: Props) => {
+const LandingSection = () => {
   const isUserSecured = !!useAuth().token;
   const { errorIndex, errorNotes, isLoadingIndex, isLoadingNotes, notes } =
     useNotes();
@@ -37,11 +34,10 @@ const LandingSection = ({ title = "" }: Props) => {
   const note = latestArticle(notes);
   return (
     <Fragment>
-      <RouteTitle title={title} />
       <div>{landingText.textOverview}</div>
       <div>
         {(isLoading || !note) && (
-          <span className={classNames(styles.simpleLandingText)}>{text}</span>
+          <span className={styles.simpleLandingText}>{text}</span>
         )}
         {!isLoading && !!note && (
           <Fragment>
@@ -68,5 +64,4 @@ const LandingSection = ({ title = "" }: Props) => {
   );
 };
 
-export type { Props };
 export default LandingSection;

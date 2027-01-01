@@ -26,6 +26,13 @@
   }
 }
 
+.currentBtn {
+  background-color: $color-dark-blue;
+  border-radius: 0;
+  box-shadow: inset 4px 0 0 $color-white;
+  color: $color-white;
+}
+
 .disabledBtn {
   &.iconWrapper svg:hover {
     cursor: default;

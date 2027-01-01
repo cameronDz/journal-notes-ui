@@ -7,8 +7,8 @@ import {
 } from "@mui/material";
 import { handleFunction } from "../../libs/eventUtil";
 
-const CLONE_V2 = "Clone Note V2";
-const EDIT_V2 = "Edit Note V2";
+const CLONE_V2 = "Clone Note";
+const EDIT_V2 = "Edit Note";
 const EXPAND = "Expand to see More";
 const RETRACT = "Show less";
 

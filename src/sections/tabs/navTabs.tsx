@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Grid } from "@mui/material";
 import LoadingBar from "../../components/loadingBar";
@@ -6,43 +5,11 @@ import { BookSection } from "../books";
 import { EditorSectionV2 } from "../editor";
 import { LandingSection } from "../landing";
 import { DisplayAllSection } from "../notes";
+import { pages } from "./pages";
 import Panel from "./panel";
 import { useEditor } from "../../state/editor/editorContext";
 import { useNotes } from "../../state/notes/notesContext";
 import styles from "./navTabs.module.scss";
-
-const pages = [
-  {
-    name: "home",
-    title: "Notes Overview",
-    index: 0,
-  },
-  {
-    name: "view",
-    title: "Notes List",
-    index: 1,
-  },
-  {
-    name: "search",
-    title: "Notes Card with Filters",
-    index: 2,
-  },
-  {
-    name: "books",
-    title: "Note Review - Books",
-    index: 3,
-  },
-  {
-    name: "create-v2",
-    title: "Note Review Creator (V2)",
-    index: 4,
-  },
-  {
-    name: "edit-v2",
-    title: "Note Review Editor (V2)",
-    index: 5,
-  },
-];
 
 // Paths of the removed V1 editor, so that saved links keep working.
 const legacyPaths = {
@@ -66,11 +33,9 @@ const NavTabs = () => {
   const editorKey = `${pathname}${search}`;
 
   return (
-    <div className={classNames(styles.contentRoot)}>
-      <div className={classNames(styles.contentTop)}>
-        {isLoading && <LoadingBar />}
-      </div>
-      <Grid className={classNames(styles.gridWrapper)} container spacing={0}>
+    <div className={styles.contentRoot}>
+      <div className={styles.contentTop}>{isLoading && <LoadingBar />}</div>
+      <Grid className={styles.gridWrapper} container spacing={0}>
         <Grid
           size={{
             xs: 12,
@@ -79,59 +44,29 @@ const NavTabs = () => {
         >
           <Panel>
             <Routes>
-              <Route
-                path="/"
-                element={<LandingSection title={pages[0].title} />}
-              />
-              <Route
-                path={`/${pages[0].name}`}
-                element={<LandingSection title={pages[0].title} />}
-              />
+              <Route path="/" element={<LandingSection />} />
+              <Route path={`/${pages[0].name}`} element={<LandingSection />} />
               <Route
                 path={`/${pages[1].name}`}
-                element={
-                  <DisplayAllSection
-                    pageName={pages[1].name}
-                    title={pages[1].title}
-                  />
-                }
+                element={<DisplayAllSection pageName={pages[1].name} />}
               />
               <Route
                 path={`/${pages[2].name}`}
-                element={
-                  <DisplayAllSection
-                    pageName={pages[2].name}
-                    title={pages[2].title}
-                  />
-                }
+                element={<DisplayAllSection pageName={pages[2].name} />}
               />
-              <Route
-                path={`/${pages[3].name}`}
-                element={<BookSection pageTitle={pages[3].title} />}
-              />
+              <Route path={`/${pages[3].name}`} element={<BookSection />} />
               <Route
                 path={`/${pages[4].name}`}
-                element={
-                  <EditorSectionV2
-                    key={editorKey}
-                    isNew={true}
-                    pageTitle={pages[4].title}
-                  />
-                }
+                element={<EditorSectionV2 key={editorKey} isNew={true} />}
               />
               <Route
                 path={`/${pages[5].name}`}
-                element={
-                  <EditorSectionV2
-                    key={editorKey}
-                    isNew={false}
-                    pageTitle={pages[5].title}
-                  />
-                }
+                element={<EditorSectionV2 key={editorKey} isNew={false} />}
               />
               {Object.entries(legacyPaths).map(([path, to]) => (
                 <Route key={path} path={path} element={<Redirect to={to} />} />
               ))}
+              <Route path="*" element={<Navigate replace to="/home" />} />
             </Routes>
           </Panel>
         </Grid>

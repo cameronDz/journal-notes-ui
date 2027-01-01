@@ -76,7 +76,7 @@ describe("Editor: saving an edited note, and leaving", () => {
     clickNav("view");
     await discardChanges();
     await screen.findByText(/Old title/);
-    clickNav("create-v2");
+    clickNav("create");
     expect(saveButton()).toBeDisabled();
     clickNav("view");
     indexUpdate.release();

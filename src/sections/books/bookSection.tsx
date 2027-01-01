@@ -2,7 +2,6 @@ import { Fragment, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import classNames from "classnames";
 import { FormControlLabel, Switch } from "@mui/material";
-import RouteTitle from "../../components/routeTitle";
 import { BookCard, BookTitleSection } from "../../components/displays/book";
 import { NavIcon } from "../../components/navbar";
 import { sortByCreatedDate as sortFunc } from "../../libs/sorts";
@@ -24,8 +23,7 @@ type BookMeta = Pick<
   | "publisher"
   | "title"
 > & { entryIds: string[]; id: string };
-type Props = { pageTitle?: string };
-const BookSection = ({ pageTitle = "" }: Props) => {
+const BookSection = () => {
   const isUserSecured = !!useAuth().token;
   const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
@@ -105,17 +103,16 @@ const BookSection = ({ pageTitle = "" }: Props) => {
 
   return (
     <section>
-      <RouteTitle title={pageTitle} />
       <section>
         <h4 className={classNames(styles.inlineBlock, styles.marginR12)}>
           Total Books:
         </h4>
-        <span className={classNames(styles.inlineBlock)}>
+        <span className={styles.inlineBlock}>
           {Object.keys(meta).length || "0"}
         </span>
         <div className={classNames(styles.inlineBlock, styles.margin12)}>
           <FormControlLabel
-            className={classNames(styles.padding2)}
+            className={styles.padding2}
             control={
               <Switch
                 checked={showEntry}
@@ -132,8 +129,8 @@ const BookSection = ({ pageTitle = "" }: Props) => {
         const entries = meta[bookId].entryIds.length;
         const isChild = entries > 1;
         return (
-          <section key={bookId} className={classNames(styles.paddingB6)}>
-            <div className={classNames(styles.flex)}>
+          <section key={bookId} className={styles.paddingB6}>
+            <div className={styles.flex}>
               <div className={classNames(styles.inlineBlock, styles.margin12)}>
                 <div className={classNames(styles.block, styles.width72)}>
                   {`Notes: ${entries}`}
@@ -141,7 +138,7 @@ const BookSection = ({ pageTitle = "" }: Props) => {
                 <div className={classNames(styles.block, styles.width72)}>
                   <NavIcon
                     icon={expandEntry[bookId] ? <UpArrow /> : <DownArrow />}
-                    name={expandEntry[bookId] ? "expand" : "collapse"}
+                    name={expandEntry[bookId] ? "collapse" : "expand"}
                     onClick={() => handleClickShowEntries(bookId)}
                   />
                 </div>
@@ -198,5 +195,4 @@ const BookSection = ({ pageTitle = "" }: Props) => {
   );
 };
 
-export type { Props };
 export default BookSection;

@@ -114,7 +114,7 @@ describe("Editor: saving a new note", () => {
     clickNav("view");
     await discardChanges();
     await screen.findByText(/Old title/);
-    clickNav("create-v2");
+    clickNav("create");
     await waitFor(() => expect(saveButton()).toBeEnabled());
     expect(screen.queryByRole("alert")).toBeNull();
     expect(writeRequests()).toHaveLength(1);

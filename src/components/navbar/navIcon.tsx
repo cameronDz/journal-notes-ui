@@ -7,15 +7,19 @@ import styles from "./navIcon.module.scss";
 
 type Props = {
   icon?: ReactNode;
+  isCurrent?: boolean;
   isDisabled?: boolean;
+  label?: string;
   name?: string;
   onClick?: ((name: string) => void) | null;
   size?: SvgIconProps["fontSize"];
 };
 const NavIcon = ({
   icon = null,
+  isCurrent = false,
   isDisabled = false,
   name = "",
+  label = name,
   onClick = null,
   size = "large",
 }: Props) => {
@@ -28,9 +32,14 @@ const NavIcon = ({
   return (
     <div className={classNames(styles.iconWrapper, disabledClass)}>
       <IconButton
-        className={classNames(styles.iconButton, disabledClass)}
+        aria-current={isCurrent ? "page" : undefined}
+        className={classNames(
+          styles.iconButton,
+          disabledClass,
+          isCurrent && styles.currentBtn,
+        )}
         onClick={handleClick}
-        title={name}
+        title={label}
         size="large"
       >
         <SvgIcon fontSize={size}>{icon}</SvgIcon>

@@ -10,7 +10,7 @@ Every known bug and every planned change that isn't done yet, in one place. It r
 
 The details are in the sections below.
 
-1. Explore the UI with Playwright.
+1. The UI improvements in `docs/ui-plan.md`.
 
 ## Bugs
 
@@ -24,7 +24,13 @@ The details are in the sections below.
 
 ## Features and improvements
 
-- [ ] **Explore the UI with Playwright** and suggest improvements.
+- [ ] **Improve the UI**, step by step: `docs/ui-plan.md`.
+- [ ] **Analyse the data in the app**, before deciding how the pages load and show it (`docs/ui-plan.md`, step 2, and the long lists and search that depend on it). It changes nothing: the result is a short write-up with a recommendation. On 2027-01-01 there were 1,318 notes, 1,098 of them about 82 books, and the app starts with the newest 25. Find out:
+  - **Size and growth:** how large the notes are, in total and per type, and how many are added each month.
+  - **Loading:** how long the first 25 and all notes take from the real API, with the Heroku dyno awake and asleep, on a fast and a slow connection.
+  - **What each page needs:** which fields Home, the Notes List, Search and Books use, and which pages are wrong or incomplete with only some notes.
+  - **Quality:** missing or inconsistent fields, tags and dates, and book details that differ between notes on the same book.
+  - **Options:** keep 25 and say so, load everything in the background, keep a copy in the browser, or have the storage API return summaries or pages.
 - [ ] **Cards support every journal type.** From the README's TODO list ("Upgrade cards to support multiple types").
 - [ ] **Move the journal types and form schema to the storage API**, so forms can change without a release. From the README's TODO list.
 
@@ -135,6 +141,8 @@ Changes to the data in storage. Back up each note first. `PUT /update/index` rep
 
 ## Tooling and code health
 
+- [ ] **Remove the index files that export a single component** (`src/auth/`, `components/displays/article/`, `components/footer/`, `sections/books/`, `sections/editor/`, `sections/landing/`, `sections/notes/`) and import each component from its file.
+- [ ] **Remove `classNames()` around a single class** in the remaining components (`components/displays/`, `filters/`, `footer/`, `inputs/listFieldV2.tsx`, `standardButton.tsx`, `sections/tabs/panel.tsx`). `className={styles.x}` does the same.
 - [ ] **Separate files for large packages** (React, React DOM, MUI), from our own minified build or a CDN. On GitHub Pages this saves visitors no download: every deploy changes the ETag of every file, so browsers fetch unchanged ones again. It pays off only if the files come from a CDN at runtime (jsDelivr lets browsers keep them for a year, and can serve files from this repo), which makes the app depend on that CDN, or if the site moves to a host with configurable cache headers. Measured 2026-12-31 (4.5.8):
   - React 19 and MUI 9 publish no minified browser files. jsDelivr's generated ones for MUI are 108 files (1.2 MB) and pull in three more versions of React, which can break hooks. `umd-react` on npm is an unofficial rebuild.
   - Our own webpack build of only React and React DOM works best: a 221 KB file next to a 419 KB `bundle.js`, with the same total download. The rest of the app uses it through `externals`. Adding the MUI parts in use makes it 484 KB, and it needs a rebuild for each new MUI component. Both pass the smoke tests.

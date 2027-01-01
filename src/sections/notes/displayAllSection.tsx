@@ -6,7 +6,6 @@ import { Grid } from "@mui/material";
 import { FilterSortOrder, FilterTagSelector } from "../../components/filters";
 import { ArticleCard } from "../../components/displays/article";
 import { BookCard } from "../../components/displays/book";
-import RouteTitle from "../../components/routeTitle";
 import { generateTagsFromList } from "../../libs/generateTagList";
 import { journalTypes } from "../../libs/types";
 import type { Note } from "../../libs/types";
@@ -24,8 +23,8 @@ const orderTypes = {
   title: "title",
 };
 
-type Props = { pageName?: string; title?: string };
-const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
+type Props = { pageName?: string };
+const DisplayAllSection = ({ pageName = "" }: Props) => {
   const isUserSecured = !!useAuth().token;
   const { isLoadingIndex, isLoadingNotes, notes } = useNotes();
   const navigate = useNavigate();
@@ -154,7 +153,6 @@ const DisplayAllSection = ({ pageName = "", title = "" }: Props) => {
   } ${!isLoading && styles.filterLoadedWrapper}`;
   return (
     <Fragment>
-      <RouteTitle title={title} />
       <Grid container spacing={0}>
         {pageName !== "view" && (
           <Grid
