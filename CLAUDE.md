@@ -41,9 +41,9 @@ Webpack resolves `.js`, `.jsx`, `.ts` and `.tsx`, and Babel compiles all four (`
 
 ### Scripts for the stored notes
 
-`utils/` has Bash scripts that work on the S3 bucket through the AWS CLI. Run them in Git Bash, with a profile signed in with `aws login`. The bucket's name is an argument: don't put it in the repo.
+`utils/` has Node scripts that work on the S3 bucket through the AWS CLI (`utils/aws.mjs` runs it). Run them with `node utils/<name>.mjs`, with a profile signed in with `aws login`. The bucket's name is an argument: don't put it in the repo.
 
-- `check-bucket.sh` only reads. `delete-notes.sh` and `upgrade-articles.sh` preview by default, and change the bucket only with `--apply`. Never run them with `--apply` unless the user asks for that run.
+- `check-bucket.mjs` only reads. `delete-notes.mjs` and `upgrade-articles.mjs` preview by default, and change the bucket only with `--apply`. Never run them with `--apply` unless the user asks for that run.
 - They save the notes in `~/journal-notes-backup/` first. Keep such copies out of the repo.
 - A write uses `--if-match`, so a note that changed since it was read is left alone.
 

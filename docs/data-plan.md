@@ -156,7 +156,7 @@ The problems worth fixing are in `BACKLOG.md`.
 
 ### The bucket
 
-Read with the AWS CLI on 2027-01-01: names, sizes, dates, checksums and settings. `utils/check-bucket.sh` repeats the comparison with the index.
+Read with the AWS CLI on 2027-01-01: names, sizes, dates, checksums and settings. `utils/check-bucket.mjs` repeats the comparison with the index.
 
 - **The index is nearly complete.** The bucket holds 1,321 notes and the index lists 1,318. The three others have no content: two empty book forms and a test entry (`BACKLOG.md`). No listed note is missing, and no ID is listed twice.
 - **The API returns what is stored.** For 1,317 of the 1,318 notes, the checksum in S3 equals that of the API's reply. `9491e24d-60c7-4a32-af36-2d6f97cc1681` is 264 bytes larger in S3, for a reason not checked.
