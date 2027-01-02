@@ -21,6 +21,7 @@ The details are in the sections below.
 
 ### Pages (`src/auth/`, `src/sections/`)
 
+- **Search's tag filter also applies to the Notes List** (`sections/notes/displayAllSection.tsx`). Both pages are the same component, so React keeps its state when you go straight from one to the other, and the Notes List then hides notes without showing why. The sort order carries over too. A `key` for each page in `navTabs` would fix it. Found while adding "Show more".
 - **Notes without a type open as an empty form** (`sections/editor/editorSectionV2.tsx`). 97 of the 1,318 stored notes (2026-12-31) have no `journalType`. The pages show them as articles, but the edit page has no form for them. One is an interview and nine are test entries (see "Stored notes"); the other 87 are articles. Upgrading them in storage, as listed there, fixes this. Found while checking the data from the storage API.
 
 ## Features and improvements

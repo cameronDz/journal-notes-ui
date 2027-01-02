@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.7.0 2027-01-01]
+
+### Added
+
+- The Notes List and Search show 50 notes at first, with "Show more" for the next 50 and a count such as "Showing 50 of 1,318 notes". Sorting and filtering still use all loaded notes
+- `BACKLOG.md`: Search's tag filter also hides notes on the Notes List
+
+### Changed
+
+- With all 1,318 notes loaded, opening either page takes under 0.1 s instead of 0.6 to 0.7 s, and changing the sort order 0.03 to 0.06 s instead of 0.5 s
+- `bundle.js` is 639,770 bytes (was 639,375)
+
 ## [4.6.1 2027-01-01]
 
 ### Added
