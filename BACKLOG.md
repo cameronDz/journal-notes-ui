@@ -22,7 +22,7 @@ The details are in the sections below.
 ### Pages (`src/auth/`, `src/sections/`)
 
 - **Search's tag filter also applies to the Notes List** (`sections/notes/displayAllSection.tsx`). Both pages are the same component, so React keeps its state when you go straight from one to the other, and the Notes List then hides notes without showing why. The sort order carries over too. A `key` for each page in `navTabs` would fix it. Found while adding "Show more".
-- **Notes without a type open as an empty form** (`sections/editor/editorSectionV2.tsx`). 97 of the 1,318 stored notes (2026-12-31) have no `journalType`. The pages show them as articles, but the edit page has no form for them. One is an interview and nine are test entries (see "Stored notes"); the other 87 are articles. Upgrading them in storage, as listed there, fixes this. Found while checking the data from the storage API.
+- **Notes without a type open as an empty form** (`sections/editor/editorSectionV2.tsx`). 97 of the 1,318 stored notes (2026-12-31) have no `journalType`. The pages show them as articles, but the edit page has no form for them. One is an interview and nine are test entries (see "Stored notes"); the other 87 are articles. Giving them a type, as listed there, fixes this. Found while checking the data from the storage API.
 
 ## Features and improvements
 
@@ -35,12 +35,8 @@ The details are in the sections below.
 
 Changes to the data in storage. Back up each note first: the bucket has no versioning, by choice, so that copy is the only way back. `PUT /update/index` replaces the whole index, so build it from a list fetched just before.
 
-- [ ] **Delete the three notes that aren't in the index.** They never show in the app and have no content (read on 2027-01-01): two empty book forms and a test entry. `utils/delete-notes.mjs` backs them up and deletes them.
-  - `7695b00a-58e8-4422-9a13-4073196d4439`
-  - `f5e7006a-4b89-4275-b616-59fdd7d1dadd`
-  - `c3529bb9-5d08-4bf3-9de7-0edb21c31033`
-- [ ] **Give the untyped interview its type.** Note `20c9090e-bdf0-4aa2-b5d4-2a367fc053f1` is a real interview with no `journalType`. The `PERSONAL_INTERVIEW` type and its form already exist and have all of this note's fields, so no new type is needed: set the note's `journalType` to `PERSONAL_INTERVIEW` and keep the rest. Then check that it opens in the editor with its text. Interviews have no `title`, so their cards show no heading, interviewee or context: add a card for the type, here or with "Cards support every journal type".
-- [ ] **Upgrade the 87 untyped articles to the current ARTICLE version** (`1.1.1`). Saved from 2019 to 2021, before notes had a type; each links to an article. For each note, set `journalType` to `ARTICLE` and `_version` to `1.1.1`, add an empty `definitions` list, and rename `createdDate` to `createDate` in the entries of `comments` and `quotes`, as newer notes have it. Keep everything else, the `id` and the note's own `createdDate` included. The tags need no change. These are updates (`PUT /update/:id`), so the index stays as it is. Then check that no stored note is left without a type, and remove `UntypedNote` from `libs/types.ts` and the missing type from `isNote`. The IDs, oldest first, are in `utils/untyped-articles.txt`, and `utils/upgrade-articles.mjs` makes these changes: it also adds empty `volumePages` and `readDate` fields, and sets `updatedDate` and `updatedTime` to the time it runs. Delete the script and the list afterwards.
+- [ ] **Delete the three notes that aren't in the index, and the nine test entries.** The three never show in the app: two empty book forms and a test entry. The nine are from September and October 2021, with no real content. `utils/delete-notes.mjs` takes the nine out of the index, then deletes all twelve. Their IDs are in `utils/notes-to-delete.txt`. Delete that list afterwards.
+- [ ] **Give the other 88 untyped notes their type.** 87 articles saved from 2019 to 2021, before notes had a type, and an interview (`20c9090e-bdf0-4aa2-b5d4-2a367fc053f1`). `utils/set-note-types.mjs` shows them one by one, suggests the type, and saves it once confirmed, with the fields and `_version` of the type's current form and a new `updatedDate`. It keeps every other field. Run it after the item above, or it shows the nine test entries too. Then check that no stored note is left without a type, and remove the script, `UntypedNote` from `libs/types.ts` and the missing type from `isNote`. Interviews have no `title`, so their cards show no heading, interviewee or context: add a card for the type with "Cards support every journal type".
 - [ ] **Correct the book details that differ between notes on the same book.** 7 of the 82 books (2027-01-01). Books shows the details of the book's newest note, so they can change with each new note. The `bookId`s:
   - `pageCount`: `e9e1231f-9b17-48ed-ab83-541709d90886` (5 of 18 notes have a number from 7 to 12, and the others 254) and `3832923f-a690-4c98-bf7a-5d443356468c` (3 of 14 have a number from 10 to 22, and the others 254 or 257). The small numbers look like the pages read, not the book's length.
   - `publisher`: the two above, `d68fe9ea-0854-4b2e-871c-3ef02b31a560`, `f6343256-1c5c-401e-87e3-52b1fb2776e0` and `5848761a-c05b-4a98-8598-40389a4ad948`. Each has two spellings or names.
@@ -59,16 +55,6 @@ Changes to the data in storage. Back up each note first: the bucket has no versi
   - Read date after the note was created (2 to 18 days): `3e6433bb-e660-4395-847c-88d140474952`, `5b1f5454-b61d-486d-b4f8-afd5780bc906`, `b5b098c6-c96d-41fc-a4c9-b093c08f40db`, `64683276-149a-40f2-a21f-1b62590b3419`.
   - A `url` without `https://`, so its link opens a page of this site: `789f5e71-dbe8-4eeb-bb4d-6ac1038e7dfd`.
   - No tags: `17a80748-b87a-49f8-96a1-9998b97637e0`.
-- [ ] **Remove the nine test entries.** Notes from September and October 2021 with no real content. First take their IDs out of the index, then delete the objects from S3. The storage API that this app uses has no delete, so delete them with `utils/delete-notes.mjs`, which refuses a note that is still in the index. In this order, the index never lists a note that is gone.
-  - `1db0246a-dba1-4f14-860c-5c509eca6efc`
-  - `33144f4d-f387-4ff7-8b1c-43bb70ec8597`
-  - `3432a645-7ae1-4e72-9e79-a4d96facd686`
-  - `4a675b36-d793-45a3-b00b-0362bf67dd94`
-  - `57799db6-7a19-4047-84c9-6360768ca56e`
-  - `581c2ef5-96c2-4140-a137-b6fbcbf68486`
-  - `5a474870-52a4-4fe5-a77b-f69f24412a47`
-  - `9c95275f-d751-4951-9651-a36121688858`
-  - `ddb5ffc7-55fd-4487-8afd-1247d8d9cae5`
 
 ## Tooling and code health
 

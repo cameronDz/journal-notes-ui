@@ -86,5 +86,5 @@
     "typecheck": "tsc --noEmit",
     "preinstall": "node scripts/only-allow-pnpm.js"
   },
-  "version": "4.7.1"
+  "version": "4.7.2"
 }
