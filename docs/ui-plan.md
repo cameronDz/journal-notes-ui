@@ -23,7 +23,7 @@ One PR at a time. Each PR updates the status table, and renews the screenshots i
 
 The app starts with the newest 25 notes, and no page says so. Books shows "Total Books: 2" until load-all, then 82, and one book goes from 19 notes to 26. Search offers 8 of the 367 tags.
 
-The analysis (`docs/data-plan.md`) recommends loading the other notes by itself after the first 25, with "25 of 1,318 notes loaded" on Books, Search and the Notes List until it is done. A "Load all" button alone isn't enough: load-all took 50 to 78 s. Step 4, which it needed first, is done. Its details are in step 2 of the data plan.
+The analysis (`docs/data-plan.md`) recommends loading the other notes by itself after the first 25, with "25 of 1,318 notes loaded" on Books, Search and the Notes List until it is done. A "Load all" button alone isn't enough: load-all took 50 to 78 s. Step 4, which it needed first, is done. Its details are in step 3 of the data plan. Books may get its own index first (step 2 there).
 
 ### 3. Names and navigation
 
