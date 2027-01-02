@@ -31,15 +31,15 @@ One PR at a time. Each PR updates the status table. When the plan is done or dro
 | 5    | Measure again                                                    | Proposed      |
 | 6    | Text search                                                      | Proposed      |
 
-Step 4 needs step 2, and step 6 needs steps 1 and 3. Step 2 adds a file to the bucket, and the others change only the app.
+Step 4 needs step 2, and step 6 needs steps 1 and 3. Step 2 adds one file to the bucket and step 4 adds 82. The others change only the app.
 
 ## Decisions to make
 
 1. **Load all notes by themselves?** Recommended: yes. The alternative is the "Load all" button with a count, which leaves Books and Search incomplete until it is clicked.
 2. **When should the background load start?** Recommended: with the book index, when Search or the Notes List opens, which saves 4.1 MB and the API's work on other visits. The cost is up to 16 s of waiting there. Without the book index: right after the first 25, on every page.
-3. **Which book index?** Recommended: option 2, where the index holds each book's details ("Book index").
+3. **Which book index?** Recommended: option 2B, where a book is a note type of its own, and each book note must point to one ("Book index").
 4. **Which details to tidy up?** Recommended: publisher and year, format, and whether a book is finished ("Making the details make more sense").
-5. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". Option 2 replaces the item on book details that differ. The others are independent of this plan.
+5. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". Option 2A or 2B replaces the item on book details that differ. The others are independent of this plan.
 
 ## Findings
 
@@ -255,7 +255,7 @@ The update works like `addToIndex`: fetch the file just before, change it, and p
 
 ### Ways to do it
 
-All four use the same script to create the file, `utils/build-books.mjs`. They differ in where a book's details live, so a later option can follow an earlier one.
+All of them use the same script to create the file, `utils/build-books.mjs`. They differ in where a book's details live, so a later option can follow an earlier one.
 
 #### Option 1: an index only
 
@@ -266,7 +266,7 @@ Each note keeps its copy of the details, and the file copies them from the book'
 - **Good:** the smallest change, and nothing is lost if the file is.
 - **Not fixed:** details can still differ from note to note. A new note can change what Books shows for the whole book, and correcting a book means editing each of its notes.
 
-#### Option 2: the index holds the book's details (recommended)
+#### Option 2A: the index holds the book's details
 
 The file becomes the original for the details, and every page shows them from there. New notes still get a copy, so each note makes sense by itself, but the app reads the copy only if the file is missing.
 
@@ -277,14 +277,36 @@ The file becomes the original for the details, and every page shows them from th
 - **Cost:** medium. Every page with book cards loads the file (one request), and the editor gets a new input.
 - **Risk:** corrected details exist only in this file, and versioning is off. Each script run must back it up, and the app could download a copy when a book is edited, as it does for notes.
 
+#### Option 2B: a book is a note type of its own (recommended)
+
+As option 2A, but each book is also saved by itself, as the notes are, and the index is made from those files. Two types replace today's one:
+
+| Shown as  | Stored `journalType`            | What it is                                                                      |
+| --------- | ------------------------------- | ------------------------------------------------------------------------------- |
+| Book      | `BOOK_DETAILS` (new)            | One for each book: title, author, pages, publisher, format, status              |
+| Book note | `BOOK` (today's type, as it is) | One for each reading: a required book, and the pages, dates, comments and so on |
+
+- **The link exists already.** Every one of the 1,098 notes has a `bookId`, and the 82 IDs have the same format as note IDs. Each book is saved under its `bookId`, so **no stored note changes**.
+- **Note form:** the book is a required choice from `books`, so a note can't be saved without one. "New book" opens the book form first. Today a hidden field gives each new note a new `bookId`: that goes, and the type gets a new `_version`.
+- **Book form:** the editor's own form, made from `journalForms`. Loading, saving, the downloaded copy, the warning about unsaved changes and `/edit-v2?id=<bookId>` mostly work as they are. Book details get a `_version`, and can have tags or comments later.
+- **The index** keeps a copy of each book's details next to its `noteIds`, as shown above. With only IDs in it, Books would have to fetch 82 more files, which takes 3 to 5 s in one batch.
+- **Good:** solves the risk of 2A. Each book has its own file, an edit of one can't damage the others, and `books` can be made again from the books and notes at any time.
+- **Cost:** a little more than 2A. Saving a book writes two files: the book, then its copy in `books`. If the second fails, Books shows the old details until the next save or a run of the script, so the editor must say so and offer a retry, as it does for `index`.
+
+Three things to get right:
+
+1. **Book IDs go only in `books`, not in `index`.** Otherwise books would appear as cards on the Notes List and Search, and 82 books added at the end of `index` would replace the newest 25 notes that the app starts with.
+2. **Don't give the stored name `BOOK` a new meaning.** All 1,098 notes use it for a reading note. Changing only the names the app shows needs no script. To change the stored name too, `rename-book-notes.mjs` would rewrite all 1,098 notes, and the app would have to accept both names until it is done. Nothing in the app would look different.
+3. **Changing the type of a saved note.** The editor allows it today. It must not turn a book into a note, or the reverse.
+
 #### Option 3: notes without book details
 
-As option 2, and the seven fields are removed from the 1,098 notes, which keep only their `bookId`.
+As option 2A or 2B, and the seven fields are removed from the 1,098 notes, which keep only their `bookId`.
 
 - **Scripts:** also `slim-book-notes.mjs`, which rewrites every book note.
 - **Good:** one place for each fact. Saves 300 KB of 4.1 MB.
-- **Cost:** large. A new BOOK `_version`, and no card can show its title until the file has loaded. If the file is lost, so are the titles.
-- **Not worth it:** option 2 gives the same pages without touching the notes.
+- **Cost:** large. A new BOOK `_version`, and no card can show its title until the file has loaded. With 2A, if the file is lost, so are the titles.
+- **Not worth it:** option 2A or 2B gives the same pages without touching the notes.
 
 #### Option 4: a reading log
 
@@ -294,30 +316,32 @@ Any option above, with a row for each note instead of only its ID: description, 
 - **Cost:** 230 KB instead of 70 KB, growing by about 45 KB a year, and every edit of a note's date, pages or description must update the file. An edit that fails to do so shows wrong data, which the newest 25 notes can't always correct.
 - **Later, if at all:** loading a typical book's notes takes under 1 s without it.
 
-| Option               | Books complete | Details can't differ     | Stored notes changed     | File size | Work     |
-| -------------------- | -------------- | ------------------------ | ------------------------ | --------- | -------- |
-| 1. Index only        | Yes            | No                       | About 58                 | 70 KB     | Small    |
-| **2. Holds details** | Yes            | Yes                      | None                     | 70 KB     | Medium   |
-| 3. Notes without     | Yes            | Yes                      | 1,098                    | 70 KB     | Large    |
-| 4. Reading log       | Yes            | As the option it extends | As the option it extends | 230 KB    | + Medium |
+| Option                  | Books complete | Details can't differ     | Stored notes changed     | File size | Work                          |
+| ----------------------- | -------------- | ------------------------ | ------------------------ | --------- | ----------------------------- |
+| 1. Index only           | Yes            | No                       | About 58                 | 70 KB     | Small                         |
+| 2A. Index holds details | Yes            | Yes                      | None                     | 70 KB     | Medium                        |
+| **2B. Books as a type** | Yes            | Yes                      | None, and 82 new files   | 70 KB     | Medium, a little more than 2A |
+| 3. Notes without        | Yes            | Yes                      | 1,098                    | 70 KB     | Large                         |
+| 4. Reading log          | Yes            | As the option it extends | As the option it extends | 230 KB    | + Medium                      |
 
 Not listed: an index that only a script updates. It would miss each new note until the next run, so it would need the regular rebuild that was ruled out.
 
-**Recommended: option 2, in two PRs.** The first is the script and the Books page, which is option 1 without changing any note. The second is the book list in the form, and "Edit book". Stopping after the first still leaves something useful.
+**Recommended: option 2B, in two PRs.** The first is the script that creates `books`, and the Books page, which is option 1 without changing any note. The second is the new type: the script saves the 82 books, and the forms follow. Stopping after the first still leaves something useful.
 
 ### Scripts
 
 Node, next to the others in `utils/`: they preview by default, write only with `--apply`, save a backup first, and use `--if-match` so that a file changed in the meantime is left alone.
 
-| Script                 | Options | What it does                                                                                                       |
-| ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
-| `build-books.mjs`      | All     | Reads `index` and the book notes, and writes `books`. Lists the books whose notes disagree, so that you can choose |
-| `tidy-books.mjs`       | 2, 3, 4 | Cleans up the details in `books` (below). Changes one file                                                         |
-| `fix-book-details.mjs` | 1       | Copies a book's chosen details to all its notes                                                                    |
-| `slim-book-notes.mjs`  | 3       | Removes the details from the notes                                                                                 |
-| `tidy-read-times.mjs`  | Any     | Optional: saves `readTime` as minutes (below)                                                                      |
+| Script                  | Options      | What it does                                                                                                                                                                |
+| ----------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build-books.mjs`       | All          | Reads `index` and the book notes, and writes `books`. Lists the books whose notes disagree, so that you can choose. For 2B it also saves the 82 books, each in its own file |
+| `tidy-books.mjs`        | 2A, 2B, 3, 4 | Cleans up the details (below). Changes `books`, and for 2B the 82 book files                                                                                                |
+| `fix-book-details.mjs`  | 1            | Copies a book's chosen details to all its notes                                                                                                                             |
+| `slim-book-notes.mjs`   | 3            | Removes the details from the notes                                                                                                                                          |
+| `rename-book-notes.mjs` | 2B           | Optional, not recommended: changes the stored type of the 1,098 notes                                                                                                       |
+| `tidy-read-times.mjs`   | Any          | Optional: saves `readTime` as minutes (below)                                                                                                                               |
 
-`check-bucket.mjs` must learn that `books.json` isn't a note, and could report notes missing from it. `delete-notes.mjs` should refuse a note that `books` still lists, as it does for `index`.
+`check-bucket.mjs` must learn that `books.json` isn't a note, and could report notes missing from it. `delete-notes.mjs` must refuse a note or a book that `books` still lists, as it does for `index`. With 2B this matters: the 82 books aren't in `index`, so today's scripts would report them as unlisted and allow deleting them.
 
 ### Making the details make more sense
 
@@ -333,7 +357,7 @@ With the details in one file, each of these is a change to 82 entries instead of
 | `readTime`   | In the notes: 1,059 of 1,098 are "N minutes" or "N hours", and 39 something else                        | Minutes as a number, which allows a total for each book | A number field. Needs a new BOOK `_version` and 1,098 changes |
 
 - A script can split `publisher` by finding the year, but not always rightly: the preview must list all 82 for you to check.
-- The first two and `status` are worth doing with option 2. The others can wait, and `readTime` is the only one that changes stored notes.
+- The first two and `status` are worth doing with option 2A or 2B, before the forms are built. The others can wait, and `readTime` is the only one that changes stored notes.
 
 ## Proposed steps
 
@@ -372,7 +396,7 @@ Step 2 of `docs/ui-plan.md`.
 
 ### 4. Choose the book in the note form
 
-The second part of option 2: the list of books in the form, "New note" and "Edit book" on the Books page, and cards that take their details from `books`. Run `tidy-books.mjs` before this, if its changes are wanted, because the forms depend on the fields.
+The second part of option 2B: the book type and its form, the 82 book files, the required choice of a book in the note form, "New note" and "Edit book" on the Books page, and cards that take their details from `books`. Run `tidy-books.mjs` before this, if its changes are wanted, because the forms depend on the fields.
 
 ### 5. Measure again
 

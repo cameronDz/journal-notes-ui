@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `docs/data-plan.md`: how an index of the books would look, four ways to make it, and the scripts and form changes each needs
+- `docs/data-plan.md`: how an index of the books would look, the ways to make it (among them, books as a note type of their own), and the scripts and form changes each needs
 
 ## [4.7.0 2027-01-01]
 
