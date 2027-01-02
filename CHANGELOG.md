@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.7.2 2027-01-01]
+
+### Added
+
+- `utils/set-note-types.mjs`: shows the notes without a type one by one, and saves the type you confirm
+
+### Changed
+
+- `utils/delete-notes.mjs` reads the IDs from a file, shows each note, and takes the notes out of the index before it deletes them
+- `docs/data-plan.md`: the book index is on hold
+
+### Removed
+
+- `utils/upgrade-articles.mjs` and its list of IDs: `set-note-types.mjs` replaces them
+
 ## [4.7.1 2027-01-01]
 
 ### Changed

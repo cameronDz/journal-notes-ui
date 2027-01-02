@@ -33,6 +33,13 @@ const listObjects = (bucket, profile) => {
   return JSON.parse(output) ?? [];
 };
 
+// --if-match: S3 refuses a write if the object changed since its ETag was read.
+const putObject = ({ bucket, etag, file, key, profile }) => {
+  const args = ["s3api", "put-object", "--bucket", bucket, "--key", key];
+  const body = ["--body", file, "--content-type", "application/json"];
+  runAws([...args, ...body, "--if-match", etag], profile);
+};
+
 const makeBackupFolder = (name) => {
   const time = new Date().toISOString().slice(0, 19).replaceAll(":", "-");
   const folder = path.join(
@@ -49,4 +56,4 @@ const stop = (message) => {
   process.exit(1);
 };
 
-export { listObjects, makeBackupFolder, runAws, stop };
+export { listObjects, makeBackupFolder, putObject, runAws, stop };

@@ -206,7 +206,7 @@ Recommended: B. For E, IndexedDB wrote all notes in 0.06 s and read them in 0.07
 
 ## Book index
 
-One small file in the bucket, `books`, that lists every book and the IDs of its notes. Nothing here is built or decided yet. Sizes come from the copy of all notes, and times are estimated from the API's 35 to 58 ms a note.
+One small file in the bucket, `books`, that lists every book and the IDs of its notes. **On hold** (2027-01-01): how books should work is still open, and the stored notes are cleaned up first. Nothing here is built. Sizes come from the copy of all notes, and times are estimated from the API's 35 to 58 ms a note.
 
 ### How it would look
 
@@ -341,7 +341,7 @@ Node, next to the others in `utils/`: they preview by default, write only with `
 | `rename-book-notes.mjs` | 2B           | Optional, not recommended: changes the stored type of the 1,098 notes                                                                                                       |
 | `tidy-read-times.mjs`   | Any          | Optional: saves `readTime` as minutes (below)                                                                                                                               |
 
-`check-bucket.mjs` must learn that `books.json` isn't a note, and could report notes missing from it. `delete-notes.mjs` must refuse a note or a book that `books` still lists, as it does for `index`. With 2B this matters: the 82 books aren't in `index`, so today's scripts would report them as unlisted and allow deleting them.
+`check-bucket.mjs` must learn that `books.json` isn't a note, and could report notes missing from it. `delete-notes.mjs` must take the notes it deletes out of `books`, as it does for `index`. With 2B, the 82 books aren't in `index`, so `check-bucket.mjs` must not report them as unlisted.
 
 ### Making the details make more sense
 
