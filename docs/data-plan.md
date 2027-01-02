@@ -12,7 +12,7 @@ One PR at a time. Each PR updates the status table. When the plan is done or dro
 
 ## Recommendation
 
-**Load the other notes in the background after the newest 25, four batches at a time, from the files that exist today.** Say how many notes are loaded until all are there.
+**Load the other notes in the background after the newest 25, four batches at a time, from the files that exist today.** Say how many notes are loaded until all are there. Before that, give the Books page an index of its own ("Book index"), so that only Search and the Notes List have to wait.
 
 - **Only Home is right with 25 notes.** Books shows 2 of 82 books, and Search offers 8 of 367 tags. A message would be honest, but the pages would stay wrong.
 - **Four batches at a time take 16 s instead of 50 to 78 s** (measured once, from Node). The API opens the notes of a batch one at a time, but answers several batches at once.
@@ -25,17 +25,21 @@ One PR at a time. Each PR updates the status table. When the plan is done or dro
 | Step | What                                                             | Status        |
 | ---- | ---------------------------------------------------------------- | ------------- |
 | 1    | Show long lists in batches                                       | Done in 4.7.0 |
-| 2    | Load the other notes in the background, and show how many loaded | Proposed      |
-| 3    | Measure again                                                    | Proposed      |
-| 4    | Text search                                                      | Proposed      |
+| 2    | Book index: the script, and the Books page                       | Proposed      |
+| 3    | Load the other notes in the background, and show how many loaded | Proposed      |
+| 4    | Choose the book in the note form, and edit a book's details      | Proposed      |
+| 5    | Measure again                                                    | Proposed      |
+| 6    | Text search                                                      | Proposed      |
 
-Step 2 needs step 1, and step 4 needs both. All of them change only the app.
+Step 4 needs step 2, and step 6 needs steps 1 and 3. Step 2 adds a file to the bucket, and the others change only the app.
 
 ## Decisions to make
 
 1. **Load all notes by themselves?** Recommended: yes. The alternative is the "Load all" button with a count, which leaves Books and Search incomplete until it is clicked.
-2. **When should the background load start?** Recommended: right after the first 25, on every page, because 16 s is long to wait once Books or Search is open. Starting when Books, Search or the Notes List opens saves 4.1 MB and the API's work on visits that use only Home or the editor, which matters most on mobile data.
-3. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". They are independent of this plan.
+2. **When should the background load start?** Recommended: with the book index, when Search or the Notes List opens, which saves 4.1 MB and the API's work on other visits. The cost is up to 16 s of waiting there. Without the book index: right after the first 25, on every page.
+3. **Which book index?** Recommended: option 2, where the index holds each book's details ("Book index").
+4. **Which details to tidy up?** Recommended: publisher and year, format, and whether a book is finished ("Making the details make more sense").
+5. **Correct the stored data?** The problems found are in `BACKLOG.md`, "Stored notes". Option 2 replaces the item on book details that differ. The others are independent of this plan.
 
 ## Findings
 
@@ -200,6 +204,137 @@ One file with all notes should load in 1 to 3 s on a fast connection and about 2
 
 Recommended: B. For E, IndexedDB wrote all notes in 0.06 s and read them in 0.07 s (measured once in Chrome), so it stays possible later.
 
+## Book index
+
+One small file in the bucket, `books`, that lists every book and the IDs of its notes. Nothing here is built or decided yet. Sizes come from the copy of all notes, and times are estimated from the API's 35 to 58 ms a note.
+
+### How it would look
+
+The API returns it with `GET /object/books`, as it does `index`. One entry for each book, here a made-up one:
+
+```json
+{
+  "list": [
+    {
+      "bookId": "0b6f...",
+      "title": "An Example Book",
+      "author": "A. Writer",
+      "pageCount": "320",
+      "bookDescription": "What the book is about",
+      "publisher": "Example Press, 2nd edition 2019",
+      "publishDate": "",
+      "bookSource": "Paperback",
+      "noteIds": ["5c1e...", "a904..."]
+    }
+  ]
+}
+```
+
+- **Size:** 70 KB for the 82 books and 1,098 notes: 26 KB of details, and the rest IDs. It grows by about 13 KB a year. `index` is 51 KB and loads in under 0.1 s once the API is awake.
+- **The Books page** shows all 82 books from this one file. Their order comes from `index`, which lists the notes from oldest to newest.
+- **Opening a book** fetches only the notes in `noteIds` that aren't loaded yet: about 0.4 to 0.7 s for a typical book (12 notes), under 1 s for 60 of the 82, and 3 to 5 s for the largest (85 notes). The "Resources" switch works the same way.
+- **Search and the Notes List don't change.** They still need the other notes.
+
+### Does a script need to run?
+
+**Once, to create the file. Not on a schedule.** After that the app keeps it up to date:
+
+| Event                                             | What the app does                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| A new note about a known book                     | Saves the note, adds it to `index`, then adds its ID to the book's `noteIds` |
+| A new note about a new book                       | The same, with a new entry for the book                                      |
+| An edit of a note's text                          | Nothing                                                                      |
+| An edit of a book's details                       | Updates the entry (how depends on the option below)                          |
+| A note changed from BOOK to another type, or back | Removes the ID from its book, or adds it                                     |
+
+The update works like `addToIndex`: fetch the file just before, change it, and put it back. It adds two requests to saving a new book note.
+
+**If that update fails,** the note itself is safe. The newest 25 notes are always loaded, so the app can add any that are missing from `books` to what it shows, and include them the next time it saves. Nothing needs rebuilding.
+
+**Run the script again only** to repair the file, or after another script changed or deleted book notes. It then keeps the details already in the file, and makes only the `noteIds` again.
+
+### Ways to do it
+
+All four use the same script to create the file, `utils/build-books.mjs`. They differ in where a book's details live, so a later option can follow an earlier one.
+
+#### Option 1: an index only
+
+Each note keeps its copy of the details, and the file copies them from the book's newest note, as Books does today.
+
+- **App:** Books reads the file, and saving a book note updates it. The form doesn't change.
+- **Scripts:** `build-books.mjs`, and `fix-book-details.mjs` to make the notes of 7 books agree (about 58 notes).
+- **Good:** the smallest change, and nothing is lost if the file is.
+- **Not fixed:** details can still differ from note to note. A new note can change what Books shows for the whole book, and correcting a book means editing each of its notes.
+
+#### Option 2: the index holds the book's details (recommended)
+
+The file becomes the original for the details, and every page shows them from there. New notes still get a copy, so each note makes sense by itself, but the app reads the copy only if the file is missing.
+
+- **Note form:** choose the book from a list, or "New book". Its details show as text instead of seven fields to fill in. Today the only way to add a note to a known book is to clone one of its notes, which must be loaded first. A note typed in by hand starts a second book with the same title.
+- **Books page:** "New note" and "Edit book" on each book. "Edit book" is a short form that changes one entry, and so every card of that book.
+- **Cards:** can show just the title and author, as step 6 of `docs/ui-plan.md` proposes.
+- **Scripts:** `build-books.mjs`, then `tidy-books.mjs` if wanted (below). **No stored note changes:** the 7 books are corrected in the file, not in 58 notes.
+- **Cost:** medium. Every page with book cards loads the file (one request), and the editor gets a new input.
+- **Risk:** corrected details exist only in this file, and versioning is off. Each script run must back it up, and the app could download a copy when a book is edited, as it does for notes.
+
+#### Option 3: notes without book details
+
+As option 2, and the seven fields are removed from the 1,098 notes, which keep only their `bookId`.
+
+- **Scripts:** also `slim-book-notes.mjs`, which rewrites every book note.
+- **Good:** one place for each fact. Saves 300 KB of 4.1 MB.
+- **Cost:** large. A new BOOK `_version`, and no card can show its title until the file has loaded. If the file is lost, so are the titles.
+- **Not worth it:** option 2 gives the same pages without touching the notes.
+
+#### Option 4: a reading log
+
+Any option above, with a row for each note instead of only its ID: description, read date and pages.
+
+- **Good:** an opened book shows its table of contents at once, and a note's text loads when it is clicked. Books could show progress too.
+- **Cost:** 230 KB instead of 70 KB, growing by about 45 KB a year, and every edit of a note's date, pages or description must update the file. An edit that fails to do so shows wrong data, which the newest 25 notes can't always correct.
+- **Later, if at all:** loading a typical book's notes takes under 1 s without it.
+
+| Option               | Books complete | Details can't differ     | Stored notes changed     | File size | Work     |
+| -------------------- | -------------- | ------------------------ | ------------------------ | --------- | -------- |
+| 1. Index only        | Yes            | No                       | About 58                 | 70 KB     | Small    |
+| **2. Holds details** | Yes            | Yes                      | None                     | 70 KB     | Medium   |
+| 3. Notes without     | Yes            | Yes                      | 1,098                    | 70 KB     | Large    |
+| 4. Reading log       | Yes            | As the option it extends | As the option it extends | 230 KB    | + Medium |
+
+Not listed: an index that only a script updates. It would miss each new note until the next run, so it would need the regular rebuild that was ruled out.
+
+**Recommended: option 2, in two PRs.** The first is the script and the Books page, which is option 1 without changing any note. The second is the book list in the form, and "Edit book". Stopping after the first still leaves something useful.
+
+### Scripts
+
+Node, next to the others in `utils/`: they preview by default, write only with `--apply`, save a backup first, and use `--if-match` so that a file changed in the meantime is left alone.
+
+| Script                 | Options | What it does                                                                                                       |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `build-books.mjs`      | All     | Reads `index` and the book notes, and writes `books`. Lists the books whose notes disagree, so that you can choose |
+| `tidy-books.mjs`       | 2, 3, 4 | Cleans up the details in `books` (below). Changes one file                                                         |
+| `fix-book-details.mjs` | 1       | Copies a book's chosen details to all its notes                                                                    |
+| `slim-book-notes.mjs`  | 3       | Removes the details from the notes                                                                                 |
+| `tidy-read-times.mjs`  | Any     | Optional: saves `readTime` as minutes (below)                                                                      |
+
+`check-bucket.mjs` must learn that `books.json` isn't a note, and could report notes missing from it. `delete-notes.mjs` should refuse a note that `books` still lists, as it does for `index`.
+
+### Making the details make more sense
+
+With the details in one file, each of these is a change to 82 entries instead of 1,098 notes.
+
+| Field        | Today                                                                                                   | Could be                                                | Form                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------- |
+| `publisher`  | 74 of 82 also hold a year, and 8 an edition or printing. `publishDate` is empty in 1,085 of 1,098 notes | `publisher`, `edition` and `publishYear`                | Three fields. A year instead of a full date                   |
+| `bookSource` | Two formats in four spellings, and one book without                                                     | `format`: Paperback or Hardcover                        | A dropdown                                                    |
+| `author`     | One text. About 11 books seem to have several authors                                                   | A list of authors                                       | A list field, as for tags                                     |
+| `pageCount`  | Text, but always a number. Two books have a note that ends past it                                      | A number                                                | A number field                                                |
+| Progress     | Not stored. The last page read is at least 90% of the book for 69 of 82                                 | `status`: reading, finished or stopped                  | Chosen in "Edit book". The pages can suggest it               |
+| `readTime`   | In the notes: 1,059 of 1,098 are "N minutes" or "N hours", and 39 something else                        | Minutes as a number, which allows a total for each book | A number field. Needs a new BOOK `_version` and 1,098 changes |
+
+- A script can split `publisher` by finding the year, but not always rightly: the preview must list all 82 for you to check.
+- The first two and `status` are worth doing with option 2. The others can wait, and `readTime` is the only one that changes stored notes.
+
 ## Proposed steps
 
 ### 1. Show long lists in batches
@@ -217,28 +352,39 @@ Done in 4.7.0, 50 notes at a time. Measured again in Chrome with all 1,318 notes
 
 The tables under "Findings" show the times before this step.
 
-### 2. Load the other notes in the background
+### 2. Book index, and the Books page
+
+- Write `utils/build-books.mjs`, look at its preview, and create `books` with it.
+- Load `books` on the Books page, and a book's notes when it opens. Without the file, the page works as today.
+- Update `books` when a book note is saved. Show missing notes from the newest 25 as well.
+- Check first that the API returns `books` and accepts `PUT /update/books`. Its source says so, but it wasn't tried.
+
+### 3. Load the other notes in the background
 
 Step 2 of `docs/ui-plan.md`.
 
 - After the first 25, load the rest in batches of 100, newest first, 4 at a time.
-- Show "25 of 1,318 notes loaded" on Books, Search and the Notes List until all are there. If some fail, keep the count and the retry message.
+- Show "25 of 1,318 notes loaded" on Search and the Notes List (and on Books, without the book index) until all are there. If some fail, keep the count and the retry message.
 - Remove the load-all icon, or keep it only to load again.
 - **Keep the pages usable.** Today `isLoadingNotes` hides every list during a load, and each change to `notes` clears Search's tag filter and closes the opened books. Neither may happen during a background load.
 - Notes saved during the load must survive it, as `storeNote` does now.
 - Check that opening or saving a note in the editor isn't noticeably slower while the batches load.
 
-### 3. Measure again
+### 4. Choose the book in the note form
+
+The second part of option 2: the list of books in the form, "New note" and "Edit book" on the Books page, and cards that take their details from `books`. Run `tidy-books.mjs` before this, if its changes are wanted, because the forms depend on the fields.
+
+### 5. Measure again
 
 Repeat the measurements in Chrome, on a real phone too. If the load is too slow, compare the options again.
 
-### 4. Text search
+### 6. Text search
 
 Step 5 of `docs/ui-plan.md`, in the browser. Turning every note into lowercase text took 9 ms, and looking through it 0.5 ms (measured once in Node). With 174 tags used once, consider sorting the tag list by use. Then delete this plan.
 
 ### Considered, not planned
 
-- **A `books` file as the only place for book details,** so that they can't differ. It changes the book form, every card and all 1,098 notes. Correcting the 7 books, and copying the details when a book's note is cloned as today, costs far less.
+- **Removing the book details from the notes:** option 3 of "Book index".
 - **Removing entry dates or empty fields from the stored notes.** It saves 16% at most, and would lose data.
 
 ## How it was measured
